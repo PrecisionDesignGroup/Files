@@ -272,6 +272,8 @@ document.addEventListener("click",x=>{const a=x.target.closest&&x.target.closest
 
 /* the Start Your Project button: the contact form in the frame, instead of an email draft */
 if(ctaEl)ctaEl.addEventListener("click",x=>{x.preventDefault();ev("start_project_click",{from:"cta"});openContact("Start your project","")},true);
+/* Studio's "Start a project" link opens the same form */
+document.querySelectorAll(".st-go").forEach(a=>a.addEventListener("click",x=>{x.preventDefault();ev("start_project_click",{from:"studio"});openContact("Start your project","")},true));
 
 /* ---- How to use the site: shown once on a first visit (remembered), reopened from Studio or #help ---- */
 const HKEY="pd-v2-howto";
