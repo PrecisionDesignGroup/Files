@@ -72,7 +72,7 @@ h1 .on{background:#fff;color:#080808;padding:0 6px}
     <div class="acts"><button class="btn" id="drop" type="button">Drop ▼</button></div>
     <div class="card" id="title">
       <h1><span>Stack</span><span class="on">Shop</span></h1>
-      <p>Fresh off the press. Every shirt from Press Run lands here to be boxed and labelled. Turn the dial to move the crane, drop each box on the pallet and stack it as high as you can. The higher it gets, the more it sways, and the boxes get smaller.</p>
+      <p>Fresh off the press. Every shirt from Press Run lands here to be boxed and labelled. Turn the dial to move the crane, drop each box on the pallet and stack it as high as you can. The pallet slides back and forth on its track, faster the higher you go. The stack sways more, and the boxes get smaller.</p>
       <ul class="keys"><li><b>Dial</b>Drag or scroll to move the crane</li><li><b>Drop</b>Space, tap or the button</li><li><b>Perfect</b>Dead centre on the box below · combo up to x5</li><li><b>Wrap</b>Every 10 boxes the pallet is shrink-wrapped and steadies</li><li><b>Out</b>3 damaged boxes, or the tower tips over</li><li><b>Keys</b>← → or ↑ ↓ · Esc to quit</li></ul>
       <div class="row"><span>Best <span id="best1">0</span></span><button class="btn" id="go" type="button">Start the shift →</button></div>
     </div>
@@ -139,12 +139,14 @@ function boxArt(c,b,alpha){const{w,h,body,k}=b.t;c.save();if(alpha!=null)c.globa
 const GR=900,ROPE=58,PAL={base:0,y:0,t:{w:112,h:14}};
 let mode="title",phase="",pt=0,t=0,n=0,jobNo=0,score=0,combo=1,perfects=0,spares=3,wrapped=0,wrapT=0;
 let stack=[],cur=null,next=null,fb=null,debris=[],tx=0,ptx=0,tvx=0,tp=0,phi=0,phiV=0,rl=ROPE,hold=0,holdMax=6,input=0,keyDir=0,dialPos=0;
-let camY=0,swayA=0,swayT=0,swayW=1.5,stamp="",stampT=0,stampX=0,stampY=0,shake=0,land=0,why="",muted=store.get("pd-stack-mute")==="1";
+let palX=0,palP=0,palA=0,camY=0,swayA=0,swayT=0,swayW=1.5,stamp="",stampT=0,stampX=0,stampY=0,shake=0,land=0,why="",muted=store.get("pd-stack-mute")==="1";
 const top=()=>stack.length?stack[stack.length-1]:PAL;
 const topY=()=>top().y+top().t.h;
 const railY=()=>camY+VH-RT;
 function swayAt(y){const T=topY();if(T<20)return 0;return swayA*Math.sin(swayW*t)*Math.pow(Math.max(0,Math.min(1,(y-14)/(T-14))),1.6)}
-const dispX=b=>b===PAL?0:b.base+swayAt(b.y+b.t.h/2);
+const dispX=b=>palX+(b===PAL?0:b.base+swayAt(b.y+b.t.h/2));
+/* the pallet rides a floor track, sliding back and forth; it moves faster the higher the stack gets */
+const palW=()=>Math.min(2.8,.6+topY()/30*.17);
 const theta=()=>{const A=Math.min(.42,.13+n*.011),w=Math.min(3.3,2+n*.035);return A*Math.sin(w*tp)+phi};
 
 function hud(){$("#hBox").textContent=n;$("#hH").textContent=(topY()/30).toFixed(1)+" FT";$("#hScore").textContent=score;$("#hCombo").textContent="x"+combo;$("#hLives").textContent="■".repeat(Math.max(0,spares))+"□".repeat(3-Math.max(0,spares))}
@@ -180,7 +182,7 @@ function topple(from){const lst=stack.splice(from),dir=Math.sign(lst.reduce((a,q
  lst.forEach((q,i)=>debris.push({b:q,x:dispX(q),y:q.y,vx:dir*(30+i*9+Math.random()*20),vy:20+Math.random()*40,rot:0,vr:dir*(1.5+Math.random()*3)}));
  n=stack.length;shake=.7;sfx.crash();say("TIMBER!",0,topY()+40);why="The stack tipped over";phase="end";pt=0;hud()}
 const HUB=(()=>{try{return parent!==window&&parent.pdHub||null}catch(e){return null}})();
-function start(){HUB&&HUB.begin("stack");mode="play";score=0;combo=1;perfects=0;spares=3;wrapped=0;stack=[];debris=[];fb=null;n=0;jobNo=0;next=null;tx=0;phi=phiV=0;tp=0;camY=0;swayA=swayT=0;why="";$("#title").hidden=$("#over").hidden=true;g.classList.add("playing");spawn();resize();hud();try{$("#dial").focus({preventScroll:true})}catch{}}
+function start(){HUB&&HUB.begin("stack");mode="play";score=0;combo=1;perfects=0;spares=3;wrapped=0;stack=[];debris=[];fb=null;n=0;jobNo=0;next=null;tx=0;phi=phiV=0;tp=0;camY=0;palX=palP=palA=0;swayA=swayT=0;why="";$("#title").hidden=$("#over").hidden=true;g.classList.add("playing");spawn();resize();hud();try{$("#dial").focus({preventScroll:true})}catch{}}
 function over(){mode="over";g.classList.remove("playing");const nb=score>best;if(nb){best=score;store.set("pd-stack-best",best)}$("#ovK").textContent=nb?"★ New best":"Shift over";$("#ovScore").textContent=score;$("#ovBoxes").textContent=n;$("#ovPerf").textContent=perfects;$("#ovBest").textContent=$("#best1").textContent=best;$("#ovWhy").textContent=why+" · "+(topY()/30).toFixed(1)+" ft pallet";$("#over").hidden=false;HUB&&HUB.over("stack",{score,stat:n,newBest:nb})}
 function quit(){mode="title";cur=fb=null;g.classList.remove("playing");$("#over").hidden=true;$("#title").hidden=false;HUB&&HUB.quit("stack")}
 
@@ -193,6 +195,7 @@ function update(dt){
  ptx=tx;const TL=Math.min(125,VW/2-18);tx=Math.max(-TL,Math.min(TL,tx+mv));const nv=(tx-ptx)/Math.max(dt,1e-3),acc=(nv-tvx)/Math.max(dt,1e-3);tvx=nv;
  const w=Math.min(3.3,2+n*.035);phiV+=(-w*w*phi-Math.max(-900,Math.min(900,acc))/ROPE*.35-2.2*phiV)*dt;phi=Math.max(-.5,Math.min(.5,phi+phiV*dt));
  swayA+=(swayT-swayA)*Math.min(1,dt*1.5);
+ palA+=(Math.min(36,18+n*3)-palA)*Math.min(1,dt);palP+=palW()*dt;palX=palA*Math.sin(palP);
  const camT=Math.max(0,topY()+186+RT-VH);camY+=(camT-camY)*Math.min(1,dt*3);
  for(const d of debris){d.vy-=GR*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.rot+=d.vr*dt;if(d.y<0&&camY<40&&!d.floor){d.y=0;d.vy*=-.25;d.vx*=.5;d.vr*=.4;d.floor=Math.abs(d.vy)<30}}
  debris=debris.filter(d=>d.y>camY-200).slice(-40);
@@ -230,8 +233,10 @@ function draw(){
   ctx.fillStyle="#bdbdbd";for(let x=-70;x<70;x+=12){ctx.beginPath();ctx.moveTo(x,Y(0)+3);ctx.lineTo(x+6,Y(0)+3);ctx.lineTo(x+3,Y(0)+8);ctx.lineTo(x-3,Y(0)+8);ctx.fill()}
   if(R>150){ctx.fillStyle="#202020";ctx.fillRect(150,Y(96),64,96);ctx.fillStyle="#3c3c3c";for(let y=4;y<96;y+=8)ctx.fillRect(152,Y(y+4),60,4);ctx.fillStyle="#d8d8d8";ctx.fillRect(160,Y(110),44,11);ctx.fillStyle="#000";word(ctx,"DOCK 2",182,Y(104.5),9)}
   if(L<-150){ctx.fillStyle="#2a2a2a";ctx.fillRect(-212,Y(70),58,70);ctx.fillStyle="#555";for(let x=-210;x<-156;x+=6)ctx.fillRect(x,Y(70),2,30);ctx.fillStyle="#d8d8d8";ctx.fillRect(-212,Y(84),58,11);ctx.fillStyle="#000";word(ctx,"← PRESS RUN",-183,Y(78.5),8)}}
- /* pallet */
- if(yb<40){ctx.fillStyle="#6e6e6e";ctx.fillRect(-56,Y(14),112,4);ctx.fillRect(-56,Y(4),112,4);ctx.fillStyle="#4a4a4a";for(const x of[-56,-6,46])ctx.fillRect(x,Y(10),10,6)}
+ /* floor track and the pallet on it */
+ if(yb<40){ctx.fillStyle="#111";ctx.fillRect(-102,Y(0),204,5);ctx.fillStyle="#8a8a8a";ctx.fillRect(-102,Y(1),204,1.5);ctx.fillRect(-104,Y(6),3,8);ctx.fillRect(101,Y(6),3,8);
+  const px=palX;ctx.fillStyle="#6e6e6e";ctx.fillRect(px-56,Y(14),112,4);ctx.fillRect(px-56,Y(4),112,4);ctx.fillStyle="#4a4a4a";for(const x of[-56,-6,46])ctx.fillRect(px+x,Y(10),10,6);
+  ctx.fillStyle="#bdbdbd";for(const x of[-44,44]){ctx.beginPath();ctx.arc(px+x,Y(1.5),2.5,0,7);ctx.fill()}}
  /* the stack */
  stack.forEach((b,i)=>{if(b.y+b.t.h<yb-10||b.y>yt)return;drawBox(b,dispX(b),b.y,0,i===stack.length-1?land:0)});
  /* shrink wrap over the wrapped part */
