@@ -343,7 +343,7 @@
     const API = "https://ascent-board.precisiondesign.workers.dev"; /* leaderboard/deployed.json */
     const on = /^https?:\/\//.test(API), MIN = 3, KEEP = 30;
     const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
-    const sub = $("#gSubmit"), bd = $("#gBoard"), topBtn = $("#gTop"), winBtn = $("#gWin");
+    const sub = $("#gSubmit"), bd = $("#gBoard"), topBtn = $("#gTop"), winBtn = $("#gWin"), side = document.getElementById("gSideLb");
     if (!on || !sub || !bd) return { begin() {}, split() {}, end() {}, load() {} };
     let note = "", ticket = null, t0 = 0, trail = [], bestBefore = 0, data = null, loadedAt = 0, tab = "week", run = null;
     const mine = () => store.get("pd-ascent-runs", []);
@@ -353,7 +353,7 @@
     const beats = (a, b) => a.floor > b.floor || (a.floor === b.floor && (a.falls < b.falls || (a.falls === b.falls && a.ms < b.ms)));
     function load(force) {
       if (!force && data && Date.now() - loadedAt < 60e3) return Promise.resolve(data);
-      return api("/board").then(j => { if (j.board) { data = j; loadedAt = Date.now(); topBtn.hidden = false; checkWin(); } return data; }).catch(() => data);
+      return api("/board").then(j => { if (j.board) { data = j; loadedAt = Date.now(); topBtn.hidden = false; if (side) side.classList.add("ready"); checkWin(); } return data; }).catch(() => data);
     }
     function checkWin() {
       const lw = data && data.lastWeek, r = lw && mine().find(x => x.run === lw.run);
@@ -369,12 +369,15 @@
       $("#gBdFoot").textContent = tab === "week" ? (note || "Resets Mon 12:00 AM ET") : "Best run per player";
     }
     function openBoard(which, fresh) {
-      if (which) tab = which; if (!fresh) note = ""; sub.hidden = true; bd.hidden = false; paint(); if (!fresh) load(true).then(paint);
+      if (which) tab = which; if (!fresh) note = ""; sub.hidden = true; bd.hidden = false; sideState(); paint(); if (!fresh) load(true).then(paint);
       try { window.gtag && gtag("event", "game_board_open"); } catch {}
       setTimeout(() => { try { $("#gBdClose").focus({ preventScroll: true }); } catch {} }, 50);
     }
     bd.querySelector(".lb-tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; tab = b.dataset.b; tone(587, .05); paint(); });
-    $("#gBdClose").addEventListener("click", () => { bd.hidden = true; });
+    function closeBoard() { bd.hidden = true; sideState(); }
+    function sideState() { if (!side) return; const o = !bd.hidden; side.classList.toggle("open", o); side.setAttribute("aria-label", o ? "Back to the game" : "Show the leaderboard"); }
+    $("#gBdClose").addEventListener("click", closeBoard);
+    if (side) side.addEventListener("click", () => { tone(587, .05); if (bd.hidden) openBoard("week"); else closeBoard(); });
     topBtn.addEventListener("click", () => openBoard("week"));
     /* ---- initials entry ---- */
     const ins = [...sub.querySelectorAll(".lb-ini input")], CH = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
@@ -418,7 +421,7 @@
     return {
       load: () => { load(); },
       begin() {
-        ticket = null; trail = []; t0 = performance.now(); bestBefore = best; sub.hidden = bd.hidden = true;
+        ticket = null; trail = []; t0 = performance.now(); bestBefore = best; sub.hidden = bd.hidden = true; sideState();
         api("/run", {}).then(j => { if (j.sig) ticket = j; }).catch(() => {});
       },
       split(fl) { const t = Math.round(performance.now() - t0); while (trail.length < fl - 1) trail.push(t); },
@@ -435,7 +438,7 @@
         $("#gSbRank").textContent = data ? (rank <= 10 ? `#${rank} this week` : "") : "";
         $("#gSbSt").textContent = "";
         const saved = String(store.get("pd-ascent-initials", "")); ins.forEach((inp, k) => { inp.value = saved[k] || ""; }); ready();
-        bd.hidden = true; sub.hidden = false;
+        bd.hidden = true; sideState(); sub.hidden = false;
         setTimeout(() => { try { (saved.length === 3 ? $("#gSbGo") : ins[Math.min(saved.length, 2)]).focus({ preventScroll: true }); } catch {} }, 60);
       },
     };

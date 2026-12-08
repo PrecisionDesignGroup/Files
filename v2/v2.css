@@ -413,6 +413,16 @@ body { -webkit-font-smoothing: antialiased; }
 .g-mute .off, .g-mute[aria-pressed="true"] .on { display: none; }
 .g-mute[aria-pressed="true"] .off { display: block; }
 html.pd-gaming .jog { display: none; }
+/* Play section, between climbs: a Leaderboard button takes the item dial's slot (turns into Back while the board is open) */
+.g-side-lb { display: none; flex-shrink: 0; width: var(--btn); height: clamp(96px, 24svh, 150px); margin-right: 16px; border-radius: 999px; background: var(--frame); border: 1px solid var(--frame-line); color: var(--frame-fg, #ECECE8);
+  cursor: pointer; padding: 0; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-family: "Silkscreen", var(--font-mono); font-size: 8px; letter-spacing: .02em; text-transform: uppercase; }
+.g-side-lb:hover { background: #1c1d20; }
+.g-side-lb .t { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+.g-side-lb .bk, .g-side-lb.open .lb { display: none; }
+.g-side-lb.open .bk { display: block; }
+.screen.sec-play .g-side-lb.ready { display: flex; animation: crankIn .35s var(--ease-out); }
+.screen.sec-play .g-side-lb.ready ~ .jog, .screen.sec-play:has(.g-side-lb.ready) .jog { display: none; }
+html.pd-gaming .screen.sec-play .g-side-lb.ready { display: none; }
 html.pd-gaming .g-side-ctrls { display: flex; animation: crankIn .35s var(--ease-out); }
 .screen.left .g-side-ctrls { transform: scaleX(-1); }
 .g-exit { display: none !important; }
