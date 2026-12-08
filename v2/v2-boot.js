@@ -5,7 +5,8 @@ var B=(document.currentScript&&document.currentScript.src||"").replace(/v2-boot\
 for(var i=0,l=document.querySelectorAll('link[rel="stylesheet"]');i<l.length;i++)if(/website-files\.com|webflow\./.test(l[i].href))l[i].disabled=true;
 var vp=document.querySelector('meta[name="viewport"]');if(vp)vp.setAttribute("content","width=device-width, initial-scale=1, viewport-fit=cover");
 document.documentElement.classList.add("pd2");
-var BODY="<div class=\"frame\">\n  <main class=\"screen\" id=\"screen\">\n    <div class=\"art-layer\" id=\"artLayer\" aria-hidden=\"true\"><img id=\"artA\" alt=\"\"><img id=\"artB\" alt=\"\" class=\"out\"></div>\n    <section class=\"stage\" id=\"stage\">\n      <header class=\"top\">\n        <div class=\"logo\" aria-label=\"Precision Design Group\">\n          <svg class=\"logo-word logo-mark\" viewBox=\"24 54 96 96\" fill=\"currentColor\" role=\"img\" aria-label=\"Precision Design Group\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M 71.2 61.1C49.8 61.1 32.3 78.6 32.3 100C32.3 121.5 49.8 138.9 71.2 138.9C92.7 138.9 110.1 121.5 110.1 100C110.1 78.6 92.7 61.1 71.2 61.1M71.2 144.5C46.7 144.5 26.7 124.6 26.7 100C26.7 75.5 46.7 55.5 71.2 55.5C95.8 55.5 115.7 75.5 115.7 100C115.7 124.6 95.8 144.5 71.2 144.5\"/><path d=\"M 71.2 76.8C58.4 76.8 48 87.2 48 100C48 112.8 58.4 123.2 71.2 123.2C84 123.2 94.4 112.8 94.4 100C94.4 87.2 84 76.8 71.2 76.8M71.2 128.8C55.3 128.8 42.4 115.9 42.4 100C42.4 84.1 55.3 71.2 71.2 71.2C87.1 71.2 100 84.1 100 100C100 115.9 87.1 128.8 71.2 128.8\"/><path d=\"M 71.2 92.5C67.1 92.5 63.7 95.9 63.7 100C63.7 104.1 67.1 107.5 71.2 107.5C75.3 107.5 78.7 104.1 78.7 100C78.7 95.9 75.3 92.5 71.2 92.5M71.2 113.1C64 113.1 58.1 107.2 58.1 100C58.1 92.8 64 86.9 71.2 86.9C78.4 86.9 84.3 92.8 84.3 100C84.3 107.2 78.4 113.1 71.2 113.1\"/></svg>\n        </div>\n        <div class=\"meta\"><b id=\"metaIdx\">01 / 05</b><span id=\"metaName\">Work</span></div>\n        <p class=\"meta-desc\" id=\"metaDesc\" hidden></p>\n        <div class=\"cw-wrap\" id=\"cwWrap\"><div class=\"cw glass\" id=\"cw\" role=\"tablist\" aria-label=\"Colorways\"><span class=\"cw-thumb\" id=\"cwThumb\"></span></div><span class=\"cw-label\" id=\"cwLabel\"></span></div>\n      </header>\n\n      <div class=\"headline-wrap\" id=\"headWrap\">\n        <h1 class=\"headline\" id=\"headline\">Selected work<span class=\"dot\">.</span></h1>\n        <div class=\"marks\" aria-hidden=\"true\"><i></i><i></i><i></i><i></i></div>\n        <div class=\"pgrid\" id=\"pgrid\" aria-label=\"All projects\"><div class=\"pgrid-in\" id=\"pgridIn\"></div></div>\n      </div>\n\n      <div id=\"panels\">\n        <!-- WORK -->\n        <div class=\"panel\" data-panel=\"work\">\n          <div class=\"sz-row\"><span aria-hidden=\"true\">SZ</span><div class=\"sz\" id=\"sz\" role=\"slider\" tabindex=\"0\" aria-label=\"Art size\" aria-valuemin=\"1\" aria-valuemax=\"5\" aria-valuenow=\"1\"><span class=\"sz-knob\" id=\"szKnob\"></span><button type=\"button\" tabindex=\"-1\" aria-label=\"Size 1\"><i></i></button><button type=\"button\" tabindex=\"-1\" aria-label=\"Size 2\"><i></i></button><button type=\"button\" tabindex=\"-1\" aria-label=\"Size 3\"><i></i></button><button type=\"button\" tabindex=\"-1\" aria-label=\"Size 4\"><i></i></button><button type=\"button\" tabindex=\"-1\" aria-label=\"Fill\"><i></i></button></div><button type=\"button\" class=\"grid-btn\" id=\"gridBtn\" aria-pressed=\"false\" aria-label=\"Show all projects as a grid\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"13.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3.5\" y=\"13.5\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"13.5\" y=\"13.5\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg><span class=\"g-open\">All projects</span><span class=\"g-close\">Back to project</span></button></div>\n          <article class=\"proj\" id=\"proj\">\n            <div class=\"proj-top\"><span><span id=\"pjIdx\">01 / 73</span><span class=\"feat-star\"><svg viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M12 2.8l2.7 6 6.5.6-4.9 4.3 1.5 6.4L12 16.8 6.2 20.1l1.5-6.4L2.8 9.4l6.5-.6z\"/></svg>Featured</span></span><span id=\"pjYear\"></span></div>\n            <h2 id=\"pjTitle\">Project</h2>\n            <p id=\"pjMeta\"></p>\n            <div class=\"pj-press\" id=\"pjPress\" hidden><span class=\"pp-lbl\" id=\"ppLbl\">Seen in</span><div class=\"pp-row\" id=\"ppRow\"></div></div>\n            <div class=\"proj-foot\"><a id=\"pjLink\" href=\"https://precisiondesign.club\" target=\"_blank\" rel=\"noopener\">View on precisiondesign.club ↗</a><small>Arrows: next item</small></div>\n          </article>\n        </div>\n\n\n        <!-- BLACK FRIDAY WEEKEND (temporary, see sale.js) -->\n        <div class=\"panel\" data-panel=\"sale\" hidden>\n          <div class=\"sl\">\n            <div class=\"sl-info\">\n              <p class=\"sl-days\"><span>Black Friday</span><span>Small Business Saturday</span><span>Cyber Monday</span></p>\n              <h2 class=\"sl-h\">New projects<br>30–80% off</h2>\n              <p class=\"sl-lede\">Drop the coin. Where it lands is your discount. <span class=\"sl-cd\" id=\"saleCd\"></span></p>\n            </div>\n            <div class=\"sl-play\">\n              <div class=\"sl-board\"><canvas id=\"saleBoard\" aria-label=\"Coin drop board. Pegs bounce the coin into a discount slot.\"></canvas></div>\n              <div class=\"sl-ctrl\"><button class=\"sl-go\" id=\"saleDrop\" type=\"button\">Drop the coin ↓</button><span class=\"sl-msg\" id=\"saleMsg\" role=\"status\">Drag to aim · one coin each</span></div>\n              <div class=\"sl-res\" id=\"saleRes\" role=\"status\" aria-live=\"polite\" hidden></div>\n            </div>\n          </div>\n        </div>\n\n        <!-- PROCESS -->\n        <div class=\"panel\" data-panel=\"process\" hidden>\n          <ol class=\"tl\">\n            <li class=\"tl-phase\"><span>Getting started</span></li>\n            <li class=\"tl-step start\"><span class=\"tl-dot\"></span><div class=\"tl-body\"><div class=\"tl-head\"><span class=\"tl-n\">01</span><h3>Inquire</h3></div><p>Pick a service and send the Studio Inquiry form with your references.</p></div></li>\n            <li class=\"tl-step start\"><span class=\"tl-dot\"></span><div class=\"tl-body\"><div class=\"tl-head\"><span class=\"tl-n\">02</span><h3>Deposit</h3></div><p>Pay the deposit on Stripe. It also counts as your consultation fee.</p></div></li>\n            <li class=\"tl-step start\"><span class=\"tl-dot\"></span><div class=\"tl-body\"><div class=\"tl-head\"><span class=\"tl-n\">03</span><h3>Consult</h3></div><p>We talk it through. If you move forward, the deposit goes toward your project.</p></div></li>\n            <li class=\"tl-phase\"><span>Design · 3 draft rounds</span></li>\n            <li class=\"tl-step design\"><span class=\"tl-dot\"></span><div class=\"tl-body\"><div class=\"tl-head\"><span class=\"tl-n\">04</span><h3>Mood Board</h3></div><p>You share your references (like you already have), and we add our own so we are fully aligned on direction before any design begins.</p><span class=\"tl-tag\">Direction set</span></div></li>\n            <li class=\"tl-step design\"><span class=\"tl-dot\"></span><div class=\"tl-body\"><div class=\"tl-head\"><span class=\"tl-n\">05</span><h3>Rough Draft</h3><span class=\"tl-meter\" aria-label=\"Draft round 1 of 3\"><i class=\"on\"></i><i></i><i></i></span></div><p>The early construction of your logo. If the concept is not feeling right, this is the stage to switch directions.</p><span class=\"tl-tag\">Last chance to switch</span></div></li>\n            <li class=\"tl-lock\" aria-label=\"Concept locked\"><span class=\"tl-dot\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/></svg></span><span>Concept locked</span></li>\n            <li class=\"tl-step design\"><span class=\"tl-dot\"></span><div class=\"tl-body\"><div class=\"tl-head\"><span class=\"tl-n\">06</span><h3>Concept Development</h3><span class=\"tl-meter\" aria-label=\"Draft round 2 of 3\"><i class=\"on\"></i><i class=\"on\"></i><i></i></span></div><p>The concept becomes more defined. At this point we cannot switch to a new concept, but you will have essentially unlimited revisions within the current one.</p><span class=\"tl-tag\">Unlimited revisions</span></div></li>\n            <li class=\"tl-step design\"><span class=\"tl-dot\"></span><div class=\"tl-body\"><div class=\"tl-head\"><span class=\"tl-n\">07</span><h3>Refinement</h3><span class=\"tl-meter\" aria-label=\"Draft round 3 of 3\"><i class=\"on\"></i><i class=\"on\"></i><i class=\"on\"></i></span></div><p>We dial in the layout, colors, and composition.</p></div></li>\n            <li class=\"tl-step design final\"><span class=\"tl-dot\"></span><div class=\"tl-body\"><div class=\"tl-head\"><span class=\"tl-n\">08</span><h3>Finalization</h3></div><p>Everything is prepared and exported so it is print-ready and ready to send.</p><span class=\"tl-tag\">Print-ready files</span></div></li>\n            <li class=\"tl-cta\"><a class=\"tl-go\" id=\"ctaBtn\" href=\"#services\">Start your project<svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></li>\n          </ol>\n        </div>\n\n        <!-- PLAY -->\n        <div class=\"panel\" data-panel=\"play\" hidden>\n          <div class=\"g\">\n            <div class=\"g-stage\"><canvas id=\"gCanvas\" aria-label=\"The Ascent: your climber scales a spiral tower\"></canvas><button class=\"g-jump\" id=\"gJump\" type=\"button\" aria-label=\"Jump (Space)\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 19V6M6.5 11.5 12 6l5.5 5.5\"/></svg><span>Jump</span></button></div>\n            <div class=\"g-title\" id=\"gTitle\">\n              <h2 class=\"g-head\"><span>Precision</span><span class=\"on\">Ascent</span></h2>\n              <div class=\"g-quick\"><span class=\"q\"><b>Best floor <span id=\"gBest2\">00</span></b> · Endless tower<button class=\"g-top\" id=\"gTop\" type=\"button\" hidden>Top 10 →</button></span><button class=\"g-go\" id=\"gStart\" type=\"button\">Pick your climber →</button></div>\n              <p class=\"g-lede\">Your dial turns into a crank. Turn it up to climb, back it off to dodge. Every floor saves your spot. Each poster gives you invincibility. Collect nine to fight the monsters.</p>\n              <button class=\"gr-claim\" id=\"gClaim\" type=\"button\" hidden>★ You reached floor 20 · Claim your 20% off →</button>\n              <button class=\"gr-claim\" id=\"gWin\" type=\"button\" hidden>★ You were #1 last week · Claim your prize →</button>\n              <ul class=\"g-keys\"><li><b>Dial</b>Drag or scroll</li><li><b>Hold</b>Top climbs · bottom backs off</li><li><b>Jump</b>Button or space · clears spikes, ghosts &amp; boulders</li><li><b>Posters</b>Jump into them to collect</li><li><b>Keys</b>↑ ↓ · Esc to quit</li></ul>\n            </div>\n            <div class=\"g-title g-pick\" id=\"gPick\" hidden>\n              <div class=\"gp-top\"><h3 class=\"gp-h\">Pick your climber</h3><button class=\"gp-back\" id=\"gPickBack\" type=\"button\">← Back</button></div>\n              <div class=\"gp-body\">\n                <canvas class=\"gp-prev\" id=\"gPrev\" aria-label=\"Your climber\"></canvas>\n                <div class=\"gp-opts\">\n                  <div class=\"gp-row\"><b>Climber</b><div class=\"gp-seg\" data-k=\"g\"><button type=\"button\" data-v=\"boy\">Kai</button><button type=\"button\" data-v=\"girl\">Remy</button></div></div>\n                  <div class=\"gp-row\"><b>Top</b><div class=\"gp-seg\" data-k=\"top\"><button type=\"button\" data-v=\"tee\"><span class=\"gp-l\">Long sleeve</span><span class=\"gp-s\">L/S tee</span></button><button type=\"button\" data-v=\"hood\">Hoodie</button></div></div>\n                  <div class=\"gp-row\"><b>Bottoms</b><div class=\"gp-seg\" data-k=\"bot\"><button type=\"button\" data-v=\"shorts\">Shorts</button><button type=\"button\" data-v=\"pants\">Pants</button></div></div>\n                </div>\n              </div>\n              <div class=\"gp-row\"><b>Graphic · <span id=\"gArtName\"></span></b><div class=\"gp-arts\" id=\"gArts\" role=\"radiogroup\" aria-label=\"Graphic\"></div></div>\n              <div class=\"g-quick\"><span class=\"q\">Saved for next time</span><button class=\"g-go\" id=\"gGo\" type=\"button\">Start climbing →</button></div>\n            </div>\n            <div class=\"g-hud\" aria-live=\"polite\">\n              <span><i>Floor</i><b id=\"gFloor\">01</b></span><span><i>Posters</i><b id=\"gPost\">0</b></span><span><i>Height</i><b id=\"gH\">000</b></span><span><i>Falls</i><b id=\"gFalls\">00</b></span><span><i>Best</i><b id=\"gBest\">00</b></span>\n              <button class=\"g-exit\" id=\"gExit\" type=\"button\">Quit</button>\n            </div>\n            <div class=\"g-banner\" id=\"gBanner\" aria-live=\"assertive\"></div>\n            <div class=\"g-reward\" id=\"gReward\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"gRwH\" hidden>\n              <div class=\"gr-rays\" aria-hidden=\"true\"></div><div class=\"gr-confetti\" aria-hidden=\"true\"></div>\n              <div class=\"gr-card\">\n                <p class=\"gr-k\">Floor 20 reached</p>\n                <h3 class=\"gr-h\" id=\"gRwH\"><span>20<em>%</em></span><span>off</span></h3>\n                <p class=\"gr-sub\">your next project with Precision Design</p>\n                <p class=\"gr-code\"><i>Your code</i><b id=\"gRwCode\">PDG20</b></p>\n                <div class=\"gr-btns\"><button class=\"g-go\" id=\"gRwClaim\" type=\"button\">Claim my 20% →</button><button class=\"gr-later\" id=\"gRwLater\" type=\"button\">Keep climbing</button></div>\n              </div>\n            </div>\n            <div class=\"g-reward g-lb\" id=\"gSubmit\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"gSbH\" hidden>\n              <form class=\"gr-card lb-card\" id=\"gSbForm\" novalidate>\n                <p class=\"lb-bar\"><span id=\"gSbK\">New best</span></p>\n                <h3 class=\"lb-big\" id=\"gSbH\">Floor 00</h3>\n                <p class=\"lb-sub\" id=\"gSbSub\"></p>\n                <p class=\"lb-rank\" id=\"gSbRank\"></p>\n                <p class=\"lb-sub\">Enter your initials</p>\n                <div class=\"lb-ini\" id=\"gSbIni\">\n                  <label><button type=\"button\" data-d=\"-1\" aria-label=\"Previous letter\">▲</button><input maxlength=\"1\" autocomplete=\"off\" autocapitalize=\"characters\" spellcheck=\"false\" aria-label=\"Initial 1\"><button type=\"button\" data-d=\"1\" aria-label=\"Next letter\">▼</button></label>\n                  <label><button type=\"button\" data-d=\"-1\" aria-label=\"Previous letter\">▲</button><input maxlength=\"1\" autocomplete=\"off\" autocapitalize=\"characters\" spellcheck=\"false\" aria-label=\"Initial 2\"><button type=\"button\" data-d=\"1\" aria-label=\"Next letter\">▼</button></label>\n                  <label><button type=\"button\" data-d=\"-1\" aria-label=\"Previous letter\">▲</button><input maxlength=\"1\" autocomplete=\"off\" autocapitalize=\"characters\" spellcheck=\"false\" aria-label=\"Initial 3\"><button type=\"button\" data-d=\"1\" aria-label=\"Next letter\">▼</button></label>\n                </div>\n                <button class=\"g-go lb-go\" id=\"gSbGo\" type=\"submit\">Submit →</button>\n                <p class=\"lb-st\" id=\"gSbSt\" role=\"status\" aria-live=\"polite\"></p>\n                <button class=\"gr-later\" id=\"gSbSkip\" type=\"button\">Skip</button>\n              </form>\n            </div>\n            <div class=\"g-reward g-lb\" id=\"gBoard\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"gBdH\" hidden>\n              <div class=\"gr-card lb-card\">\n                <p class=\"lb-bar\"><span id=\"gBdH\">Top 10</span></p>\n                <div class=\"lb-tabs\" role=\"tablist\"><button type=\"button\" role=\"tab\" data-b=\"week\" aria-selected=\"true\">This week</button><button type=\"button\" role=\"tab\" data-b=\"all\" aria-selected=\"false\">All time</button></div>\n                <table class=\"lb-tbl\"><thead><tr><th>#</th><th>Name</th><th>Floor</th><th>Falls</th></tr></thead><tbody id=\"gBdRows\"></tbody></table>\n                <p class=\"lb-sub\" id=\"gBdFoot\">Resets Mon 12:00 AM ET</p>\n                <p class=\"lb-prize\">#1 each week wins a free premade graphic or 30% off a project</p>\n                <button class=\"gr-later\" id=\"gBdClose\" type=\"button\">Close</button>\n              </div>\n            </div>\n          </div>\n        </div>\n        <!-- APPAREL / COLLECTIONS: placeholders until photos arrive -->\n        <!-- STUDIO -->\n        <div class=\"panel\" data-panel=\"studio\" hidden>\n          <div class=\"st\">\n            <div class=\"st-l\">\n              <div class=\"st-d\">\n                <div class=\"st-quick\"><span class=\"q\"><b>Independent studio</b> · Fashion + lifestyle</span><a class=\"st-go\" href=\"#contact\">Start a project →</a></div>\n                <p class=\"st-lede\">We build brands for fashion and lifestyle labels, from the first logo to the finished collection.</p>\n                <div class=\"st-chips\" aria-label=\"What we do\"><span>Brand identity</span><span>Apparel graphics</span><span>Cut &amp; sew</span><span>Graphic capsules</span><span>Packaging</span><span>Art direction</span><span>Collection design</span></div>\n                <dl class=\"st-spec\">\n                  <div><dt>Led by</dt><dd>Jakobi McLemore<small>Formerly senior graphic designer, Warner Music Group &amp; Sony Music</small></dd></div>\n                  <div><dt>Clients</dt><dd>40+ brands &amp; artists</dd></div>\n                  <div><dt>New here?</dt><dd><button type=\"button\" class=\"st-how\" id=\"howtoBtn\">See how to use the site →</button></dd></div>\n                </dl>\n              </div>\n            </div>\n            <div class=\"st-r\">\n              <div class=\"st-cap\"><span>Worked with</span><span>40 clients</span></div>\n              <ol class=\"st-grid\" aria-label=\"Clients we have worked with\">\n                <li><span>01</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/jfg.png\" alt=\"JFG\" width=\"120\" height=\"120\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>02</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/dreamville.png\" alt=\"Dreamville\" width=\"273\" height=\"96\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>03</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/trap-house.png\" alt=\"Trap House\" width=\"160\" height=\"140\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>04</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/burna-boy.png\" alt=\"Burna Boy\" width=\"116\" height=\"140\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>05</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/holiday.png\" alt=\"Holiday\" width=\"271\" height=\"70\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>06</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/matte.png\" alt=\"Matte\" width=\"197\" height=\"113\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>07</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/tuter.png\" alt=\"Tuter\" width=\"180\" height=\"140\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>08</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/persona.png\" alt=\"Persona\" width=\"237\" height=\"140\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>09</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/333-half-evil.png\" alt=\"333 Half-Evil\" width=\"219\" height=\"140\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>10</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/7-eleven.png\" alt=\"7-Eleven\" width=\"271\" height=\"60\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>11</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/xlarge.png\" alt=\"XLARGE\" width=\"264\" height=\"62\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>12</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/portrait.png\" alt=\"Portrait\" width=\"97\" height=\"140\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>13</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/cardi-b.png\" alt=\"Cardi B\" width=\"310\" height=\"53\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>14</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/monica.png\" alt=\"Monica\" width=\"320\" height=\"115\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>15</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/zumiez.png\" alt=\"Zumiez\" width=\"268\" height=\"65\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>16</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/skechers.png\" alt=\"Skechers\" width=\"266\" height=\"37\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>17</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/thats-a-awful-lot-of-cou.png\" alt=\"That&#x27;s a Awful Lot of Cough Syrup\" width=\"102\" height=\"140\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>18</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/c4.png\" alt=\"C4\" width=\"191\" height=\"75\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>19</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/pythia.png\" alt=\"Pythia\" width=\"230\" height=\"55\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>20</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/psychworld.png\" alt=\"Psychworld\" width=\"268\" height=\"70\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>21</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/ice-kream.png\" alt=\"Ice Kream\" width=\"309\" height=\"94\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>22</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/carrots.png\" alt=\"Carrots\" width=\"274\" height=\"74\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>23</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/posture.png\" alt=\"Posture\" width=\"251\" height=\"140\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>24</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/nrx.png\" alt=\"NRX\" width=\"222\" height=\"57\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>25</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/hip-hop-50.png\" alt=\"Hip Hop 50\" width=\"117\" height=\"140\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>26</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/stomp-down.png\" alt=\"Stomp Down\" width=\"271\" height=\"120\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>27</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/roc-nation.png\" alt=\"Roc Nation\" width=\"270\" height=\"56\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>28</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/coachella.png\" alt=\"Coachella\" width=\"270\" height=\"51\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>29</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/heavens.png\" alt=\"Heavens\" width=\"269\" height=\"70\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>30</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/new-balance.png\" alt=\"New Balance\" width=\"270\" height=\"128\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>31</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/rally-golf-club.png\" alt=\"Rally Golf Club\" width=\"143\" height=\"140\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>32</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/brkfst.png\" alt=\"BrkFst\" width=\"196\" height=\"137\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>33</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/manifest.png\" alt=\"Manifest\" width=\"277\" height=\"64\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>34</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/trill-burgers.png\" alt=\"Trill Burgers\" width=\"252\" height=\"130\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>35</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/frederick-scott.png\" alt=\"Frederick Scott\" width=\"294\" height=\"33\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>36</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/pooh-shiesty.png\" alt=\"Pooh Shiesty\" width=\"151\" height=\"140\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>37</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/sprite.png\" alt=\"Sprite\" width=\"278\" height=\"113\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>38</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/sony-music.png\" alt=\"Sony Music\" width=\"267\" height=\"33\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>39</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/warner-music-group.png\" alt=\"Warner Music Group\" width=\"269\" height=\"120\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>40</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/felt.png\" alt=\"Felt\" width=\"266\" height=\"135\" loading=\"lazy\" decoding=\"async\"></li>\n              </ol>\n            </div>\n          </div>\n        </div>\n\n      </div>\n    </section>\n\n    <aside class=\"side\" aria-label=\"Site navigation\">\n      <div class=\"side-top\">\n      <button class=\"round sm\" id=\"sideBtn\" aria-label=\"Move the dials to the other side\" aria-pressed=\"false\">\n        <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 7H20M16 3l4 4-4 4\"/><path d=\"M16 17H4M8 13l-4 4 4 4\"/></svg>\n      </button>\n      <button class=\"round sm\" id=\"themeBtn\" aria-label=\"Switch to light mode\" aria-pressed=\"false\">\n        <svg class=\"ic-sun\" width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4\"/></svg>\n        <svg class=\"ic-moon\" width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z\"/></svg>\n      </button>\n      </div>\n\n      <nav class=\"rail\" id=\"rail\" tabindex=\"0\" aria-label=\"Section dial. Drag, scroll or press the up and down arrow keys to turn it.\">\n        <div class=\"wheel\">\n          <div class=\"rail-ind\" id=\"railInd\" aria-hidden=\"true\"><span></span></div>\n          <button class=\"rail-btn\" data-sec=\"sale\" aria-label=\"Black Friday sale\" tabindex=\"-1\">\n            <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M15 9l-6 6\"/><circle cx=\"9.3\" cy=\"9.3\" r=\"1.2\"/><circle cx=\"14.7\" cy=\"14.7\" r=\"1.2\"/></svg>\n          </button>\n          <button class=\"rail-btn\" data-sec=\"work\" aria-label=\"Graphics\" tabindex=\"-1\">\n            <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"7\" height=\"7\" rx=\"2\"/><rect x=\"13\" y=\"4\" width=\"7\" height=\"7\" rx=\"2\"/><rect x=\"4\" y=\"13\" width=\"7\" height=\"7\" rx=\"2\"/><rect x=\"13\" y=\"13\" width=\"7\" height=\"7\" rx=\"2\"/></svg>\n          </button>\n          <button class=\"rail-btn\" data-sec=\"branding\" aria-label=\"Branding\" tabindex=\"-1\">\n            <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-6.4 6.4a1.5 1.5 0 0 1-2.1 0z\"/><circle cx=\"8.2\" cy=\"8.2\" r=\"1.6\"/></svg>\n          </button>\n          <button class=\"rail-btn\" data-sec=\"apparel\" aria-label=\"Apparel\" tabindex=\"-1\">\n            <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 3.5 3.5 6.5l2 4.2 2.2-1V20.5h8.6V9.7l2.2 1 2-4.2L15 3.5a3 3 0 0 1-6 0z\"/></svg>\n          </button>\n          <button class=\"rail-btn\" data-sec=\"collections\" aria-label=\"Collections\" tabindex=\"-1\">\n            <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3.5 21 8l-9 4.5L3 8z\"/><path d=\"M3 12l9 4.5 9-4.5\" stroke-linecap=\"round\"/><path d=\"M3 16l9 4.5 9-4.5\" stroke-linecap=\"round\"/></svg>\n          </button>\n          <button class=\"rail-btn\" data-sec=\"albumart\" aria-label=\"Album Art\" tabindex=\"-1\">\n            <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"12\" cy=\"12\" r=\".6\" fill=\"currentColor\"/></svg>\n          </button>\n          <button class=\"rail-btn\" data-sec=\"services\" aria-label=\"Services\" tabindex=\"-1\">\n            <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9\"/></svg>\n          </button>\n          <button class=\"rail-btn\" data-sec=\"process\" aria-label=\"Process\" tabindex=\"-1\">\n            <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 18h5v-5h5V8h6\"/><circle cx=\"4\" cy=\"18\" r=\"1.4\" fill=\"currentColor\"/><path d=\"M17 5l3 3-3 3\"/></svg>\n          </button>\n          <button class=\"rail-btn\" data-sec=\"studio\" aria-label=\"Studio\" tabindex=\"-1\">\n            <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><circle cx=\"12\" cy=\"12\" r=\"2.5\" fill=\"currentColor\"/><path d=\"M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4\" stroke-linecap=\"round\"/></svg>\n          </button>\n          <button class=\"rail-btn\" data-sec=\"shop\" aria-label=\"Shop\" tabindex=\"-1\">\n            <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z\"/><path d=\"M9 10V7a3 3 0 0 1 6 0v3\"/></svg>\n          </button>\n          <button class=\"rail-btn\" data-sec=\"play\" aria-label=\"Play\" tabindex=\"-1\">\n            <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 20h4v-4h4v-4h4V8\"/><path d=\"M15 4l4 4M19 4v4h-4\"/><circle cx=\"6\" cy=\"9\" r=\"1.6\"/><path d=\"M6 11v4\"/></svg>\n          </button>\n          <div id=\"knurls\" aria-hidden=\"true\"></div>\n        </div>\n        <div class=\"rail-shade\" aria-hidden=\"true\"></div>\n        <span class=\"notch\" aria-hidden=\"true\"></span>\n        <span class=\"rail-label\" id=\"railLabel\" aria-hidden=\"true\">Work</span>\n      </nav>\n\n      <p class=\"jog-msg\" id=\"jogMsg\" aria-hidden=\"true\">Scroll to cycle projects</p>\n      <div class=\"jog\" id=\"jog\" role=\"slider\" tabindex=\"0\" aria-label=\"Item dial. Drag, scroll or press the up and down arrow keys to turn it.\" aria-valuemin=\"1\">\n        <div class=\"jog-ticks\" id=\"jogTicks\" aria-hidden=\"true\"></div>\n        <span class=\"jog-notch\" aria-hidden=\"true\"></span>\n        <span class=\"jog-num\" id=\"jogNum\" aria-hidden=\"true\">01</span>\n        <button class=\"jog-hit up\" id=\"upBtn\" tabindex=\"-1\" aria-label=\"Previous item\"></button>\n        <button class=\"jog-hit down\" id=\"downBtn\" tabindex=\"-1\" aria-label=\"Next item\"></button>\n      </div>\n      <button class=\"g-side-lb\" id=\"gSideLb\" type=\"button\" aria-label=\"Show the leaderboard\"><svg class=\"lb\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"square\" aria-hidden=\"true\"><path d=\"M5 20V12M12 20V5M19 20v-5\"/></svg><svg class=\"bk\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 5l-7 7 7 7\"/></svg><span class=\"t lb\">Leaderboard</span><span class=\"t bk\">Back</span></button>\n      <div class=\"g-side-ctrls\">\n        <button class=\"g-quit-side\" id=\"gQuitTop\" type=\"button\" aria-label=\"Quit the game\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6 6 18\"/></svg>Quit</button>\n        <button class=\"g-mute\" id=\"gMute\" type=\"button\" aria-pressed=\"false\" aria-label=\"Mute sound\"><svg class=\"on\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 9h4l5-4v14l-5-4H4z\"/><path d=\"M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12\"/></svg><svg class=\"off\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 9h4l5-4v14l-5-4H4z\"/><path d=\"M17 9.5l5 5M22 9.5l-5 5\"/></svg></button>\n      </div>\n    </aside>\n    <div class=\"hint\" id=\"hint\" role=\"status\">Drag the small dial to cycle projects</div>\n    <div class=\"toast\" id=\"toast\" role=\"status\"></div>\n  </main>\n</div>";
+window.PD_BASE=B;
+var BODY="<div class=\"frame\">\n  <main class=\"screen\" id=\"screen\">\n    <div class=\"art-layer\" id=\"artLayer\" aria-hidden=\"true\"><img id=\"artA\" alt=\"\"><img id=\"artB\" alt=\"\" class=\"out\"></div>\n    <section class=\"stage\" id=\"stage\">\n      <header class=\"top\">\n        <div class=\"logo\" aria-label=\"Precision Design Group\">\n          <svg class=\"logo-word logo-mark\" viewBox=\"24 54 96 96\" fill=\"currentColor\" role=\"img\" aria-label=\"Precision Design Group\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M 71.2 61.1C49.8 61.1 32.3 78.6 32.3 100C32.3 121.5 49.8 138.9 71.2 138.9C92.7 138.9 110.1 121.5 110.1 100C110.1 78.6 92.7 61.1 71.2 61.1M71.2 144.5C46.7 144.5 26.7 124.6 26.7 100C26.7 75.5 46.7 55.5 71.2 55.5C95.8 55.5 115.7 75.5 115.7 100C115.7 124.6 95.8 144.5 71.2 144.5\"/><path d=\"M 71.2 76.8C58.4 76.8 48 87.2 48 100C48 112.8 58.4 123.2 71.2 123.2C84 123.2 94.4 112.8 94.4 100C94.4 87.2 84 76.8 71.2 76.8M71.2 128.8C55.3 128.8 42.4 115.9 42.4 100C42.4 84.1 55.3 71.2 71.2 71.2C87.1 71.2 100 84.1 100 100C100 115.9 87.1 128.8 71.2 128.8\"/><path d=\"M 71.2 92.5C67.1 92.5 63.7 95.9 63.7 100C63.7 104.1 67.1 107.5 71.2 107.5C75.3 107.5 78.7 104.1 78.7 100C78.7 95.9 75.3 92.5 71.2 92.5M71.2 113.1C64 113.1 58.1 107.2 58.1 100C58.1 92.8 64 86.9 71.2 86.9C78.4 86.9 84.3 92.8 84.3 100C84.3 107.2 78.4 113.1 71.2 113.1\"/></svg>\n        </div>\n        <div class=\"meta\"><b id=\"metaIdx\">01 / 05</b><span id=\"metaName\">Work</span></div>\n        <p class=\"meta-desc\" id=\"metaDesc\" hidden></p>\n        <div class=\"cw-wrap\" id=\"cwWrap\"><div class=\"cw glass\" id=\"cw\" role=\"tablist\" aria-label=\"Colorways\"><span class=\"cw-thumb\" id=\"cwThumb\"></span></div><span class=\"cw-label\" id=\"cwLabel\"></span></div>\n      </header>\n\n      <div class=\"headline-wrap\" id=\"headWrap\">\n        <h1 class=\"headline\" id=\"headline\">Selected work<span class=\"dot\">.</span></h1>\n        <div class=\"marks\" aria-hidden=\"true\"><i></i><i></i><i></i><i></i></div>\n        <div class=\"pgrid\" id=\"pgrid\" aria-label=\"All projects\"><div class=\"pgrid-in\" id=\"pgridIn\"></div></div>\n      </div>\n\n      <div id=\"panels\">\n        <!-- WORK -->\n        <div class=\"panel\" data-panel=\"work\">\n          <div class=\"sz-row\"><span aria-hidden=\"true\">SZ</span><div class=\"sz\" id=\"sz\" role=\"slider\" tabindex=\"0\" aria-label=\"Art size\" aria-valuemin=\"1\" aria-valuemax=\"5\" aria-valuenow=\"1\"><span class=\"sz-knob\" id=\"szKnob\"></span><button type=\"button\" tabindex=\"-1\" aria-label=\"Size 1\"><i></i></button><button type=\"button\" tabindex=\"-1\" aria-label=\"Size 2\"><i></i></button><button type=\"button\" tabindex=\"-1\" aria-label=\"Size 3\"><i></i></button><button type=\"button\" tabindex=\"-1\" aria-label=\"Size 4\"><i></i></button><button type=\"button\" tabindex=\"-1\" aria-label=\"Fill\"><i></i></button></div><button type=\"button\" class=\"grid-btn\" id=\"gridBtn\" aria-pressed=\"false\" aria-label=\"Show all projects as a grid\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"13.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3.5\" y=\"13.5\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"13.5\" y=\"13.5\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg><span class=\"g-open\">All projects</span><span class=\"g-close\">Back to project</span></button></div>\n          <article class=\"proj\" id=\"proj\">\n            <div class=\"proj-top\"><span><span id=\"pjIdx\">01 / 73</span><span class=\"feat-star\"><svg viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M12 2.8l2.7 6 6.5.6-4.9 4.3 1.5 6.4L12 16.8 6.2 20.1l1.5-6.4L2.8 9.4l6.5-.6z\"/></svg>Featured</span></span><span id=\"pjYear\"></span></div>\n            <h2 id=\"pjTitle\">Project</h2>\n            <p id=\"pjMeta\"></p>\n            <div class=\"pj-press\" id=\"pjPress\" hidden><span class=\"pp-lbl\" id=\"ppLbl\">Seen in</span><div class=\"pp-row\" id=\"ppRow\"></div></div>\n            <div class=\"proj-foot\"><a id=\"pjLink\" href=\"https://precisiondesign.club\" target=\"_blank\" rel=\"noopener\">View on precisiondesign.club ↗</a><small>Arrows: next item</small></div>\n          </article>\n        </div>\n\n\n        <!-- BLACK FRIDAY WEEKEND (temporary, see sale.js) -->\n        <div class=\"panel\" data-panel=\"sale\" hidden>\n          <div class=\"sl\">\n            <div class=\"sl-info\">\n              <p class=\"sl-days\"><span>Black Friday</span><span>Small Business Saturday</span><span>Cyber Monday</span></p>\n              <h2 class=\"sl-h\">New projects<br>30–80% off</h2>\n              <p class=\"sl-lede\">Drop the coin. Where it lands is your discount. <span class=\"sl-cd\" id=\"saleCd\"></span></p>\n            </div>\n            <div class=\"sl-play\">\n              <div class=\"sl-board\"><canvas id=\"saleBoard\" aria-label=\"Coin drop board. Pegs bounce the coin into a discount slot.\"></canvas></div>\n              <div class=\"sl-ctrl\"><button class=\"sl-go\" id=\"saleDrop\" type=\"button\">Drop the coin ↓</button><span class=\"sl-msg\" id=\"saleMsg\" role=\"status\">Drag to aim · one coin each</span></div>\n              <div class=\"sl-res\" id=\"saleRes\" role=\"status\" aria-live=\"polite\" hidden></div>\n            </div>\n          </div>\n        </div>\n\n        <!-- PROCESS -->\n        <div class=\"panel\" data-panel=\"process\" hidden>\n          <ol class=\"tl\">\n            <li class=\"tl-phase\"><span>Getting started</span></li>\n            <li class=\"tl-step start\"><span class=\"tl-dot\"></span><div class=\"tl-body\"><div class=\"tl-head\"><span class=\"tl-n\">01</span><h3>Inquire</h3></div><p>Pick a service and send the Studio Inquiry form with your references.</p></div></li>\n            <li class=\"tl-step start\"><span class=\"tl-dot\"></span><div class=\"tl-body\"><div class=\"tl-head\"><span class=\"tl-n\">02</span><h3>Deposit</h3></div><p>Pay the deposit on Stripe. It also counts as your consultation fee.</p></div></li>\n            <li class=\"tl-step start\"><span class=\"tl-dot\"></span><div class=\"tl-body\"><div class=\"tl-head\"><span class=\"tl-n\">03</span><h3>Consult</h3></div><p>We talk it through. If you move forward, the deposit goes toward your project.</p></div></li>\n            <li class=\"tl-phase\"><span>Design · 3 draft rounds</span></li>\n            <li class=\"tl-step design\"><span class=\"tl-dot\"></span><div class=\"tl-body\"><div class=\"tl-head\"><span class=\"tl-n\">04</span><h3>Mood Board</h3></div><p>You share your references (like you already have), and we add our own so we are fully aligned on direction before any design begins.</p><span class=\"tl-tag\">Direction set</span></div></li>\n            <li class=\"tl-step design\"><span class=\"tl-dot\"></span><div class=\"tl-body\"><div class=\"tl-head\"><span class=\"tl-n\">05</span><h3>Rough Draft</h3><span class=\"tl-meter\" aria-label=\"Draft round 1 of 3\"><i class=\"on\"></i><i></i><i></i></span></div><p>The early construction of your logo. If the concept is not feeling right, this is the stage to switch directions.</p><span class=\"tl-tag\">Last chance to switch</span></div></li>\n            <li class=\"tl-lock\" aria-label=\"Concept locked\"><span class=\"tl-dot\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/></svg></span><span>Concept locked</span></li>\n            <li class=\"tl-step design\"><span class=\"tl-dot\"></span><div class=\"tl-body\"><div class=\"tl-head\"><span class=\"tl-n\">06</span><h3>Concept Development</h3><span class=\"tl-meter\" aria-label=\"Draft round 2 of 3\"><i class=\"on\"></i><i class=\"on\"></i><i></i></span></div><p>The concept becomes more defined. At this point we cannot switch to a new concept, but you will have essentially unlimited revisions within the current one.</p><span class=\"tl-tag\">Unlimited revisions</span></div></li>\n            <li class=\"tl-step design\"><span class=\"tl-dot\"></span><div class=\"tl-body\"><div class=\"tl-head\"><span class=\"tl-n\">07</span><h3>Refinement</h3><span class=\"tl-meter\" aria-label=\"Draft round 3 of 3\"><i class=\"on\"></i><i class=\"on\"></i><i class=\"on\"></i></span></div><p>We dial in the layout, colors, and composition.</p></div></li>\n            <li class=\"tl-step design final\"><span class=\"tl-dot\"></span><div class=\"tl-body\"><div class=\"tl-head\"><span class=\"tl-n\">08</span><h3>Finalization</h3></div><p>Everything is prepared and exported so it is print-ready and ready to send.</p><span class=\"tl-tag\">Print-ready files</span></div></li>\n            <li class=\"tl-cta\"><a class=\"tl-go\" id=\"ctaBtn\" href=\"#services\">Start your project<svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></li>\n          </ol>\n        </div>\n\n        <!-- PLAY -->\n        <div class=\"panel\" data-panel=\"play\" hidden>\n          <div class=\"g\">\n            <!-- PLAY LIBRARY (hub.js): the front door of Play -->\n            <section class=\"hub\" id=\"hub\" aria-label=\"Games\">\n              <div class=\"hub-hero\">\n                <div class=\"hub-art-w\"><img class=\"hub-art\" id=\"hubArt\" alt=\"\"></div>\n                <div class=\"hub-info\">\n                  <p class=\"hub-k\">Play · <span id=\"hubCount\">5 games</span></p>\n                  <h2 class=\"g-head hub-t\"><span id=\"hubA\">Precision</span><span class=\"on\" id=\"hubB\">Ascent</span></h2>\n                  <p class=\"g-lede hub-d\" id=\"hubD\"></p>\n                  <p class=\"hub-m\" id=\"hubM\"></p>\n                  <button class=\"g-go hub-go\" id=\"hubGo\" type=\"button\">Play now →</button>\n                </div>\n              </div>\n              <div class=\"hub-row\">\n                <div class=\"hub-rh\"><span>All games</span><span class=\"hub-nav\"><button type=\"button\" id=\"hubPrev\" aria-label=\"Previous game\">←</button><button type=\"button\" id=\"hubNext\" aria-label=\"Next game\">→</button></span></div>\n                <div class=\"hub-tiles row-scroll\" id=\"hubTiles\" role=\"listbox\" aria-label=\"Pick a game\"></div>\n              </div>\n            </section>\n            <button class=\"hub-back\" id=\"hubBack\" type=\"button\">← All games</button>\n            <!-- PRESS RUN / STACK SHOP / NIGHT DRIVE run here in an iframe (hub.js) -->\n            <div class=\"gx\" id=\"gx\"><p class=\"gx-st\" id=\"gxSt\" hidden>Loading…</p></div>\n            <div class=\"g-stage\"><canvas id=\"gCanvas\" aria-label=\"The Ascent: your climber scales a spiral tower\"></canvas><button class=\"g-jump\" id=\"gJump\" type=\"button\" aria-label=\"Jump (Space)\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 19V6M6.5 11.5 12 6l5.5 5.5\"/></svg><span>Jump</span></button></div>\n            <div class=\"g-title\" id=\"gTitle\">\n              <h2 class=\"g-head\"><span>Precision</span><span class=\"on\">Ascent</span></h2>\n              <div class=\"g-quick\"><span class=\"q\"><b>Best floor <span id=\"gBest2\">00</span></b> · Endless tower<button class=\"g-top\" id=\"gTop\" type=\"button\" hidden>Top 10 →</button></span><button class=\"g-go\" id=\"gStart\" type=\"button\">Pick your climber →</button></div>\n              <p class=\"g-lede\">Your dial turns into a crank. Turn it up to climb, back it off to dodge. Every floor saves your spot. Each poster gives you invincibility. Collect nine to fight the monsters.</p>\n              <button class=\"gr-claim\" id=\"gClaim\" type=\"button\" hidden>★ You reached floor 20 · Claim your 20% off →</button>\n              <button class=\"gr-claim\" id=\"gWin\" type=\"button\" hidden>★ You were #1 last week · Claim your prize →</button>\n              <ul class=\"g-keys\"><li><b>Dial</b>Drag or scroll</li><li><b>Hold</b>Top climbs · bottom backs off</li><li><b>Jump</b>Button or space · clears spikes, ghosts &amp; boulders</li><li><b>Posters</b>Jump into them to collect</li><li><b>Keys</b>↑ ↓ · Esc to quit</li></ul>\n            </div>\n            <div class=\"g-title g-pick\" id=\"gPick\" hidden>\n              <div class=\"gp-top\"><h3 class=\"gp-h\">Pick your climber</h3><button class=\"gp-back\" id=\"gPickBack\" type=\"button\">← Back</button></div>\n              <div class=\"gp-body\">\n                <canvas class=\"gp-prev\" id=\"gPrev\" aria-label=\"Your climber\"></canvas>\n                <div class=\"gp-opts\">\n                  <div class=\"gp-row\"><b>Climber</b><div class=\"gp-seg\" data-k=\"g\"><button type=\"button\" data-v=\"boy\">Kai</button><button type=\"button\" data-v=\"girl\">Remy</button></div></div>\n                  <div class=\"gp-row\"><b>Top</b><div class=\"gp-seg\" data-k=\"top\"><button type=\"button\" data-v=\"tee\"><span class=\"gp-l\">Long sleeve</span><span class=\"gp-s\">L/S tee</span></button><button type=\"button\" data-v=\"hood\">Hoodie</button></div></div>\n                  <div class=\"gp-row\"><b>Bottoms</b><div class=\"gp-seg\" data-k=\"bot\"><button type=\"button\" data-v=\"shorts\">Shorts</button><button type=\"button\" data-v=\"pants\">Pants</button></div></div>\n                </div>\n              </div>\n              <div class=\"gp-row\"><b>Graphic · <span id=\"gArtName\"></span></b><div class=\"gp-arts\" id=\"gArts\" role=\"radiogroup\" aria-label=\"Graphic\"></div></div>\n              <div class=\"g-quick\"><span class=\"q\">Saved for next time</span><button class=\"g-go\" id=\"gGo\" type=\"button\">Start climbing →</button></div>\n            </div>\n            <div class=\"g-hud\" aria-live=\"polite\">\n              <span><i>Floor</i><b id=\"gFloor\">01</b></span><span><i>Posters</i><b id=\"gPost\">0</b></span><span><i>Height</i><b id=\"gH\">000</b></span><span><i>Falls</i><b id=\"gFalls\">00</b></span><span><i>Best</i><b id=\"gBest\">00</b></span>\n              <button class=\"g-exit\" id=\"gExit\" type=\"button\">Quit</button>\n            </div>\n            <div class=\"g-banner\" id=\"gBanner\" aria-live=\"assertive\"></div>\n            <div class=\"g-reward\" id=\"gReward\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"gRwH\" hidden>\n              <div class=\"gr-rays\" aria-hidden=\"true\"></div><div class=\"gr-confetti\" aria-hidden=\"true\"></div>\n              <div class=\"gr-card\">\n                <p class=\"gr-k\">Floor 20 reached</p>\n                <h3 class=\"gr-h\" id=\"gRwH\"><span>20<em>%</em></span><span>off</span></h3>\n                <p class=\"gr-sub\">your next project with Precision Design</p>\n                <p class=\"gr-code\"><i>Your code</i><b id=\"gRwCode\">PDG20</b></p>\n                <div class=\"gr-btns\"><button class=\"g-go\" id=\"gRwClaim\" type=\"button\">Claim my 20% →</button><button class=\"gr-later\" id=\"gRwLater\" type=\"button\">Keep climbing</button></div>\n              </div>\n            </div>\n            <div class=\"g-reward g-lb\" id=\"gSubmit\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"gSbH\" hidden>\n              <form class=\"gr-card lb-card\" id=\"gSbForm\" novalidate>\n                <p class=\"lb-bar\"><span id=\"gSbK\">New best</span></p>\n                <h3 class=\"lb-big\" id=\"gSbH\">Floor 00</h3>\n                <p class=\"lb-sub\" id=\"gSbSub\"></p>\n                <p class=\"lb-rank\" id=\"gSbRank\"></p>\n                <p class=\"lb-sub\">Enter your initials</p>\n                <div class=\"lb-ini\" id=\"gSbIni\">\n                  <label><button type=\"button\" data-d=\"-1\" aria-label=\"Previous letter\">▲</button><input maxlength=\"1\" autocomplete=\"off\" autocapitalize=\"characters\" spellcheck=\"false\" aria-label=\"Initial 1\"><button type=\"button\" data-d=\"1\" aria-label=\"Next letter\">▼</button></label>\n                  <label><button type=\"button\" data-d=\"-1\" aria-label=\"Previous letter\">▲</button><input maxlength=\"1\" autocomplete=\"off\" autocapitalize=\"characters\" spellcheck=\"false\" aria-label=\"Initial 2\"><button type=\"button\" data-d=\"1\" aria-label=\"Next letter\">▼</button></label>\n                  <label><button type=\"button\" data-d=\"-1\" aria-label=\"Previous letter\">▲</button><input maxlength=\"1\" autocomplete=\"off\" autocapitalize=\"characters\" spellcheck=\"false\" aria-label=\"Initial 3\"><button type=\"button\" data-d=\"1\" aria-label=\"Next letter\">▼</button></label>\n                </div>\n                <button class=\"g-go lb-go\" id=\"gSbGo\" type=\"submit\">Submit →</button>\n                <p class=\"lb-st\" id=\"gSbSt\" role=\"status\" aria-live=\"polite\"></p>\n                <button class=\"gr-later\" id=\"gSbSkip\" type=\"button\">Skip</button>\n              </form>\n            </div>\n            <div class=\"g-reward g-lb\" id=\"gBoard\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"gBdH\" hidden>\n              <div class=\"gr-card lb-card\">\n                <p class=\"lb-bar\"><span id=\"gBdH\">Top 10</span></p>\n                <div class=\"lb-tabs\" role=\"tablist\"><button type=\"button\" role=\"tab\" data-b=\"week\" aria-selected=\"true\">This week</button><button type=\"button\" role=\"tab\" data-b=\"all\" aria-selected=\"false\">All time</button></div>\n                <table class=\"lb-tbl\"><thead><tr><th>#</th><th>Name</th><th>Floor</th><th>Falls</th></tr></thead><tbody id=\"gBdRows\"></tbody></table>\n                <p class=\"lb-sub\" id=\"gBdFoot\">Resets Mon 12:00 AM ET</p>\n                <p class=\"lb-prize\">#1 each week wins a free premade graphic or 30% off a project</p>\n                <button class=\"gr-later\" id=\"gBdClose\" type=\"button\">Close</button>\n              </div>\n            </div>\n            <!-- DIAL SAFE (safe.js): shown while .screen has g-safe -->\n            <div class=\"sf\" id=\"sf\">\n              <div class=\"g-stage sf-stage\" id=\"sfStage\"><canvas id=\"sfCanvas\" aria-label=\"Dial Safe: a vault door with a combination dial, a listening meter and tumbler pins\"></canvas><button class=\"g-jump sf-set\" id=\"sfSet\" type=\"button\" aria-label=\"Set this number (Space)\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"7\"/><path d=\"M12 5v4\"/></svg><span>Set</span></button></div>\n              <div class=\"g-title\" id=\"sfTitle\">\n                <h2 class=\"g-head\"><span>Dial</span><span class=\"on\">Safe</span></h2>\n                <div class=\"g-quick\"><span class=\"q\"><b>Best <span id=\"sfBest2\">--</span></b> · Five vaults<button class=\"g-top\" id=\"sfTop\" type=\"button\" hidden>Top 10 →</button></span><button class=\"g-go\" id=\"sfStart\" type=\"button\">Crack the first vault →</button></div>\n                <p class=\"g-lede\">Your dial turns into the safe dial. Turn it the way the arrow points and listen. The clicks get louder as you close in, and the gate clunks when you land on the number. Stop there and set it. A wrong guess adds five seconds. Fastest time wins.</p>\n                <p class=\"sf-last\" id=\"sfLast\" hidden></p>\n                <ul class=\"g-keys\"><li><b>Dial</b>Drag or scroll · spin the safe on phones</li><li><b>Set</b>Button or space</li><li><b>Meter</b>Five bars means you're on the gate</li><li><b>Keys</b>↑ ↓ one number · shift for five · Esc to quit</li></ul>\n              </div>\n              <div class=\"g-hud sf-hud\" id=\"sfHud\" aria-live=\"polite\">\n                <span><i>Vault</i><b id=\"sfVault\">-</b></span><span><i>Number</i><b id=\"sfNum\">-</b></span><span><i>Time</i><b id=\"sfTime\">0:00.0</b></span><span><i>Penalty</i><b id=\"sfPen\">0s</b></span><span><i>Best</i><b id=\"sfBest\">--</b></span>\n              </div>\n              <div class=\"g-banner\" id=\"sfBanner\" aria-live=\"assertive\"></div>\n              <div class=\"g-reward g-lb\" id=\"sfSubmit\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"sfSbH\" hidden>\n                <form class=\"gr-card lb-card\" id=\"sfSbForm\" novalidate>\n                  <p class=\"lb-bar\"><span id=\"sfSbK\">New best</span></p>\n                  <h3 class=\"lb-big\" id=\"sfSbH\">0:00.0</h3>\n                  <p class=\"lb-sub\" id=\"sfSbSub\"></p>\n                  <p class=\"lb-rank\" id=\"sfSbRank\"></p>\n                  <p class=\"lb-sub\">Enter your initials</p>\n                  <div class=\"lb-ini\">\n                    <label><button type=\"button\" data-d=\"-1\" aria-label=\"Previous letter\">▲</button><input maxlength=\"1\" autocomplete=\"off\" autocapitalize=\"characters\" spellcheck=\"false\" aria-label=\"Initial 1\"><button type=\"button\" data-d=\"1\" aria-label=\"Next letter\">▼</button></label>\n                    <label><button type=\"button\" data-d=\"-1\" aria-label=\"Previous letter\">▲</button><input maxlength=\"1\" autocomplete=\"off\" autocapitalize=\"characters\" spellcheck=\"false\" aria-label=\"Initial 2\"><button type=\"button\" data-d=\"1\" aria-label=\"Next letter\">▼</button></label>\n                    <label><button type=\"button\" data-d=\"-1\" aria-label=\"Previous letter\">▲</button><input maxlength=\"1\" autocomplete=\"off\" autocapitalize=\"characters\" spellcheck=\"false\" aria-label=\"Initial 3\"><button type=\"button\" data-d=\"1\" aria-label=\"Next letter\">▼</button></label>\n                  </div>\n                  <button class=\"g-go lb-go\" id=\"sfSbGo\" type=\"submit\">Submit →</button>\n                  <p class=\"lb-st\" id=\"sfSbSt\" role=\"status\" aria-live=\"polite\"></p>\n                  <button class=\"gr-later\" id=\"sfSbSkip\" type=\"button\">Skip</button>\n                </form>\n              </div>\n              <div class=\"g-reward g-lb\" id=\"sfBoard\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"sfBdH\" hidden>\n                <div class=\"gr-card lb-card\">\n                  <p class=\"lb-bar\"><span id=\"sfBdH\">Dial Safe · Top 10</span></p>\n                  <div class=\"lb-tabs\" role=\"tablist\"><button type=\"button\" role=\"tab\" data-b=\"week\" aria-selected=\"true\">This week</button><button type=\"button\" role=\"tab\" data-b=\"all\" aria-selected=\"false\">All time</button></div>\n                  <table class=\"lb-tbl\"><thead><tr><th>#</th><th>Name</th><th>Time</th><th>Wrong</th></tr></thead><tbody id=\"sfBdRows\"></tbody></table>\n                  <p class=\"lb-sub\" id=\"sfBdFoot\">Resets Mon 12:00 AM ET</p>\n                  <button class=\"gr-later\" id=\"sfBdClose\" type=\"button\">Close</button>\n                </div>\n              </div>\n            </div>\n          </div>\n        </div>\n        <!-- APPAREL / COLLECTIONS: placeholders until photos arrive -->\n        <!-- STUDIO -->\n        <div class=\"panel\" data-panel=\"studio\" hidden>\n          <div class=\"st\">\n            <div class=\"st-l\">\n              <div class=\"st-d\">\n                <div class=\"st-quick\"><span class=\"q\"><b>Independent studio</b> · Fashion + lifestyle</span><a class=\"st-go\" href=\"#contact\">Start a project →</a></div>\n                <p class=\"st-lede\">We build brands for fashion and lifestyle labels, from the first logo to the finished collection.</p>\n                <div class=\"st-chips\" aria-label=\"What we do\"><span>Brand identity</span><span>Apparel graphics</span><span>Cut &amp; sew</span><span>Graphic capsules</span><span>Packaging</span><span>Art direction</span><span>Collection design</span></div>\n                <dl class=\"st-spec\">\n                  <div><dt>Led by</dt><dd>Jakobi McLemore<small>Formerly senior graphic designer, Warner Music Group &amp; Sony Music</small></dd></div>\n                  <div><dt>Clients</dt><dd>40+ brands &amp; artists</dd></div>\n                  <div><dt>New here?</dt><dd><button type=\"button\" class=\"st-how\" id=\"howtoBtn\">See how to use the site →</button></dd></div>\n                </dl>\n              </div>\n            </div>\n            <div class=\"st-r\">\n              <div class=\"st-cap\"><span>Worked with</span><span>40 clients</span></div>\n              <ol class=\"st-grid\" aria-label=\"Clients we have worked with\">\n                <li><span>01</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/jfg.png\" alt=\"JFG\" width=\"120\" height=\"120\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>02</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/dreamville.png\" alt=\"Dreamville\" width=\"273\" height=\"96\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>03</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/trap-house.png\" alt=\"Trap House\" width=\"160\" height=\"140\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>04</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/burna-boy.png\" alt=\"Burna Boy\" width=\"116\" height=\"140\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>05</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/holiday.png\" alt=\"Holiday\" width=\"271\" height=\"70\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>06</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/matte.png\" alt=\"Matte\" width=\"197\" height=\"113\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>07</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/tuter.png\" alt=\"Tuter\" width=\"180\" height=\"140\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>08</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/persona.png\" alt=\"Persona\" width=\"237\" height=\"140\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>09</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/333-half-evil.png\" alt=\"333 Half-Evil\" width=\"219\" height=\"140\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>10</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/7-eleven.png\" alt=\"7-Eleven\" width=\"271\" height=\"60\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>11</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/xlarge.png\" alt=\"XLARGE\" width=\"264\" height=\"62\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>12</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/portrait.png\" alt=\"Portrait\" width=\"97\" height=\"140\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>13</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/cardi-b.png\" alt=\"Cardi B\" width=\"310\" height=\"53\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>14</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/monica.png\" alt=\"Monica\" width=\"320\" height=\"115\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>15</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/zumiez.png\" alt=\"Zumiez\" width=\"268\" height=\"65\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>16</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/skechers.png\" alt=\"Skechers\" width=\"266\" height=\"37\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>17</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/thats-a-awful-lot-of-cou.png\" alt=\"That&#x27;s a Awful Lot of Cough Syrup\" width=\"102\" height=\"140\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>18</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/c4.png\" alt=\"C4\" width=\"191\" height=\"75\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>19</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/pythia.png\" alt=\"Pythia\" width=\"230\" height=\"55\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>20</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/psychworld.png\" alt=\"Psychworld\" width=\"268\" height=\"70\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>21</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/ice-kream.png\" alt=\"Ice Kream\" width=\"309\" height=\"94\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>22</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/carrots.png\" alt=\"Carrots\" width=\"274\" height=\"74\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>23</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/posture.png\" alt=\"Posture\" width=\"251\" height=\"140\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>24</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/nrx.png\" alt=\"NRX\" width=\"222\" height=\"57\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>25</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/hip-hop-50.png\" alt=\"Hip Hop 50\" width=\"117\" height=\"140\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>26</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/stomp-down.png\" alt=\"Stomp Down\" width=\"271\" height=\"120\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>27</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/roc-nation.png\" alt=\"Roc Nation\" width=\"270\" height=\"56\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>28</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/coachella.png\" alt=\"Coachella\" width=\"270\" height=\"51\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>29</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/heavens.png\" alt=\"Heavens\" width=\"269\" height=\"70\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>30</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/new-balance.png\" alt=\"New Balance\" width=\"270\" height=\"128\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>31</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/rally-golf-club.png\" alt=\"Rally Golf Club\" width=\"143\" height=\"140\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>32</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/brkfst.png\" alt=\"BrkFst\" width=\"196\" height=\"137\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>33</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/manifest.png\" alt=\"Manifest\" width=\"277\" height=\"64\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>34</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/trill-burgers.png\" alt=\"Trill Burgers\" width=\"252\" height=\"130\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>35</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/frederick-scott.png\" alt=\"Frederick Scott\" width=\"294\" height=\"33\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>36</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/pooh-shiesty.png\" alt=\"Pooh Shiesty\" width=\"151\" height=\"140\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>37</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/sprite.png\" alt=\"Sprite\" width=\"278\" height=\"113\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>38</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/sony-music.png\" alt=\"Sony Music\" width=\"267\" height=\"33\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>39</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/warner-music-group.png\" alt=\"Warner Music Group\" width=\"269\" height=\"120\" loading=\"lazy\" decoding=\"async\"></li>\n                <li><span>40</span><img src=\"https://cdn.jsdelivr.net/gh/PrecisionDesignGroup/Files@b99da27d9b237f6faa90fdb6804daed1192b667c/logos/felt.png\" alt=\"Felt\" width=\"266\" height=\"135\" loading=\"lazy\" decoding=\"async\"></li>\n              </ol>\n            </div>\n          </div>\n        </div>\n\n      </div>\n    </section>\n\n    <aside class=\"side\" aria-label=\"Site navigation\">\n      <div class=\"side-top\">\n      <button class=\"round sm\" id=\"sideBtn\" aria-label=\"Move the dials to the other side\" aria-pressed=\"false\">\n        <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 7H20M16 3l4 4-4 4\"/><path d=\"M16 17H4M8 13l-4 4 4 4\"/></svg>\n      </button>\n      <button class=\"round sm\" id=\"themeBtn\" aria-label=\"Switch to light mode\" aria-pressed=\"false\">\n        <svg class=\"ic-sun\" width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4\"/></svg>\n        <svg class=\"ic-moon\" width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z\"/></svg>\n      </button>\n      </div>\n\n      <nav class=\"rail\" id=\"rail\" tabindex=\"0\" aria-label=\"Section dial. Drag, scroll or press the up and down arrow keys to turn it.\">\n        <div class=\"wheel\">\n          <div class=\"rail-ind\" id=\"railInd\" aria-hidden=\"true\"><span></span></div>\n          <button class=\"rail-btn\" data-sec=\"sale\" aria-label=\"Black Friday sale\" tabindex=\"-1\">\n            <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M15 9l-6 6\"/><circle cx=\"9.3\" cy=\"9.3\" r=\"1.2\"/><circle cx=\"14.7\" cy=\"14.7\" r=\"1.2\"/></svg>\n          </button>\n          <button class=\"rail-btn\" data-sec=\"work\" aria-label=\"Graphics\" tabindex=\"-1\">\n            <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"7\" height=\"7\" rx=\"2\"/><rect x=\"13\" y=\"4\" width=\"7\" height=\"7\" rx=\"2\"/><rect x=\"4\" y=\"13\" width=\"7\" height=\"7\" rx=\"2\"/><rect x=\"13\" y=\"13\" width=\"7\" height=\"7\" rx=\"2\"/></svg>\n          </button>\n          <button class=\"rail-btn\" data-sec=\"branding\" aria-label=\"Branding\" tabindex=\"-1\">\n            <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-6.4 6.4a1.5 1.5 0 0 1-2.1 0z\"/><circle cx=\"8.2\" cy=\"8.2\" r=\"1.6\"/></svg>\n          </button>\n          <button class=\"rail-btn\" data-sec=\"apparel\" aria-label=\"Apparel\" tabindex=\"-1\">\n            <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 3.5 3.5 6.5l2 4.2 2.2-1V20.5h8.6V9.7l2.2 1 2-4.2L15 3.5a3 3 0 0 1-6 0z\"/></svg>\n          </button>\n          <button class=\"rail-btn\" data-sec=\"collections\" aria-label=\"Collections\" tabindex=\"-1\">\n            <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3.5 21 8l-9 4.5L3 8z\"/><path d=\"M3 12l9 4.5 9-4.5\" stroke-linecap=\"round\"/><path d=\"M3 16l9 4.5 9-4.5\" stroke-linecap=\"round\"/></svg>\n          </button>\n          <button class=\"rail-btn\" data-sec=\"albumart\" aria-label=\"Album Art\" tabindex=\"-1\">\n            <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"12\" cy=\"12\" r=\".6\" fill=\"currentColor\"/></svg>\n          </button>\n          <button class=\"rail-btn\" data-sec=\"services\" aria-label=\"Services\" tabindex=\"-1\">\n            <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9\"/></svg>\n          </button>\n          <button class=\"rail-btn\" data-sec=\"process\" aria-label=\"Process\" tabindex=\"-1\">\n            <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 18h5v-5h5V8h6\"/><circle cx=\"4\" cy=\"18\" r=\"1.4\" fill=\"currentColor\"/><path d=\"M17 5l3 3-3 3\"/></svg>\n          </button>\n          <button class=\"rail-btn\" data-sec=\"studio\" aria-label=\"Studio\" tabindex=\"-1\">\n            <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><circle cx=\"12\" cy=\"12\" r=\"2.5\" fill=\"currentColor\"/><path d=\"M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4\" stroke-linecap=\"round\"/></svg>\n          </button>\n          <button class=\"rail-btn\" data-sec=\"shop\" aria-label=\"Shop\" tabindex=\"-1\">\n            <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z\"/><path d=\"M9 10V7a3 3 0 0 1 6 0v3\"/></svg>\n          </button>\n          <button class=\"rail-btn\" data-sec=\"play\" aria-label=\"Play\" tabindex=\"-1\">\n            <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 20h4v-4h4v-4h4V8\"/><path d=\"M15 4l4 4M19 4v4h-4\"/><circle cx=\"6\" cy=\"9\" r=\"1.6\"/><path d=\"M6 11v4\"/></svg>\n          </button>\n          <div id=\"knurls\" aria-hidden=\"true\"></div>\n        </div>\n        <div class=\"rail-shade\" aria-hidden=\"true\"></div>\n        <span class=\"notch\" aria-hidden=\"true\"></span>\n        <span class=\"rail-label\" id=\"railLabel\" aria-hidden=\"true\">Work</span>\n      </nav>\n\n      <p class=\"jog-msg\" id=\"jogMsg\" aria-hidden=\"true\">Scroll to cycle projects</p>\n      <div class=\"jog\" id=\"jog\" role=\"slider\" tabindex=\"0\" aria-label=\"Item dial. Drag, scroll or press the up and down arrow keys to turn it.\" aria-valuemin=\"1\">\n        <div class=\"jog-ticks\" id=\"jogTicks\" aria-hidden=\"true\"></div>\n        <span class=\"jog-notch\" aria-hidden=\"true\"></span>\n        <span class=\"jog-num\" id=\"jogNum\" aria-hidden=\"true\">01</span>\n        <button class=\"jog-hit up\" id=\"upBtn\" tabindex=\"-1\" aria-label=\"Previous item\"></button>\n        <button class=\"jog-hit down\" id=\"downBtn\" tabindex=\"-1\" aria-label=\"Next item\"></button>\n      </div>\n      <button class=\"g-side-lb\" id=\"gSideLb\" type=\"button\" aria-label=\"Show the leaderboard\"><svg class=\"lb\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"square\" aria-hidden=\"true\"><path d=\"M5 20V12M12 20V5M19 20v-5\"/></svg><svg class=\"bk\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 5l-7 7 7 7\"/></svg><span class=\"t lb\">Leaderboard</span><span class=\"t bk\">Back</span></button>\n      <div class=\"g-side-ctrls\">\n        <button class=\"g-quit-side\" id=\"gQuitTop\" type=\"button\" aria-label=\"Quit the game\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6 6 18\"/></svg>Quit</button>\n        <button class=\"g-mute\" id=\"gMute\" type=\"button\" aria-pressed=\"false\" aria-label=\"Mute sound\"><svg class=\"on\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 9h4l5-4v14l-5-4H4z\"/><path d=\"M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12\"/></svg><svg class=\"off\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 9h4l5-4v14l-5-4H4z\"/><path d=\"M17 9.5l5 5M22 9.5l-5 5\"/></svg></button>\n      </div>\n    </aside>\n    <div class=\"hint\" id=\"hint\" role=\"status\">Drag the small dial to cycle projects</div>\n    <div class=\"toast\" id=\"toast\" role=\"status\"></div>\n  </main>\n</div>";
 document.write('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Silkscreen:wght@400;700&display=swap"><link rel="stylesheet" href="'+B+'v2.css">'+BODY);
 /* the site code runs inline (a script added with document.write can be blocked by Chrome on slow connections) */
 /* v2.js — generated by build-v2.js from v2/src. Edit those files, not this one. */
@@ -2067,7 +2068,7 @@ try{
     function closeBoard() { bd.hidden = true; sideState(); }
     function sideState() { if (!side) return; const o = !bd.hidden; side.classList.toggle("open", o); side.setAttribute("aria-label", o ? "Back to the game" : "Show the leaderboard"); }
     $("#gBdClose").addEventListener("click", closeBoard);
-    if (side) side.addEventListener("click", () => { tone(587, .05); if (bd.hidden) openBoard("week"); else closeBoard(); });
+    if (side) side.addEventListener("click", () => { if (screenEl.classList.contains("g-alt")) return; tone(587, .05); if (bd.hidden) openBoard("week"); else closeBoard(); });
     topBtn.addEventListener("click", () => openBoard("week"));
     /* ---- initials entry ---- */
     const ins = [...sub.querySelectorAll(".lb-ini input")], CH = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
@@ -2109,7 +2110,7 @@ try{
     });
     /* ---- run hooks ---- */
     return {
-      load: () => { load(); },
+      load: () => { load().then(d => { if (d && side) { side.classList.add("ready"); sideState(); } }); },
       begin() {
         ticket = null; trail = []; t0 = performance.now(); bestBefore = best; sub.hidden = bd.hidden = true; sideState();
         api("/run", {}).then(j => { if (j.sig) ticket = j; }).catch(() => {});
@@ -2168,7 +2169,7 @@ try{
   }
   ui.start.addEventListener("click", openPick);
   ui.exit.addEventListener("click", exit);
-  { const qt = document.getElementById("gQuitTop"); if (qt) qt.addEventListener("click", exit);
+  { const qt = document.getElementById("gQuitTop"); if (qt) qt.addEventListener("click", () => { if (playing) exit(); });
     const mb = document.getElementById("gMute"); if (mb) { setMuted(muted); mb.addEventListener("click", () => { setMuted(!muted); if (!muted) tone(660, .06); }); } }
   const jb = $("#gJump");
   if (jb) { jb.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); jump(); jb.classList.add("down"); }); const up = () => jb.classList.remove("down"); jb.addEventListener("pointerup", up); jb.addEventListener("pointercancel", up); jb.addEventListener("pointerleave", up); jb.addEventListener("click", e => e.preventDefault()); jb.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); jump(); } }); }
@@ -2574,18 +2575,704 @@ try{
     if (on) { resize(); hud(); LB.load(); last = 0; if (!raf) raf = requestAnimationFrame(frame); }
     else if (playing) exit();
   }
-  new MutationObserver(() => setActive(screenEl.classList.contains("sec-play"))).observe(screenEl, { attributes: true, attributeFilter: ["class"] });
+  new MutationObserver(() => setActive(screenEl.classList.contains("sec-play") && !screenEl.classList.contains("g-alt"))).observe(screenEl, { attributes: true, attributeFilter: ["class"] });
   new ResizeObserver(() => { if (active) resize(); }).observe(wrap);
   document.addEventListener("visibilitychange", () => { if (document.hidden) closeAudio(); });
   document.addEventListener("visibilitychange", () => { if (active && !document.hidden && !raf) { last = 0; raf = requestAnimationFrame(frame); } });
   window.addEventListener("pdtheme", readColors);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => setTimeout(readColors, 30));
-  setActive(screenEl.classList.contains("sec-play"));
+  setActive(screenEl.classList.contains("sec-play") && !screenEl.classList.contains("g-alt"));
   hud();
   window.pdAscent = { jump, ghost: () => { for (const h of floorData(Math.floor(sp / F)).hz) if (h.t === "ghost") return state(h, t).s; return null; }, start, exit, get s() { return sp; }, set s(v) { sp = v; camA = v; }, get falls() { return falls; }, get posters() { return got; }, set posters(v) { got = v; }, get power() { return power; }, set power(v) { power = v; }, collect, get sword() { return sword; }, showReward, get rewardOn() { return rewardOn; }, get floor() { return cp + 1; } };
 })();
 
 }catch(e){console.error("game.js",e)}
+/* ===== safe.js ===== */
+try{
+/* ---------- PLAY: "Dial Safe" — crack five vaults with the dial ----------
+   The second game in Play. The game switch on the title cards picks Ascent or Dial Safe (remembered in pd-play-game);
+   .screen gets g-alt + g-safe while Dial Safe is picked, which pauses Ascent and swaps the cards, HUD and crank.
+   The section dial becomes the safe dial during a run: turn it the way the arrow says, listen for the clicks,
+   five bars on the meter = the gate, then Set. A wrong set adds 5 s. Score = total time for all five vaults.
+   Scores go to the same leaderboard Worker as Ascent (/safe/score, /safe/board). */
+(function () {
+  const screenEl = document.getElementById("screen"), rail = document.getElementById("rail");
+  const panel = document.querySelector('[data-panel="play"]');
+  if (!screenEl || !rail || !panel) return;
+  const $ = (id) => document.getElementById(id);
+  const g = panel.querySelector(".g"), root = $("sf"), stage = $("sfStage"), cv = $("sfCanvas");
+  if (!g || !root || !stage || !cv) return;
+  const ctx = cv.getContext("2d", { willReadFrequently: true });
+  const store = { get: (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+  const fmt = (s) => { s = Math.max(0, s); const m = Math.floor(s / 60), r = s - m * 60; return m + ":" + (r < 10 ? "0" : "") + r.toFixed(1); };
+  let best = +store.get("pd-safe-best", 0) || 0;
+
+  /* ---------- game switch (shared by every Play game) ---------- */
+  const GAMES = ["ascent", "safe"];
+  let game = store.get("pd-play-game", "ascent"); if (!GAMES.includes(game)) game = "ascent";
+  function choose(id, quiet) {
+    if (playing) quit();
+    game = id; if (GAMES.includes(id)) store.set("pd-play-game", id); window.PD_GAME = id; /* "hub" = the Play library or an iframe game (hub.js) */
+    screenEl.classList.toggle("g-alt", id !== "ascent");
+    screenEl.classList.toggle("g-safe", id === "safe");
+    panel.querySelectorAll(".g-games button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.game === id)));
+    if (!quiet) { tone(587, .05); try { window.gtag && gtag("event", "game_switch", { game: id }); } catch {} }
+    setActive(); sideState();
+  }
+  panel.querySelectorAll(".g-games").forEach(sw => sw.addEventListener("click", e => { const b = e.target.closest("button[data-game]"); if (b && b.dataset.game !== game) choose(b.dataset.game); }));
+
+  /* ---------- 1-bit dither, same as Ascent ---------- */
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
+  function bitmap(w, h) {
+    let im; try { im = ctx.getImageData(0, 0, w, h); } catch { return; }
+    const d = im.data;
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) {
+      const L = ((d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11) / 255 - .15) / .7, o = L > BAYER[(y & 3) * 4 + (x & 3)] ? 255 : 8;
+      d[i] = d[i + 1] = d[i + 2] = o; d[i + 3] = 255;
+    }
+    ctx.putImageData(im, 0, 0);
+  }
+
+  /* ---------- layout: the free area between the header, the side nav and the HUD ---------- */
+  const LY = { land: { w: 420, h: 290, dx: 150, dy: 142, R: 118, px: 292, py: 26, pw: 118, ph: 240 }, port: { w: 300, h: 430, dx: 150, dy: 140, R: 120, px: 20, py: 280, pw: 260, ph: 140 } };
+  let W = 0, H = 0, S = 1, OX = 0, OY = 0, P = false, L = LY.land, k = 1;
+  function resize() {
+    const r = stage.getBoundingClientRect(); if (r.width < 50 || r.height < 50) return;
+    const dd = window.devicePixelRatio || 1; let q = 2; while ((r.width * dd / q) * (r.height * dd / q) > 520000) q++;
+    k = dd / q; cv.width = Math.floor(r.width * k); cv.height = Math.floor(r.height * k); cv.style.width = cv.width / k + "px"; cv.style.height = cv.height / k + "px";
+    W = cv.width; H = cv.height;
+    const gs = getComputedStyle(g), gl = parseFloat(gs.paddingLeft) || 0, gr = parseFloat(gs.paddingRight) || 0;
+    const top = screenEl.querySelector(".top"), tb = top ? Math.max(0, top.getBoundingClientRect().bottom - r.top + 8) : 0;
+    const hud = $("sfHud"), hb = hud ? Math.max(0, r.bottom - hud.getBoundingClientRect().top + 8) : 50;
+    const ax = gl * k, aw = W - (gl + gr) * k, ay = tb * k, ah = H - (tb + hb) * k;
+    P = ah > aw * 1.1; L = P ? LY.port : LY.land;
+    S = Math.max(.2, Math.min(aw / L.w, ah / L.h)); OX = ax + (aw - L.w * S) / 2; OY = ay + (ah - L.h * S) / 2;
+  }
+
+  /* ---------- vaults: each one harder ---------- */
+  const VAULTS = [
+    { n: 3, zone: 14, tol: 1, dec: 0, name: "Petty cash" },
+    { n: 3, zone: 11, tol: 1, dec: 0, name: "Sample room" },
+    { n: 4, zone: 9, tol: 0, dec: 1, name: "Archive" },
+    { n: 4, zone: 7, tol: 0, dec: 1, name: "Master files" },
+    { n: 5, zone: 6, tol: 0, dec: 2, name: "The grail" }];
+  const PEN = 5;
+  const cd = (a, b) => { const d = Math.abs(((a - b) % 100 + 100) % 100); return Math.min(d, 100 - d); };
+  const num = (p) => ((Math.round(p) % 100) + 100) % 100;
+
+  /* ---------- state ---------- */
+  let active = false, playing = false, phase = "", pt = 0, t = 0, vi = 0, V = null, combo = [], dirs = [], decoys = [], step = 0, clock = 0, pen = 0, miss = 0, shake = 0, stamp = "", stampT = 0;
+  let pos = 0, input = 0, keyDir = 0, holdDir = 0, lastIn = 9, lastDir = 0, lastN = 0, level = 0, wave = new Array(64).fill(0), pins = [], openK = 0, crankPos = 0, splits = [];
+  function newVault() {
+    V = VAULTS[vi]; combo = []; dirs = []; decoys = []; let at = num(pos);
+    for (let i = 0; i < V.n; i++) { let c; do { c = Math.floor(Math.random() * 100); } while (cd(c, at) < 22 || combo.some(x => cd(x, c) < 8)); combo.push(c); dirs.push(i % 2 ? -1 : 1); at = c; }
+    for (let i = 0; i < V.dec; i++) { let c; do { c = Math.floor(Math.random() * 100); } while (combo.some(x => cd(x, c) < V.zone + 4) || decoys.some(x => cd(x, c) < 10)); decoys.push(c); }
+    step = 0; lastDir = 0; pins = combo.map(() => 0); phase = "in"; pt = 0; openK = 0; stamp = ""; level = 0; hud();
+    banner(`Vault ${vi + 1}`, V.name);
+  }
+  function strength(n) { /* how loud the click at number n is, for the wheel being set */
+    if (phase !== "seek") return .04;
+    if (lastDir !== dirs[step]) return .05;
+    const d = cd(n, combo[step]); if (d === 0) return 1;
+    let s = d <= V.zone ? .16 + .6 * (1 - d / V.zone) : .08;
+    for (const c of decoys) { const e = cd(n, c), z = V.zone * .6; if (e === 0) s = Math.max(s, .8); else if (e <= z) s = Math.max(s, .12 + .5 * (1 - e / z)); }
+    return Math.min(.8, s);
+  }
+  function setNum() {
+    if (!playing || phase !== "seek") return;
+    const n = num(pos);
+    if (lastDir === dirs[step] && cd(n, combo[step]) <= V.tol) {
+      pins[step] = 1e-3; step++; lastDir = 0; SFX.drop(); stamp = "SET"; stampT = .7;
+      if (step >= V.n) { phase = "open"; pt = 0; splits.push(Math.round((clock + pen) * 1000)); SFX.open(); } else level = 0;
+    } else { miss++; pen += PEN; shake = .35; stamp = "+" + PEN + "s"; stampT = .9; SFX.wrong(); try { navigator.vibrate && navigator.vibrate(40); } catch {} }
+    hud();
+  }
+
+  /* ---------- HUD, banner, cards ---------- */
+  const ui = { vault: $("sfVault"), num: $("sfNum"), time: $("sfTime"), pen: $("sfPen"), best: $("sfBest"), best2: $("sfBest2"), banner: $("sfBanner"), title: $("sfTitle"), start: $("sfStart"), last: $("sfLast"), set: $("sfSet") };
+  function hud() {
+    if (ui.vault) ui.vault.textContent = V ? `${vi + 1}/${VAULTS.length}` : "-";
+    if (ui.num) ui.num.textContent = V ? `${Math.min(step + 1, V.n)}/${V.n}` : "-";
+    if (ui.time) ui.time.textContent = fmt(clock + pen);
+    if (ui.pen) ui.pen.textContent = pen + "s";
+    const b = best ? fmt(best) : "--"; if (ui.best) ui.best.textContent = b; if (ui.best2) ui.best2.textContent = b;
+  }
+  let bannerT = 0;
+  function banner(txt, sub) {
+    if (!ui.banner) return;
+    ui.banner.innerHTML = ""; const bb = document.createElement("b"); bb.textContent = txt; ui.banner.appendChild(bb);
+    if (sub) { const s = document.createElement("span"); s.textContent = sub; ui.banner.appendChild(s); }
+    ui.banner.classList.remove("show"); void ui.banner.offsetWidth; ui.banner.classList.add("show");
+    clearTimeout(bannerT); bannerT = setTimeout(() => ui.banner.classList.remove("show"), 1400);
+  }
+
+  /* ---------- run control ---------- */
+  function start() {
+    LB.begin();
+    playing = true; vi = 0; clock = 0; pen = 0; miss = 0; splits = []; input = 0; keyDir = holdDir = 0;
+    screenEl.classList.add("gaming"); document.documentElement.classList.add("pd-gaming");
+    newVault(); SFX.start();
+    try { crank.focus({ preventScroll: true }); } catch {}
+    try { window.gtag && gtag("event", "game_start", { game: "safe" }); } catch {}
+  }
+  function finish() {
+    const tot = clock + pen, nb = !best || tot < best;
+    if (nb) { best = tot; store.set("pd-safe-best", best.toFixed(2)); }
+    if (ui.last) { ui.last.hidden = false; ui.last.textContent = `${nb ? "★ New best" : "Last run"} · ${fmt(tot)} · ${miss} wrong`; }
+    const run = { ms: Math.round(tot * 1000), wrong: miss, splits: splits.slice(), newBest: nb };
+    try { window.gtag && gtag("event", "game_safe_done", { ms: run.ms, wrong: miss }); } catch {}
+    quit(); LB.end(run);
+  }
+  function quit() {
+    if (!playing) return;
+    playing = false; phase = ""; V = null; keyDir = holdDir = 0; input = 0; closeAudio();
+    screenEl.classList.remove("gaming"); document.documentElement.classList.remove("pd-gaming");
+    hud(); try { rail.focus({ preventScroll: true }); } catch {}
+  }
+
+  /* ---------- update ---------- */
+  function update(dt) {
+    t += dt; pt += dt; shake = Math.max(0, shake - dt); stampT = Math.max(0, stampT - dt);
+    const mv = input + (keyDir || holdDir) * 14 * dt; input = 0; crankPos += mv;
+    if (Math.abs(mv) > 1e-4) { lastIn = 0; lastDir = mv > 0 ? 1 : -1; } else lastIn += dt;
+    pos += mv;
+    if (lastIn > .12) pos += (Math.round(pos) - pos) * Math.min(1, dt * 16); /* detent: settle on a number */
+    const n = Math.round(pos);
+    if (n !== lastN) {
+      const a = Math.min(n, lastN), b = Math.max(n, lastN); let top = 0, gate = false;
+      for (let q = a; q <= b; q++) { if (q === lastN) continue; const s = strength(((q % 100) + 100) % 100); if (s > top) top = s; if (s >= 1) gate = true; }
+      wave[wave.length - 1] = Math.max(wave[wave.length - 1], top); level = top;
+      if (playing) gate ? SFX.gate() : SFX.click(top);
+      lastN = n;
+    }
+    const rest = strength(num(pos)); level += (rest - level) * Math.min(1, dt * (lastIn > .12 ? 10 : 3));
+    wave.push(0); wave.shift();
+    for (let i = 0; i < pins.length; i++) if (pins[i] > 0 && pins[i] < 1) pins[i] = Math.min(1, pins[i] + dt * 5);
+    if (!playing || !V) return;
+    if (phase !== "open" && phase !== "in") clock += dt;
+    if (phase === "in") { if (pt >= .45) { phase = "seek"; pt = 0; } }
+    else if (phase === "open") { openK = Math.min(1, pt / 1.5); if (pt >= 2.1) { vi++; if (vi >= VAULTS.length) { finish(); return; } newVault(); } }
+    hud();
+  }
+
+  /* ---------- draw ---------- */
+  const F = (s, w) => { ctx.font = `${w || 400} ${s}px "Silkscreen", "IBM Plex Mono", monospace`; };
+  const B = (s) => { ctx.font = `900 ${s}px "Big Shoulders Display", Impact, sans-serif`; };
+  function rivet(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = "#bdbdbd"; ctx.fill(); ctx.beginPath(); ctx.arc(x - r * .3, y - r * .3, r * .35, 0, 7); ctx.fillStyle = "#fff"; ctx.fill(); }
+  function interior(cx, cy, R) {
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R - 6, 0, 7); ctx.clip(); ctx.fillStyle = "#0c0c0c"; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+    ctx.fillStyle = "#3a3a3a"; ctx.fillRect(cx - R, cy + 18, R * 2, 6); ctx.fillRect(cx - R, cy - 40, R * 2, 5);
+    for (let r = 0; r < 3; r++) for (let i = 0; i < 3 - r; i++) { const x = cx - 40 + i * 26 + r * 13, y = cy + 8 - r * 12; ctx.fillStyle = "#cfcfcf"; ctx.fillRect(x, y, 24, 10); ctx.fillStyle = "#fff"; ctx.fillRect(x + 2, y + 1, 20, 3); }
+    ctx.fillStyle = "#fff"; ctx.fillRect(cx + 18, cy - 30, 40, 46); ctx.fillStyle = "#000"; B(16); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("PDG", cx + 38, cy - 11); F(6); ctx.fillText("ARCHIVE " + String(vi + 1).padStart(2, "0"), cx + 38, cy + 6);
+    ctx.fillStyle = `rgba(255,255,255,${.18 + .1 * Math.sin(t * 6)})`; ctx.beginPath(); ctx.arc(cx + 38, cy - 8, 40, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  function door(cx, cy, R) {
+    const hx = cx - R, e = openK < 1 ? openK * openK * (3 - 2 * openK) : 1;
+    ctx.save(); ctx.translate(hx, 0); ctx.scale(1 - .82 * e, 1); ctx.translate(-hx, 0);
+    ctx.fillStyle = "#000"; ctx.beginPath(); ctx.arc(cx + 5, cy + 6, R, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fillStyle = "#454545"; ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = "#9a9a9a"; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, R - 14, 0, 7); ctx.lineWidth = 2; ctx.strokeStyle = "#262626"; ctx.stroke();
+    for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + Math.PI / 12; rivet(cx + Math.cos(a) * (R - 7), cy + Math.sin(a) * (R - 7), 3); }
+    /* handle: a spoked wheel that spins when the vault opens */
+    const hy = cy + R * .72, hr = R * .17, ha = phase === "open" ? Math.min(1, pt / .5) * Math.PI * 1.5 : 0;
+    ctx.save(); ctx.translate(cx, hy); ctx.rotate(ha); ctx.strokeStyle = "#cfcfcf"; ctx.lineWidth = 4;
+    for (let i = 0; i < 3; i++) { ctx.rotate(Math.PI * 2 / 3); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -hr); ctx.stroke(); rivet(0, -hr, 4); }
+    ctx.beginPath(); ctx.arc(0, 0, 5, 0, 7); ctx.fillStyle = "#cfcfcf"; ctx.fill(); ctx.restore();
+    /* the combination dial */
+    const dr = R * .62, dy = cy - R * .08;
+    ctx.beginPath(); ctx.arc(cx, dy, dr + 8, 0, 7); ctx.fillStyle = "#cfcfcf"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#000"; ctx.stroke();
+    ctx.save(); ctx.translate(cx, dy); ctx.rotate(pos * Math.PI / 50);
+    ctx.beginPath(); ctx.arc(0, 0, dr, 0, 7); ctx.fillStyle = "#111"; ctx.fill();
+    ctx.strokeStyle = "#fff"; ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (let i = 0; i < 100; i++) {
+      const a = -i * Math.PI / 50 - Math.PI / 2, l = i % 10 === 0 ? 10 : i % 5 === 0 ? 7 : 4; ctx.lineWidth = i % 10 === 0 ? 2 : 1;
+      ctx.beginPath(); ctx.moveTo(Math.cos(a) * dr, Math.sin(a) * dr); ctx.lineTo(Math.cos(a) * (dr - l), Math.sin(a) * (dr - l)); ctx.stroke();
+      if (i % 10 === 0) { ctx.save(); ctx.rotate(-i * Math.PI / 50); F(Math.max(7, dr * .13)); ctx.fillText(String(i), 0, -dr + 18); ctx.restore(); }
+    }
+    ctx.beginPath(); ctx.arc(0, 0, dr * .42, 0, 7); ctx.fillStyle = "#8a8a8a"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#cfcfcf"; ctx.stroke();
+    for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; ctx.strokeStyle = i % 2 ? "#4a4a4a" : "#bdbdbd"; ctx.beginPath(); ctx.moveTo(Math.cos(a) * dr * .24, Math.sin(a) * dr * .24); ctx.lineTo(Math.cos(a) * dr * .4, Math.sin(a) * dr * .4); ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(0, 0, dr * .2, 0, 7); ctx.fillStyle = "#cfcfcf"; ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.moveTo(cx, dy - dr - 2); ctx.lineTo(cx - 7, dy - dr - 13); ctx.lineTo(cx + 7, dy - dr - 13); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  function meter(x, y, w, h) {
+    ctx.fillStyle = "#000"; ctx.fillRect(x, y, w, h); ctx.strokeStyle = "#9a9a9a"; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h);
+    ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillStyle = "#fff"; F(9);
+    const col2 = P ? x + w * .52 : x, top2 = P ? y : y + h * .55, iw = P ? w * .48 - 10 : w - 12;
+    /* LISTEN: the clicks as a trace, plus a five-bar meter */
+    ctx.fillText("LISTEN", x + 6, y + 6);
+    const wx = x + 6, wy = y + 20, ww = iw - 22, wh = P ? 60 : 58; ctx.fillStyle = "#000"; ctx.fillRect(wx, wy, ww, wh);
+    const bw = ww / wave.length;
+    for (let i = 0; i < wave.length; i++) { const v = wave[i]; if (v <= 0) continue; const hh = Math.max(1, v * (wh - 6)); ctx.fillStyle = v >= 1 ? "#fff" : "#cfcfcf"; ctx.fillRect(wx + i * bw, wy + wh / 2 - hh / 2, Math.max(1, bw - .5), hh); }
+    ctx.fillStyle = "#3a3a3a"; ctx.fillRect(wx, wy + wh / 2, ww, 1);
+    const bars = level >= .97 ? 5 : Math.min(4, Math.ceil(level * 5 - .25));
+    for (let i = 0; i < 5; i++) { const by = wy + wh - (i + 1) * (wh / 5) + 1; ctx.fillStyle = i < bars ? (bars === 5 ? "#fff" : "#bdbdbd") : "#2a2a2a"; ctx.fillRect(wx + ww + 5, by, 12, wh / 5 - 3); }
+    const gy = wy + wh + 6; F(9); ctx.fillStyle = bars === 5 ? "#fff" : "#5a5a5a";
+    if (bars === 5) { ctx.fillRect(wx, gy - 2, iw, 14); ctx.fillStyle = "#000"; }
+    ctx.fillText(bars === 5 ? "GATE > SET IT" : "GATE", wx + 3, gy);
+    /* TURN: which way this wheel wants, and the tumbler pins */
+    const tx = P ? col2 : x + 6, ty = top2 + (P ? 6 : 0); ctx.fillStyle = "#fff"; F(9); ctx.fillText("TURN", tx, ty);
+    if (V && phase !== "open" && step < V.n) {
+      const d = dirs[step], wrong = lastDir !== 0 && lastDir !== d && playing; ctx.fillStyle = "#fff"; B(26); ctx.fillText(d > 0 ? "▲ RIGHT" : "▼ LEFT", tx, ty + 11);
+      if (wrong && (t * 4 | 0) % 2) { F(8); const ww2 = ctx.measureText("WRONG WAY").width + 6; ctx.fillStyle = "#fff"; ctx.fillRect(tx + iw - ww2, ty - 2, ww2, 12); ctx.fillStyle = "#000"; ctx.fillText("WRONG WAY", tx + iw - ww2 + 3, ty); }
+    } else { ctx.fillStyle = "#5a5a5a"; B(26); ctx.fillText(phase === "open" ? "OPEN" : "-", tx, ty + 11); }
+    const py = ty + 46; ctx.fillStyle = "#fff"; F(9); ctx.fillText("TUMBLERS", tx, py);
+    const n = V ? V.n : 3, pw = Math.min(18, (iw - (n - 1) * 5) / n);
+    for (let i = 0; i < n; i++) {
+      const px = tx + i * (pw + 5), drop = pins[i] > 0 ? Math.min(1, pins[i]) : 0, ph = 26;
+      ctx.fillStyle = "#2a2a2a"; ctx.fillRect(px, py + 12, pw, ph + 8);
+      ctx.fillStyle = V && i < step ? "#fff" : V && i === step ? "#8a8a8a" : "#4a4a4a"; ctx.fillRect(px + 2, py + 14 + drop * 8, pw - 4, ph - 2);
+      if (V && i === step && phase === "seek" && (t * 3 | 0) % 2) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 1; ctx.strokeRect(px - 1.5, py + 10.5, pw + 3, ph + 11); }
+    }
+  }
+  function draw() {
+    if (!W) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+    /* steel wall behind everything */
+    ctx.fillStyle = "#1c1c1c"; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = "#262626"; ctx.lineWidth = 2;
+    for (let x = (OX % (70 * S)); x < W; x += 70 * S) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    const sh = shake > 0 ? (Math.random() - .5) * shake * 16 : 0; ctx.setTransform(S, 0, 0, S, OX + sh * S, OY);
+    const cx = L.dx, cy = L.dy, R = L.R;
+    ctx.fillStyle = "#2c2c2c"; ctx.fillRect(cx - R - 14, cy - R - 14, R * 2 + 28, R * 2 + 28); ctx.strokeStyle = "#5a5a5a"; ctx.lineWidth = 2; ctx.strokeRect(cx - R - 14, cy - R - 14, R * 2 + 28, R * 2 + 28);
+    ctx.fillStyle = "#7a7a7a"; ctx.fillRect(cx - R - 12, cy - 60, 10, 30); ctx.fillRect(cx - R - 12, cy + 30, 10, 30);
+    if (openK > 0) interior(cx, cy, R);
+    door(cx, cy, R);
+    const name = V ? `VAULT ${vi + 1} · ${V.name.toUpperCase()}` : "DIAL SAFE";
+    ctx.fillStyle = "#fff"; ctx.fillRect(cx - 66, cy - R - 12, 132, 15); ctx.fillStyle = "#000"; F(9); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(name, cx, cy - R - 4.5);
+    if (stampT > 0 && stamp) {
+      ctx.save(); ctx.translate(cx, cy - R * .08); ctx.rotate(-.16); const s = stamp === "SET" ? 28 : 34; B(s); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      const w = ctx.measureText(stamp).width + 20, bad = stamp !== "SET"; ctx.globalAlpha = Math.min(1, stampT * 3);
+      ctx.fillStyle = bad ? "#000" : "#fff"; ctx.fillRect(-w / 2, -s * .62, w, s * 1.24); ctx.lineWidth = 3; ctx.strokeStyle = bad ? "#fff" : "#000"; ctx.strokeRect(-w / 2 + 3, -s * .62 + 3, w - 6, s * 1.24 - 6);
+      ctx.fillStyle = bad ? "#fff" : "#000"; ctx.fillText(stamp, 0, 1); ctx.restore();
+    }
+    if (phase === "open" && pt > .6) {
+      ctx.save(); B(30); ctx.textAlign = "center"; ctx.textBaseline = "middle"; const s = vi + 1 >= VAULTS.length ? "CRACKED ALL" : "CRACKED", w = ctx.measureText(s).width + 20;
+      ctx.translate(cx, cy + R + 2); ctx.fillStyle = "#fff"; ctx.fillRect(-w / 2, -17, w, 34); ctx.fillStyle = "#000"; ctx.fillText(s, 0, 1); ctx.restore();
+    }
+    meter(L.px, L.py, L.pw, L.ph);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); bitmap(W, H);
+  }
+
+  /* ---------- the crank: the section dial becomes the safe dial during a run ---------- */
+  const crank = document.createElement("div");
+  crank.className = "crank sf-crank"; crank.tabIndex = -1;
+  crank.setAttribute("role", "slider"); crank.setAttribute("aria-label", "Safe dial. Drag or scroll up to turn right, down to turn left. Arrow keys work too.");
+  crank.innerHTML = `<span class="crank-dir up"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2.5 10 8.5H2z" fill="currentColor"/></svg>Right</span>
+    <div class="crank-ticks" aria-hidden="true">${Array.from({ length: 19 }, (_, i) => `<i${i % 3 === 0 ? ' class="major"' : ""}></i>`).join("")}</div>
+    <span class="crank-notch" aria-hidden="true"></span>
+    <span class="crank-dir down">Left<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 9.5 10 3.5H2z" fill="currentColor"/></svg></span>`;
+  rail.appendChild(crank);
+  const ticks = [...crank.querySelectorAll(".crank-ticks i")];
+  function renderCrank() {
+    const sp = 12, off = ((crankPos * 6) % (sp * 3) + sp * 3) % (sp * 3), mid = (ticks.length - 1) / 2;
+    ticks.forEach((q, i) => { q.style.transform = `translateY(${((i - mid) * sp + off - sp * 1.5).toFixed(1)}px)`; });
+    crank.classList.toggle("hold-up", holdDir > 0 || keyDir > 0); crank.classList.toggle("hold-down", holdDir < 0 || keyDir < 0);
+  }
+  let cdr = null;
+  const stop = (e) => e.stopPropagation();
+  crank.addEventListener("pointerdown", e => {
+    stop(e); if (!playing) return; e.preventDefault();
+    const r = crank.getBoundingClientRect(), fy = (e.clientY - r.top) / r.height;
+    cdr = { y: e.clientY, moved: false }; crank.setPointerCapture(e.pointerId);
+    holdDir = fy < .25 ? 1 : fy > .75 ? -1 : 0;
+  });
+  crank.addEventListener("pointermove", e => {
+    stop(e); if (!cdr) return; const dy = e.clientY - cdr.y;
+    if (!cdr.moved && Math.abs(dy) > 4) { cdr.moved = true; holdDir = 0; crank.classList.add("dragging"); }
+    if (cdr.moved) { input -= dy * .16; cdr.y = e.clientY; }
+  });
+  const cEnd = (e) => { stop(e); cdr = null; holdDir = 0; crank.classList.remove("dragging"); };
+  crank.addEventListener("pointerup", cEnd); crank.addEventListener("pointercancel", cEnd); crank.addEventListener("click", stop);
+
+  /* spin the safe dial itself (phones): drag around its centre */
+  let sd = null;
+  const toLocal = (e) => { const r = cv.getBoundingClientRect(); return { x: ((e.clientX - r.left) * k - OX) / S, y: ((e.clientY - r.top) * k - OY) / S }; };
+  const angAt = (e) => { const p = toLocal(e); return Math.atan2(p.y - (L.dy - L.R * .08), p.x - L.dx); };
+  stage.addEventListener("pointerdown", e => { if (!playing || e.target.closest("button")) return; sd = { a: angAt(e) }; try { stage.setPointerCapture(e.pointerId); } catch {} });
+  stage.addEventListener("pointermove", e => { if (!sd) return; const a = angAt(e); let d = a - sd.a; if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; input += d / (Math.PI * 2) * 100; sd.a = a; });
+  const sEnd = () => { sd = null; }; stage.addEventListener("pointerup", sEnd); stage.addEventListener("pointercancel", sEnd);
+
+  /* scroll anywhere turns the dial during a run: slow scrolls move one number, fast flicks speed up */
+  let wv = 0, wt = 0;
+  screenEl.addEventListener("wheel", e => {
+    if (!playing) return;
+    e.preventDefault(); e.stopPropagation();
+    const d = (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : -e.deltaX) * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
+    const now = performance.now(), gap = now - wt; wt = now; wv = gap < 60 ? Math.min(4, wv + .35) : Math.max(1, wv * .5);
+    input -= Math.max(-120, Math.min(120, d)) * .01 * wv;
+  }, { capture: true, passive: false });
+  const RK = ["ArrowUp", "ArrowRight", "w", "W", "d", "D"], LK = ["ArrowDown", "ArrowLeft", "s", "S", "a", "A"];
+  window.addEventListener("keydown", e => {
+    if (!playing) return;
+    const r = RK.includes(e.key), l = LK.includes(e.key);
+    if (r || l || e.key === "PageUp" || e.key === "PageDown") { e.preventDefault(); e.stopPropagation(); if (r || l) input += (r ? 1 : -1) * (e.shiftKey ? 5 : 1); }
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); quit(); }
+    if ((e.key === " " || e.code === "Space" || e.key === "Enter") && !e.repeat && !(e.target.closest && e.target.closest("button, input"))) { e.preventDefault(); e.stopPropagation(); setNum(); }
+  }, true);
+  if (ui.set) { ui.set.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); setNum(); ui.set.classList.add("down"); }); const up = () => ui.set.classList.remove("down"); ui.set.addEventListener("pointerup", up); ui.set.addEventListener("pointercancel", up); ui.set.addEventListener("pointerleave", up); ui.set.addEventListener("click", e => e.preventDefault()); ui.set.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); setNum(); } }); }
+  if (ui.start) ui.start.addEventListener("click", start);
+  { const qt = $("gQuitTop"); if (qt) qt.addEventListener("click", () => { if (playing) quit(); }); }
+
+  /* ---------- sound: shares Ascent's mute button and setting ---------- */
+  let ac = null, acT = 0;
+  const muted = () => store.get("pd-ascent-mute", "0") === "1";
+  function closeAudio() { const a = ac; ac = null; if (a) { try { a.close(); } catch {} } }
+  function A() {
+    if (muted()) return null;
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); } catch { return null; }
+    clearTimeout(acT); acT = setTimeout(() => { if (!playing) closeAudio(); }, 4000); return ac;
+  }
+  function tone(f, d = .08, type = "square", gn = .05, slide = 0, at = 0) { const a = A(); if (!a) return; const o = a.createOscillator(), v = a.createGain(), n = a.currentTime + at; o.type = type; o.frequency.setValueAtTime(f, n); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, f + slide), n + d); v.gain.setValueAtTime(gn, n); v.gain.exponentialRampToValueAtTime(.0001, n + d); o.connect(v).connect(a.destination); o.start(n); o.stop(n + d + .02); }
+  function hiss(d, gn, f, at = 0) { const a = A(); if (!a) return; const b = a.createBuffer(1, Math.max(1, a.sampleRate * d | 0), a.sampleRate), x = b.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; const s = a.createBufferSource(), fl = a.createBiquadFilter(), v = a.createGain(), n = a.currentTime + at; s.buffer = b; fl.type = "bandpass"; fl.frequency.value = f; v.gain.setValueAtTime(gn, n); v.gain.exponentialRampToValueAtTime(.0001, n + d); s.connect(fl).connect(v).connect(a.destination); s.start(n); }
+  let lastClick = 0;
+  const SFX = {
+    click: (s) => { const now = performance.now(); if (now - lastClick < 28) return; lastClick = now; hiss(.018, .03 + s * .32, 1800 + s * 2200); if (s > .3) tone(900 + s * 900, .02, "square", .006 + s * .02); },
+    gate: () => { hiss(.05, .4, 700); tone(140, .09, "square", .08, -40); hiss(.03, .25, 2400, .045); },
+    drop: () => { tone(330, .06, "square", .06); tone(165, .12, "triangle", .08, -60, .05); },
+    wrong: () => { tone(170, .3, "sawtooth", .07, -80); hiss(.2, .12, 300); },
+    open: () => { hiss(.4, .15, 500); [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, .09, "square", .04, 0, .35 + i * .07)); },
+    start: () => { tone(523, .09); tone(784, .12, "square", .05, 0, .09); },
+  };
+
+  /* ---------- leaderboard: same Worker as Ascent, its own board ---------- */
+  const LB = (() => {
+    const API = "https://ascent-board.precisiondesign.workers.dev"; /* leaderboard/deployed.json */
+    const sub = $("sfSubmit"), bd = $("sfBoard"), topBtn = $("sfTop"), side = $("gSideLb"), KEEP = 30;
+    if (!sub || !bd) return { begin() {}, end() {}, load() {}, sideState() {} };
+    const jget = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, jset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+    let note = "", ticket = null, data = null, loadedAt = 0, tab = "week", run = null;
+    const mine = () => jget("pd-safe-runs", []);
+    const pad = (n) => String(n).padStart(2, "0");
+    const api = (path, body) => fetch(API + path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}).then(r => r.json().then(j => (j.status = r.status, j)));
+    const beats = (a, b) => a.ms < b.ms || (a.ms === b.ms && a.wrong < b.wrong);
+    function load(force) {
+      if (!force && data && Date.now() - loadedAt < 60e3) return Promise.resolve(data);
+      return api("/safe/board").then(j => { if (j.board) { data = j; loadedAt = Date.now(); if (topBtn) topBtn.hidden = false; sideState(); } return data; }).catch(() => data);
+    }
+    function paint() {
+      const rows = (data && data.board[tab]) || [], me = new Set(mine().map(x => x.run)), tb = $("sfBdRows");
+      tb.innerHTML = rows.length ? rows.map((r, i) => `<tr class="${me.has(r.run) ? "me" : ""}"><td>${pad(i + 1)}</td><td>${String(r.initials).replace(/[^A-Z0-9?]/g, "")}</td><td>${fmt((+r.ms || 0) / 1000)}</td><td>${pad(r.wrong | 0)}</td></tr>`).join("")
+        : `<tr class="lb-empty"><td colspan="4">${data ? "No vaults cracked yet. Be the first." : "Board offline. Try again soon."}</td></tr>`;
+      bd.querySelectorAll(".lb-tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.b === tab)));
+      $("sfBdFoot").textContent = tab === "week" ? (note || "Resets Mon 12:00 AM ET") : "Best run per player";
+    }
+    function openBoard(which, fresh) {
+      if (which) tab = which; if (!fresh) note = ""; sub.hidden = true; bd.hidden = false; sideState(); paint(); if (!fresh) load(true).then(paint);
+      try { window.gtag && gtag("event", "game_board_open", { game: "safe" }); } catch {}
+      setTimeout(() => { try { $("sfBdClose").focus({ preventScroll: true }); } catch {} }, 50);
+    }
+    function closeBoard() { bd.hidden = true; sideState(); }
+    function sideState() {
+      if (!side || game !== "safe") return;
+      const o = !bd.hidden; side.classList.toggle("ready", !!data); side.classList.toggle("open", o); side.setAttribute("aria-label", o ? "Back to the game" : "Show the leaderboard");
+    }
+    bd.querySelector(".lb-tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; tab = b.dataset.b; tone(587, .05); paint(); });
+    $("sfBdClose").addEventListener("click", closeBoard);
+    if (side) side.addEventListener("click", () => { if (game !== "safe") return; tone(587, .05); if (bd.hidden) openBoard("week"); else closeBoard(); });
+    if (topBtn) topBtn.addEventListener("click", () => openBoard("week"));
+    /* initials entry */
+    const ins = [...sub.querySelectorAll(".lb-ini input")], CH = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    const ini = () => ins.map(i => i.value).join("").toUpperCase();
+    const ready = () => { $("sfSbGo").disabled = !/^[A-Z0-9]{3}$/.test(ini()); };
+    function stepL(q, d) { const v = ins[q].value.toUpperCase(), i = CH.indexOf(v); ins[q].value = CH[((i < 0 ? (d > 0 ? -1 : 0) : i) + d + CH.length) % CH.length]; tone(700 + q * 60, .03, "square", .03); ready(); }
+    ins.forEach((inp, q) => {
+      inp.addEventListener("input", () => { inp.value = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(-1); if (inp.value && ins[q + 1]) ins[q + 1].focus(); ready(); });
+      inp.addEventListener("keydown", e => {
+        e.stopPropagation();
+        if (e.key === "Backspace" && !inp.value && ins[q - 1]) { ins[q - 1].focus(); ins[q - 1].value = ""; e.preventDefault(); ready(); }
+        if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); stepL(q, e.key === "ArrowUp" ? -1 : 1); }
+        if (e.key === "ArrowLeft" && ins[q - 1]) { e.preventDefault(); ins[q - 1].focus(); }
+        if (e.key === "ArrowRight" && ins[q + 1]) { e.preventDefault(); ins[q + 1].focus(); }
+        if (e.key === "Escape") { e.preventDefault(); sub.hidden = true; }
+      });
+      inp.addEventListener("focus", () => inp.select());
+    });
+    sub.querySelectorAll(".lb-ini button").forEach(b => b.addEventListener("click", () => stepL(ins.indexOf(b.parentNode.querySelector("input")), +b.dataset.d)));
+    $("sfSbSkip").addEventListener("click", () => { sub.hidden = true; });
+    $("sfSbForm").addEventListener("submit", e => {
+      e.preventDefault(); if (!run || $("sfSbGo").disabled) return;
+      const go = $("sfSbGo"), st = $("sfSbSt"); go.disabled = true; st.textContent = "Sending…";
+      jset("pd-ascent-initials", ini());
+      api("/safe/score", { ticket: run.ticket, initials: ini(), ms: run.ms, wrong: run.wrong, splits: run.splits }).then(j => {
+        if (j.ok) {
+          const list = mine().filter(x => x.run !== run.ticket.run); list.unshift({ run: run.ticket.run, week: j.week, ms: run.ms }); jset("pd-safe-runs", list.slice(0, KEEP));
+          data = j; loadedAt = Date.now(); if (topBtn) topBtn.hidden = false; run = null;
+          [523, 659, 784, 1047].forEach((f, i) => tone(f, .09, "square", .04, 0, i * .08));
+          try { window.gtag && gtag("event", "game_score_submit", { game: "safe", rank: j.weekRank }); } catch {}
+          note = j.weekRank <= 10 ? `You're #${j.weekRank} this week · Resets Mon 12:00 AM ET` : `You're #${j.weekRank} this week · Top 10 next time`;
+          openBoard("week", true);
+        } else {
+          go.disabled = false;
+          st.textContent = { slow_down: "Too many tries. Wait a minute.", already_sent: "Already on the board.", too_fast: "That run couldn't be checked.", clock: "That run couldn't be checked.", bad_trail: "That run couldn't be checked.", ticket_expired: "Run too old to submit." }[j.error] || "Couldn't send. Try again.";
+          if (j.error === "already_sent") go.disabled = true;
+        }
+      }).catch(() => { go.disabled = false; st.textContent = "Board offline. Try again."; });
+    });
+    return {
+      load() { load(); }, sideState,
+      begin() { ticket = null; sub.hidden = bd.hidden = true; sideState(); api("/run", {}).then(j => { if (j.sig) ticket = j; }).catch(() => {}); },
+      end(r) {
+        if (!ticket || r.splits.length !== VAULTS.length) return;
+        const wk = (data && data.board.week) || [], rank = wk.filter(x => beats(x, r)).length + 1;
+        const topTen = !data || wk.length < 10 || beats(r, wk[wk.length - 1]);
+        if (!r.newBest && !topTen) return;
+        run = { ticket, ms: r.ms, wrong: r.wrong, splits: r.splits }; ticket = null;
+        $("sfSbK").textContent = r.newBest ? "New best" : "Top 10 run";
+        $("sfSbH").textContent = fmt(r.ms / 1000);
+        $("sfSbSub").textContent = `All five vaults · ${r.wrong} wrong set${r.wrong === 1 ? "" : "s"}`;
+        $("sfSbRank").textContent = data ? (rank <= 10 ? `#${rank} this week` : "") : "";
+        $("sfSbSt").textContent = "";
+        const saved = String(jget("pd-ascent-initials", "")); ins.forEach((inp, q) => { inp.value = saved[q] || ""; }); ready();
+        bd.hidden = true; sideState(); sub.hidden = false;
+        setTimeout(() => { try { (saved.length === 3 ? $("sfSbGo") : ins[Math.min(saved.length, 2)]).focus({ preventScroll: true }); } catch {} }, 60);
+      },
+    };
+  })();
+  const sideState = () => LB.sideState();
+
+  /* ---------- loop ---------- */
+  let raf = 0, last = 0;
+  function frame(ts) {
+    raf = 0; if (!active || document.hidden) return;
+    const now = ts / 1000, dt = Math.min(.05, last ? now - last : .016); last = now;
+    update(dt); draw(); renderCrank();
+    raf = requestAnimationFrame(frame);
+  }
+  function setActive() {
+    const on = screenEl.classList.contains("sec-play") && game === "safe";
+    if (on === active) return; active = on;
+    if (on) { resize(); hud(); LB.load(); last = 0; if (!raf) raf = requestAnimationFrame(frame); }
+    else if (playing) quit();
+  }
+  new MutationObserver(setActive).observe(screenEl, { attributes: true, attributeFilter: ["class"] });
+  new ResizeObserver(() => { if (active) resize(); }).observe(stage);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) closeAudio(); else if (active && !raf) { last = 0; raf = requestAnimationFrame(frame); } });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (active) resize(); });
+  choose(game, true); hud();
+  window.pdSafe = { start, quit, setNum, choose, turn: (v) => { input += v; }, get state() { return { playing, phase, pos, num: num(pos), vi, step, combo, dirs, decoys, clock, pen, level, lastDir, splits }; } };
+})();
+
+}catch(e){console.error("safe.js",e)}
+/* ===== hub.js ===== */
+try{
+/* ---------- PLAY: the game hub ----------
+   Play opens on a game library laid out like a cloud-gaming home screen: a big hero for the picked game and a row of
+   game tiles to scroll through. Picking a game:
+   - Ascent and Dial Safe are built into the site (game.js, safe.js); the hub hands over with pdSafe.choose().
+   - Press Run, Stack Shop and Night Drive are standalone pages (v2/games/*.html, built from v2/src/games by build-v2.js).
+     The hub fetches one, runs it in an iframe (srcdoc, same origin) and wires it to the site: the section dial becomes
+     the game's dial (turns arrive in the game as wheel events, holds as arrow keys), Quit and Sound under the side nav
+     act on the game, and the game's posters come from the site (window.PD_POSTERS).
+   .screen classes: g-hub (library open), g-alt (Ascent paused), g-ext (an iframe game is open). */
+(function () {
+  const screenEl = document.getElementById("screen"), rail = document.getElementById("rail");
+  const panel = document.querySelector('[data-panel="play"]');
+  if (!screenEl || !rail || !panel) return;
+  const g = panel.querySelector(".g"), hub = document.getElementById("hub"), gx = document.getElementById("gx"), back = document.getElementById("hubBack");
+  if (!g || !hub || !gx) return;
+  screenEl.appendChild(back); /* the header layer covers the panel, so the button lives on the screen itself */
+  const $ = (id) => document.getElementById(id);
+  const BASE = window.PD_BASE || "";
+  const store = { get: (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+  const fmtT = (s) => { s = +s; if (!s) return "--"; const m = Math.floor(s / 60), r = s - m * 60; return m + ":" + (r < 10 ? "0" : "") + r.toFixed(1); };
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  const GAMES = [
+    { id: "ascent", a: "Precision", b: "Ascent", tag: "Platformer", len: "Endless tower", d: "Turn the dial to climb a spiral tower. Grab posters for power-ups, and fight the monsters past floor 10.", best: () => { const v = +store.get("pd-ascent-best", 0); return v ? "Floor " + String(v).padStart(2, "0") : ""; }, board: true },
+    { id: "press", a: "Press", b: "Run", tag: "Arcade", len: "Screen printing", d: "Orders keep coming in. Slide each screen to its spot on the rotary press and pull the print before the ticket runs late.", best: () => +store.get("pd-press-best", 0) || "", isNew: true, ext: true },
+    { id: "stack", a: "Stack", b: "Shop", tag: "Arcade", len: "Packing room", d: "Fresh off the press. Swing each boxed order over the pallet and drop it on the stack. The higher it gets, the more it sways.", best: () => +store.get("pd-stack-best", 0) || "", isNew: true, ext: true },
+    { id: "safe", a: "Dial", b: "Safe", tag: "Puzzle", len: "Five vaults", d: "Listen for the clicks and crack five vaults against the clock. A wrong number costs you five seconds.", best: () => { const v = +store.get("pd-safe-best", 0); return v ? fmtT(v) : ""; }, isNew: true, board: true },
+    { id: "drive", a: "Night", b: "Drive", tag: "Racing", len: "Endless highway", d: "Steer down the highway at night. Dodge traffic, lean into the bends, grab fuel and pass close for bonus points.", best: () => +store.get("pd-drive-best", 0) || "", isNew: true, ext: true }
+  ];
+  const cover = (id) => BASE + "games/covers/" + id + ".png";
+  let focus = Math.max(0, GAMES.findIndex(x => x.id === store.get("pd-play-last", "ascent")));
+  let open = null; /* id of the game on screen, null = library */
+
+  /* ---------- library ---------- */
+  const tiles = $("hubTiles");
+  tiles.innerHTML = GAMES.map((x, i) => `<button class="hub-tile" type="button" role="option" data-i="${i}" aria-selected="false"><span class="hub-cv"><img alt="" loading="lazy" decoding="async" src="${esc(cover(x.id))}">${x.isNew ? '<em class="hub-new">New</em>' : ""}</span><span class="hub-tn">${esc(x.a)} ${esc(x.b)}</span><span class="hub-tt">${esc(x.tag)}</span></button>`).join("");
+  const tileEls = [...tiles.children];
+  $("hubCount").textContent = GAMES.length + " games";
+  function paint(i, scroll) {
+    focus = (i + GAMES.length) % GAMES.length; const x = GAMES[focus];
+    tileEls.forEach((t, k) => t.setAttribute("aria-selected", String(k === focus)));
+    const art = $("hubArt"); if (art.dataset.id !== x.id) { art.dataset.id = x.id; art.src = cover(x.id); art.classList.remove("in"); void art.offsetWidth; art.classList.add("in"); }
+    $("hubA").textContent = x.a; $("hubB").textContent = x.b;
+    $("hubD").textContent = x.d;
+    const b = x.best();
+    $("hubM").innerHTML = `<span>${esc(x.tag)}</span><span>${esc(x.len)}</span><span>One dial</span>${b ? `<span>Your best <b>${esc(b)}</b></span>` : ""}${x.isNew ? "<span class=\"n\">New</span>" : ""}`;
+    $("hubGo").setAttribute("aria-label", "Play " + x.a + " " + x.b);
+    if (scroll) { const t = tileEls[focus]; tiles.scrollTo({ left: t.offsetLeft - tiles.clientWidth / 2 + t.offsetWidth / 2, behavior: "smooth" }); }
+  }
+  tiles.addEventListener("click", e => { const t = e.target.closest(".hub-tile"); if (!t) return; const i = +t.dataset.i; if (i === focus && e.detail) launch(GAMES[i].id); else { paint(i, true); tick(); } });
+  tiles.addEventListener("dblclick", e => { const t = e.target.closest(".hub-tile"); if (t) launch(GAMES[+t.dataset.i].id); });
+  tiles.addEventListener("keydown", e => {
+    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (d) { e.preventDefault(); e.stopPropagation(); paint(focus + d, true); tileEls[focus].focus({ preventScroll: true }); tick(); }
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); launch(GAMES[focus].id); }
+  });
+  /* a mouse wheel over the row scrolls it sideways (the section dial keeps working everywhere else) */
+  tiles.addEventListener("wheel", e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && tiles.scrollWidth > tiles.clientWidth + 2) { e.preventDefault(); tiles.scrollLeft += e.deltaY; } }, { passive: false });
+  $("hubPrev").addEventListener("click", () => { paint(focus - 1, true); tick(); });
+  $("hubNext").addEventListener("click", () => { paint(focus + 1, true); tick(); });
+  $("hubGo").addEventListener("click", () => launch(GAMES[focus].id));
+
+  /* ---------- switching ---------- */
+  function setScreen(id) {
+    screenEl.classList.toggle("g-hub", !id);
+    screenEl.classList.toggle("g-ext", !!id && !!GAMES.find(x => x.id === id && x.ext));
+  }
+  function showHub() {
+    closeExt();
+    if (window.pdSafe) window.pdSafe.choose("hub", true);
+    open = null; setScreen(null); paint(focus, true);
+  }
+  function launch(id) {
+    const x = GAMES.find(q => q.id === id); if (!x) return;
+    store.set("pd-play-last", id); tone(660, .06);
+    try { window.gtag && gtag("event", "game_open", { game: id }); } catch {}
+    open = id;
+    if (x.ext) { if (window.pdSafe) window.pdSafe.choose("hub", true); setScreen(id); crank.querySelector(".u").textContent = id === "drive" ? "Left" : "Right"; crank.querySelector(".dn").textContent = id === "drive" ? "Right" : "Left"; openExt(id); }
+    else { setScreen(id); if (window.pdSafe) window.pdSafe.choose(id, true); }
+  }
+  back.addEventListener("click", () => { tone(520, .05); showHub(); });
+
+  /* ---------- iframe games ---------- */
+  let fr = null, fdoc = null, fwin = null, playing = false, mo = null, loadId = 0;
+  const pages = {};
+  function openExt(id) {
+    closeExt();
+    const my = ++loadId, st = $("gxSt"); st.hidden = false; st.textContent = "Loading…";
+    (pages[id] ? Promise.resolve(pages[id]) : fetch(BASE + "games/" + id + ".html").then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(t => (pages[id] = t)))
+      .then(html => {
+        if (my !== loadId || open !== id) return;
+        fr = document.createElement("iframe"); fr.title = GAMES.find(x => x.id === id).a + " " + GAMES.find(x => x.id === id).b; fr.setAttribute("allow", "autoplay");
+        fr.addEventListener("load", () => {
+          if (my !== loadId) return;
+          try { fwin = fr.contentWindow; fdoc = fr.contentDocument; } catch { fwin = fdoc = null; }
+          st.hidden = true; watch();
+          try { fwin.addEventListener("keydown", e => { if (e.key === "Escape" && !playing) { e.preventDefault(); showHub(); } }); } catch {}
+          try { fr.focus(); } catch {}
+        });
+        fr.srcdoc = html; gx.appendChild(fr);
+      })
+      .catch(() => { if (my === loadId) st.textContent = "Couldn't load the game. Check your connection and try again."; });
+  }
+  function closeExt() {
+    loadId++; if (mo) { mo.disconnect(); mo = null; }
+    if (fr) { try { fr.srcdoc = ""; } catch {} fr.remove(); }
+    fr = fdoc = fwin = null; setPlaying(false);
+  }
+  /* the game's .g gets .playing during a run: mirror that onto the site so Quit/Sound show and the dial becomes the crank */
+  function watch() {
+    const gg = fdoc && fdoc.getElementById("g"); if (!gg) return;
+    const sync = () => setPlaying(gg.classList.contains("playing"));
+    mo = new MutationObserver(sync); mo.observe(gg, { attributes: true, attributeFilter: ["class"] }); sync();
+  }
+  function setPlaying(on) {
+    if (on === playing) return; playing = on;
+    screenEl.classList.toggle("gaming", on); document.documentElement.classList.toggle("pd-gaming", on);
+    if (!on) holdKey(0);
+  }
+  /* turns of the section dial arrive in the game as wheel events (each game already scrolls its dial with the wheel) */
+  function send(dy) { if (!fwin || !playing) return; try { fwin.dispatchEvent(new fwin.WheelEvent("wheel", { deltaY: dy, deltaMode: 0, cancelable: true })); } catch {} }
+  let held = null;
+  function holdKey(dir) {
+    const k = dir ? (open === "drive" ? (dir > 0 ? "ArrowLeft" : "ArrowRight") : (dir > 0 ? "ArrowUp" : "ArrowDown")) : null;
+    if (held === k) return;
+    try { if (held && fwin) fwin.dispatchEvent(new fwin.KeyboardEvent("keyup", { key: held, bubbles: true })); } catch {}
+    held = k;
+    try { if (k && fwin) fwin.dispatchEvent(new fwin.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true })); } catch {}
+    crank.classList.toggle("hold-up", dir > 0); crank.classList.toggle("hold-down", dir < 0);
+  }
+
+  /* ---------- the crank: the section dial turns the game's dial ---------- */
+  const crank = document.createElement("div");
+  crank.className = "crank gx-crank"; crank.tabIndex = -1;
+  crank.setAttribute("role", "slider"); crank.setAttribute("aria-label", "Game dial. Drag or scroll. Hold the top or bottom to keep turning.");
+  crank.innerHTML = `<span class="crank-dir up"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2.5 10 8.5H2z" fill="currentColor"/></svg><b class="u">Right</b></span>
+    <div class="crank-ticks" aria-hidden="true">${Array.from({ length: 19 }, (_, i) => `<i${i % 3 === 0 ? ' class="major"' : ""}></i>`).join("")}</div>
+    <span class="crank-notch" aria-hidden="true"></span>
+    <span class="crank-dir down"><b class="dn">Left</b><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 9.5 10 3.5H2z" fill="currentColor"/></svg></span>`;
+  rail.appendChild(crank);
+  const ticks = [...crank.querySelectorAll(".crank-ticks i")];
+  let crankPos = 0;
+  function renderCrank() { const sp = 12, off = ((crankPos * .5) % (sp * 3) + sp * 3) % (sp * 3), mid = (ticks.length - 1) / 2; ticks.forEach((t, i) => t.style.transform = `translateY(${((i - mid) * sp - off).toFixed(1)}px)`); }
+  renderCrank();
+  const stop = (e) => { e.stopPropagation(); };
+  let cdr = null;
+  crank.addEventListener("pointerdown", e => {
+    stop(e); if (!playing) return; e.preventDefault();
+    const r = crank.getBoundingClientRect(), fy = (e.clientY - r.top) / r.height;
+    cdr = { y: e.clientY, moved: false }; crank.setPointerCapture(e.pointerId);
+    holdKey(fy < .25 ? 1 : fy > .75 ? -1 : 0);
+  });
+  crank.addEventListener("pointermove", e => {
+    stop(e); if (!cdr) return; const dy = e.clientY - cdr.y;
+    if (!cdr.moved && Math.abs(dy) > 4) { cdr.moved = true; holdKey(0); crank.classList.add("dragging"); }
+    if (cdr.moved) { send(dy * 4.5); crankPos += dy; renderCrank(); cdr.y = e.clientY; }
+  });
+  const cEnd = (e) => { stop(e); cdr = null; holdKey(0); crank.classList.remove("dragging"); };
+  crank.addEventListener("pointerup", cEnd); crank.addEventListener("pointercancel", cEnd); crank.addEventListener("click", stop);
+  /* during a run, scrolling anywhere on the site (outside the game) turns the game's dial instead of changing sections */
+  screenEl.addEventListener("wheel", e => {
+    if (!playing || !screenEl.classList.contains("g-ext")) return;
+    e.preventDefault(); e.stopPropagation();
+    const d = (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : -e.deltaX) * (e.deltaMode === 1 ? 16 : 1);
+    send(d); crankPos += d * .2; renderCrank();
+  }, { capture: true, passive: false });
+  /* site keys (when focus is outside the game) go to the game */
+  window.addEventListener("keydown", e => {
+    if (!fwin || !screenEl.classList.contains("g-ext") || !screenEl.classList.contains("sec-play")) return;
+    if (e.target && e.target.closest && e.target.closest("input, textarea")) return;
+    if (!playing && e.key === "Escape") { e.preventDefault(); showHub(); return; }
+    if (!playing) return;
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " ", "Enter", "Escape", "x", "X"].includes(e.key)) {
+      e.preventDefault(); e.stopPropagation();
+      try { fr.focus(); fwin.dispatchEvent(new fwin.KeyboardEvent("keydown", { key: e.key, code: e.code, bubbles: true, cancelable: true })); } catch {}
+    }
+  }, true);
+  window.addEventListener("keyup", e => { if (!fwin || !playing) return; if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) { try { fwin.dispatchEvent(new fwin.KeyboardEvent("keyup", { key: e.key, bubbles: true })); } catch {} } }, true);
+  /* Quit and Sound under the side nav */
+  { const qt = $("gQuitTop"); if (qt) qt.addEventListener("click", () => { if (playing && fdoc) { const q = fdoc.getElementById("quit"); if (q) q.click(); } }); }
+  { const mb = $("gMute"); if (mb) mb.addEventListener("click", () => { if (fdoc && screenEl.classList.contains("g-ext")) { const m = fdoc.getElementById("mute"); if (m) m.click(); } }); }
+
+  /* ---------- sound ---------- */
+  let ac = null;
+  function tone(f, d) {
+    if (store.get("pd-ascent-mute", "0") === "1") return;
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); const o = ac.createOscillator(), v = ac.createGain(), n = ac.currentTime; o.type = "square"; o.frequency.value = f; v.gain.setValueAtTime(.035, n); v.gain.exponentialRampToValueAtTime(.0001, n + d); o.connect(v).connect(ac.destination); o.start(n); o.stop(n + d + .02); } catch {}
+  }
+  function tick() { tone(880, .025); }
+  document.addEventListener("visibilitychange", () => { if (document.hidden && ac) { try { ac.close(); } catch {} ac = null; } });
+
+  /* ---------- layout: keep the library and iframe games clear of the site header ---------- */
+  function layout() {
+    const top = screenEl.querySelector(".top"); if (!top) return;
+    const gr = g.getBoundingClientRect(), tr = top.getBoundingClientRect(); if (gr.height < 50) return;
+    g.style.setProperty("--ht", Math.max(56, Math.round(tr.bottom - gr.top + 20)) + "px");
+    /* the back button sits on the screen (above the header layer), level with the section label, at the game area's right edge */
+    const sr = screenEl.getBoundingClientRect(), pr = parseFloat(getComputedStyle(g).paddingRight) || 0;
+    back.style.top = Math.max(8, Math.round(tr.top - sr.top + (tr.height - 30) / 2)) + "px";
+    back.style.right = Math.round(sr.right - gr.right + pr) + "px";
+  }
+  new ResizeObserver(layout).observe(g);
+  /* ---------- the library is the front door of Play ---------- */
+  let inPlay = false;
+  function sync() {
+    const on = screenEl.classList.contains("sec-play");
+    if (on === inPlay) return; inPlay = on;
+    if (on) { layout(); if (!open) showHub(); }
+    else if (open && GAMES.find(x => x.id === open && x.ext)) showHub();
+  }
+  new MutationObserver(sync).observe(screenEl, { attributes: true, attributeFilter: ["class"] });
+  showHub(); sync();
+  window.pdHub = { showHub, launch, get open() { return open; }, get playing() { return playing; }, get frame() { return fr; }, send, holdKey };
+})();
+
+}catch(e){console.error("hub.js",e)}
 /* ===== sale.js ===== */
 try{
 /* ---------- Black Friday weekend (temporary): drop a coin through the pegs, the slot it lands in is your discount ----------
