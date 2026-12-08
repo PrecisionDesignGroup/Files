@@ -1024,3 +1024,19 @@ html.pd-intro .side .jog-msg { animation-delay: 1.7s; }
 }
 @media (prefers-reduced-motion: reduce) { html.pd-intro * { animation: none !important; } }
 html.pd-intro.pd-gaming .screen { animation: none; }
+
+/* ---------- Play game switch + Dial Safe (safe.js) ---------- */
+.g-games { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3px; padding: 3px; border: 2px solid var(--ink); }
+.g-games button { border: 0; cursor: pointer; height: 26px; padding: 0 8px; background: none; color: var(--ink); font-family: "Silkscreen", var(--font-mono); font-size: 10px; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-games button[aria-pressed="true"] { background: var(--ink); color: var(--accent-ink); }
+.g-games button:focus-visible { outline: 2px dashed var(--ink); outline-offset: 2px; }
+.sf { display: contents; }
+.screen:not(.g-safe) .sf, .screen:not(.g-safe) .sf-crank { display: none !important; }
+.screen.g-alt #gTitle, .screen.g-alt #gPick, .screen.g-alt #gCanvas, .screen.g-alt #gJump, .screen.g-alt .g-hud:not(.sf-hud), .screen.g-alt #gBanner, .screen.g-alt #gSubmit, .screen.g-alt #gBoard, .screen.g-alt #gReward, .screen.g-alt #crank { display: none !important; }
+.sf-stage { z-index: 0; background: #080808; }
+.sf-stage canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+.sf-last { margin: 0; font-family: "Silkscreen", var(--font-mono); font-size: 9px; letter-spacing: .02em; text-transform: uppercase; }
+.sf-last[hidden] { display: none; }
+#sfTitle { gap: 9px; } #sfTitle .g-lede { font-family: "Silkscreen", var(--font-mono); text-transform: uppercase; font-size: 9px; line-height: 1.6; letter-spacing: .02em; } #sfTitle .g-quick .q { font-size: 9px; } #sfTitle .g-keys li { font-size: 9px; padding: 5px 0; } #sfTitle .g-keys b { font-size: 8.5px; }
+.screen.gaming #sfTitle { display: none; }
+@media (max-width: 720px) { #sfTitle .g-quick { flex-direction: column; align-items: stretch; gap: 8px; } #sfTitle .g-go { justify-content: center; } #sfTitle .g-lede { font-size: 8px; } #sfTitle .g-keys li { grid-template-columns: 48px minmax(0, 1fr); gap: 8px; font-size: 8px; } #sfTitle .g-keys b { font-size: 7.5px; } .g-games button { font-size: 9px; height: 24px; } .sf-hud span:nth-child(3) { display: inline-flex; } .sf-hud span:nth-child(2), .sf-hud span:nth-child(5) { display: none; } }

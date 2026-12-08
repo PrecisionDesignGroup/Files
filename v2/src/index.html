@@ -1029,6 +1029,22 @@ html.pd-intro .side .jog-msg { animation-delay: 1.7s; }
 }
 @media (prefers-reduced-motion: reduce) { html.pd-intro * { animation: none !important; } }
 html.pd-intro.pd-gaming .screen { animation: none; }
+
+/* ---------- Play game switch + Dial Safe (safe.js) ---------- */
+.g-games { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3px; padding: 3px; border: 2px solid var(--ink); }
+.g-games button { border: 0; cursor: pointer; height: 26px; padding: 0 8px; background: none; color: var(--ink); font-family: "Silkscreen", var(--font-mono); font-size: 10px; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-games button[aria-pressed="true"] { background: var(--ink); color: var(--accent-ink); }
+.g-games button:focus-visible { outline: 2px dashed var(--ink); outline-offset: 2px; }
+.sf { display: contents; }
+.screen:not(.g-safe) .sf, .screen:not(.g-safe) .sf-crank { display: none !important; }
+.screen.g-alt #gTitle, .screen.g-alt #gPick, .screen.g-alt #gCanvas, .screen.g-alt #gJump, .screen.g-alt .g-hud:not(.sf-hud), .screen.g-alt #gBanner, .screen.g-alt #gSubmit, .screen.g-alt #gBoard, .screen.g-alt #gReward, .screen.g-alt #crank { display: none !important; }
+.sf-stage { z-index: 0; background: #080808; }
+.sf-stage canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+.sf-last { margin: 0; font-family: "Silkscreen", var(--font-mono); font-size: 9px; letter-spacing: .02em; text-transform: uppercase; }
+.sf-last[hidden] { display: none; }
+#sfTitle { gap: 9px; } #sfTitle .g-lede { font-family: "Silkscreen", var(--font-mono); text-transform: uppercase; font-size: 9px; line-height: 1.6; letter-spacing: .02em; } #sfTitle .g-quick .q { font-size: 9px; } #sfTitle .g-keys li { font-size: 9px; padding: 5px 0; } #sfTitle .g-keys b { font-size: 8.5px; }
+.screen.gaming #sfTitle { display: none; }
+@media (max-width: 720px) { #sfTitle .g-quick { flex-direction: column; align-items: stretch; gap: 8px; } #sfTitle .g-go { justify-content: center; } #sfTitle .g-lede { font-size: 8px; } #sfTitle .g-keys li { grid-template-columns: 48px minmax(0, 1fr); gap: 8px; font-size: 8px; } #sfTitle .g-keys b { font-size: 7.5px; } .g-games button { font-size: 9px; height: 24px; } .sf-hud span:nth-child(3) { display: inline-flex; } .sf-hud span:nth-child(2), .sf-hud span:nth-child(5) { display: none; } }
 </style>
 
 <div class="frame">
@@ -1103,6 +1119,7 @@ html.pd-intro.pd-gaming .screen { animation: none; }
           <div class="g">
             <div class="g-stage"><canvas id="gCanvas" aria-label="The Ascent: your climber scales a spiral tower"></canvas><button class="g-jump" id="gJump" type="button" aria-label="Jump (Space)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V6M6.5 11.5 12 6l5.5 5.5"/></svg><span>Jump</span></button></div>
             <div class="g-title" id="gTitle">
+              <div class="g-games" role="group" aria-label="Pick a game"><button type="button" data-game="ascent" aria-pressed="true">Ascent</button><button type="button" data-game="safe" aria-pressed="false">Dial Safe</button></div>
               <h2 class="g-head"><span>Precision</span><span class="on">Ascent</span></h2>
               <div class="g-quick"><span class="q"><b>Best floor <span id="gBest2">00</span></b> · Endless tower<button class="g-top" id="gTop" type="button" hidden>Top 10 →</button></span><button class="g-go" id="gStart" type="button">Pick your climber →</button></div>
               <p class="g-lede">Your dial turns into a crank. Turn it up to climb, back it off to dodge. Every floor saves your spot. Each poster gives you invincibility. Collect nine to fight the monsters.</p>
@@ -1163,6 +1180,48 @@ html.pd-intro.pd-gaming .screen { animation: none; }
                 <p class="lb-sub" id="gBdFoot">Resets Mon 12:00 AM ET</p>
                 <p class="lb-prize">#1 each week wins a free premade graphic or 30% off a project</p>
                 <button class="gr-later" id="gBdClose" type="button">Close</button>
+              </div>
+            </div>
+            <!-- DIAL SAFE (safe.js): shown while .screen has g-safe -->
+            <div class="sf" id="sf">
+              <div class="g-stage sf-stage" id="sfStage"><canvas id="sfCanvas" aria-label="Dial Safe: a vault door with a combination dial, a listening meter and tumbler pins"></canvas><button class="g-jump sf-set" id="sfSet" type="button" aria-label="Set this number (Space)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 5v4"/></svg><span>Set</span></button></div>
+              <div class="g-title" id="sfTitle">
+                <div class="g-games" role="group" aria-label="Pick a game"><button type="button" data-game="ascent" aria-pressed="false">Ascent</button><button type="button" data-game="safe" aria-pressed="true">Dial Safe</button></div>
+                <h2 class="g-head"><span>Dial</span><span class="on">Safe</span></h2>
+                <div class="g-quick"><span class="q"><b>Best <span id="sfBest2">--</span></b> · Five vaults<button class="g-top" id="sfTop" type="button" hidden>Top 10 →</button></span><button class="g-go" id="sfStart" type="button">Crack the first vault →</button></div>
+                <p class="g-lede">Your dial turns into the safe dial. Turn it the way the arrow points and listen. The clicks get louder as you close in, and the gate clunks when you land on the number. Stop there and set it. A wrong guess adds five seconds. Fastest time wins.</p>
+                <p class="sf-last" id="sfLast" hidden></p>
+                <ul class="g-keys"><li><b>Dial</b>Drag or scroll · spin the safe on phones</li><li><b>Set</b>Button or space</li><li><b>Meter</b>Five bars means you're on the gate</li><li><b>Keys</b>↑ ↓ one number · shift for five · Esc to quit</li></ul>
+              </div>
+              <div class="g-hud sf-hud" id="sfHud" aria-live="polite">
+                <span><i>Vault</i><b id="sfVault">-</b></span><span><i>Number</i><b id="sfNum">-</b></span><span><i>Time</i><b id="sfTime">0:00.0</b></span><span><i>Penalty</i><b id="sfPen">0s</b></span><span><i>Best</i><b id="sfBest">--</b></span>
+              </div>
+              <div class="g-banner" id="sfBanner" aria-live="assertive"></div>
+              <div class="g-reward g-lb" id="sfSubmit" role="dialog" aria-modal="true" aria-labelledby="sfSbH" hidden>
+                <form class="gr-card lb-card" id="sfSbForm" novalidate>
+                  <p class="lb-bar"><span id="sfSbK">New best</span></p>
+                  <h3 class="lb-big" id="sfSbH">0:00.0</h3>
+                  <p class="lb-sub" id="sfSbSub"></p>
+                  <p class="lb-rank" id="sfSbRank"></p>
+                  <p class="lb-sub">Enter your initials</p>
+                  <div class="lb-ini">
+                    <label><button type="button" data-d="-1" aria-label="Previous letter">▲</button><input maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Initial 1"><button type="button" data-d="1" aria-label="Next letter">▼</button></label>
+                    <label><button type="button" data-d="-1" aria-label="Previous letter">▲</button><input maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Initial 2"><button type="button" data-d="1" aria-label="Next letter">▼</button></label>
+                    <label><button type="button" data-d="-1" aria-label="Previous letter">▲</button><input maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Initial 3"><button type="button" data-d="1" aria-label="Next letter">▼</button></label>
+                  </div>
+                  <button class="g-go lb-go" id="sfSbGo" type="submit">Submit →</button>
+                  <p class="lb-st" id="sfSbSt" role="status" aria-live="polite"></p>
+                  <button class="gr-later" id="sfSbSkip" type="button">Skip</button>
+                </form>
+              </div>
+              <div class="g-reward g-lb" id="sfBoard" role="dialog" aria-modal="true" aria-labelledby="sfBdH" hidden>
+                <div class="gr-card lb-card">
+                  <p class="lb-bar"><span id="sfBdH">Dial Safe · Top 10</span></p>
+                  <div class="lb-tabs" role="tablist"><button type="button" role="tab" data-b="week" aria-selected="true">This week</button><button type="button" role="tab" data-b="all" aria-selected="false">All time</button></div>
+                  <table class="lb-tbl"><thead><tr><th>#</th><th>Name</th><th>Time</th><th>Wrong</th></tr></thead><tbody id="sfBdRows"></tbody></table>
+                  <p class="lb-sub" id="sfBdFoot">Resets Mon 12:00 AM ET</p>
+                  <button class="gr-later" id="sfBdClose" type="button">Close</button>
+                </div>
               </div>
             </div>
           </div>

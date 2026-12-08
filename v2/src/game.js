@@ -377,7 +377,7 @@
     function closeBoard() { bd.hidden = true; sideState(); }
     function sideState() { if (!side) return; const o = !bd.hidden; side.classList.toggle("open", o); side.setAttribute("aria-label", o ? "Back to the game" : "Show the leaderboard"); }
     $("#gBdClose").addEventListener("click", closeBoard);
-    if (side) side.addEventListener("click", () => { tone(587, .05); if (bd.hidden) openBoard("week"); else closeBoard(); });
+    if (side) side.addEventListener("click", () => { if (screenEl.classList.contains("g-alt")) return; tone(587, .05); if (bd.hidden) openBoard("week"); else closeBoard(); });
     topBtn.addEventListener("click", () => openBoard("week"));
     /* ---- initials entry ---- */
     const ins = [...sub.querySelectorAll(".lb-ini input")], CH = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
@@ -419,7 +419,7 @@
     });
     /* ---- run hooks ---- */
     return {
-      load: () => { load(); },
+      load: () => { load().then(d => { if (d && side) { side.classList.add("ready"); sideState(); } }); },
       begin() {
         ticket = null; trail = []; t0 = performance.now(); bestBefore = best; sub.hidden = bd.hidden = true; sideState();
         api("/run", {}).then(j => { if (j.sig) ticket = j; }).catch(() => {});
@@ -478,7 +478,7 @@
   }
   ui.start.addEventListener("click", openPick);
   ui.exit.addEventListener("click", exit);
-  { const qt = document.getElementById("gQuitTop"); if (qt) qt.addEventListener("click", exit);
+  { const qt = document.getElementById("gQuitTop"); if (qt) qt.addEventListener("click", () => { if (playing) exit(); });
     const mb = document.getElementById("gMute"); if (mb) { setMuted(muted); mb.addEventListener("click", () => { setMuted(!muted); if (!muted) tone(660, .06); }); } }
   const jb = $("#gJump");
   if (jb) { jb.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); jump(); jb.classList.add("down"); }); const up = () => jb.classList.remove("down"); jb.addEventListener("pointerup", up); jb.addEventListener("pointercancel", up); jb.addEventListener("pointerleave", up); jb.addEventListener("click", e => e.preventDefault()); jb.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); jump(); } }); }
@@ -884,13 +884,13 @@
     if (on) { resize(); hud(); LB.load(); last = 0; if (!raf) raf = requestAnimationFrame(frame); }
     else if (playing) exit();
   }
-  new MutationObserver(() => setActive(screenEl.classList.contains("sec-play"))).observe(screenEl, { attributes: true, attributeFilter: ["class"] });
+  new MutationObserver(() => setActive(screenEl.classList.contains("sec-play") && !screenEl.classList.contains("g-alt"))).observe(screenEl, { attributes: true, attributeFilter: ["class"] });
   new ResizeObserver(() => { if (active) resize(); }).observe(wrap);
   document.addEventListener("visibilitychange", () => { if (document.hidden) closeAudio(); });
   document.addEventListener("visibilitychange", () => { if (active && !document.hidden && !raf) { last = 0; raf = requestAnimationFrame(frame); } });
   window.addEventListener("pdtheme", readColors);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => setTimeout(readColors, 30));
-  setActive(screenEl.classList.contains("sec-play"));
+  setActive(screenEl.classList.contains("sec-play") && !screenEl.classList.contains("g-alt"));
   hud();
   window.pdAscent = { jump, ghost: () => { for (const h of floorData(Math.floor(sp / F)).hz) if (h.t === "ghost") return state(h, t).s; return null; }, start, exit, get s() { return sp; }, set s(v) { sp = v; camA = v; }, get falls() { return falls; }, get posters() { return got; }, set posters(v) { got = v; }, get power() { return power; }, set power(v) { power = v; }, collect, get sword() { return sword; }, showReward, get rewardOn() { return rewardOn; }, get floor() { return cp + 1; } };
 })();

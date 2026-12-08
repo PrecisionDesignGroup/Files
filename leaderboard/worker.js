@@ -5,6 +5,8 @@
      GET  /board          -> this week's and all-time top 10, plus last week's #1
      GET  /verify         -> ?run=&claim= : is this a real weekly #1 prize claim? (linked from the claim email)
      GET  /admin          -> ?key=ADMIN_KEY : list scores with hide/unhide links
+     POST /safe/score     -> Dial Safe: save a finished run (ticket from /run + initials + ms + wrong + splits)
+     GET  /safe/board     -> Dial Safe: this week's and all-time top 10 (fastest time to crack all five vaults)
    Ranking: highest floor, then fewer falls, then faster time, then earlier. One row per initials on each board.
    Weeks run Monday 12:00 AM to Sunday 11:59 PM US Eastern. No IP addresses are stored. */
 
@@ -147,20 +149,85 @@ async function verify(req, env, url) {
   return new Response(page, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
 
+
+/* ---------- Dial Safe: fastest time to crack all five vaults ---------- */
+const SAFE_VAULTS = [3, 3, 4, 4, 5];   // numbers in each vault, in order
+const SAFE_MIN_PER_NUM = 1200;         // fastest believable time to find and set one number
+const SAFE_MAX_MS = 3600e3;
+const SBEST = (where) => `SELECT initials, ms, wrong, run, created FROM (
+    SELECT initials, ms, wrong, run, created, ROW_NUMBER() OVER (PARTITION BY initials ORDER BY ms, wrong, created) AS rn
+    FROM safe_scores WHERE hidden = 0 ${where}) WHERE rn = 1`;
+const SORDER = " ORDER BY ms, wrong, created";
+const stop10 = async (env, where, args) => (await env.DB.prepare(SBEST(where) + SORDER + " LIMIT 10").bind(...args).all()).results.map(({ created, ...r }) => r);
+async function safeRank(env, where, args, s) {
+  const r = await env.DB.prepare(`SELECT COUNT(*) AS n FROM (${SBEST(where)}) WHERE initials != ? AND (ms < ? OR (ms = ? AND wrong < ?))`)
+    .bind(...args, s.initials, s.ms, s.ms, s.wrong).first();
+  return (r ? r.n : 0) + 1;
+}
+async function safeBoards(env, now) {
+  const wk = weekOf(now);
+  const [week, all] = await Promise.all([stop10(env, "AND week = ?", [wk]), stop10(env, "", [])]);
+  return { week: wk, board: { week, all } };
+}
+async function safeScore(req, env) {
+  let b; try { b = await req.json(); } catch { return json(req, { error: "bad_json" }, 400); }
+  const now = Date.now(), tk = b && b.ticket || {};
+  if (typeof tk.run !== "string" || !/^[0-9a-f]{24}$/.test(tk.run) || !Number.isFinite(tk.t)) return json(req, { error: "no_ticket" }, 400);
+  if (!same(tk.sig, await hmac(env.SIGN_KEY, `run:${tk.run}:${tk.t}`))) return json(req, { error: "bad_ticket" }, 403);
+  const age = now - tk.t;
+  if (age < 0 || age > TICKET_TTL_MS) return json(req, { error: "ticket_expired" }, 403);
+  const initials = cleanInitials(b.initials);
+  const ms = Math.round(+b.ms), wrong = b.wrong | 0, splits = Array.isArray(b.splits) ? b.splits.map(Number) : null;
+  if (!initials) return json(req, { error: "initials" }, 400);
+  if (!Number.isFinite(ms) || ms <= 0 || ms > SAFE_MAX_MS || wrong < 0 || wrong > 999) return json(req, { error: "bad_score" }, 400);
+  /* the run trail: the time (penalties included) each vault was cracked, counted from the start of the run */
+  if (!splits || splits.length !== SAFE_VAULTS.length || splits[splits.length - 1] !== ms) return json(req, { error: "bad_trail" }, 422);
+  for (let i = 0, prev = 0; i < splits.length; i++) { if (!Number.isFinite(splits[i]) || splits[i] - prev < SAFE_VAULTS[i] * SAFE_MIN_PER_NUM) return json(req, { error: "too_fast" }, 422); prev = splits[i]; }
+  if (ms - wrong * 5000 > age + CLOCK_SLACK_MS) return json(req, { error: "clock" }, 422);
+  const ip = req.headers.get("CF-Connecting-IP") || "";
+  if (!(await turnstileOK(env, b.turnstile, ip))) return json(req, { error: "bot_check" }, 403);
+  const who = (await hmac(env.SIGN_KEY, `who:${ip}:${new Date(now).toISOString().slice(0, 10)}`)).slice(0, 20);
+  const rl = await env.DB.prepare("SELECT SUM(created > ?) AS m, COUNT(*) AS d FROM safe_scores WHERE who = ? AND created > ?").bind(now - 60e3, who, now - 864e5).first();
+  if (rl && ((rl.m || 0) >= PER_MINUTE || (rl.d || 0) >= PER_DAY)) return json(req, { error: "slow_down" }, 429);
+  const week = weekOf(tk.t);
+  try {
+    await env.DB.prepare("INSERT INTO safe_scores (run, initials, ms, wrong, week, who, created) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(tk.run, initials, ms, wrong, week, who, now).run();
+  } catch (e) {
+    if (String(e).includes("UNIQUE")) return json(req, { error: "already_sent" }, 409);
+    throw e;
+  }
+  const s = { initials, ms, wrong };
+  const [weekRank, allRank, bd] = await Promise.all([safeRank(env, "AND week = ?", [week], s), safeRank(env, "", [], s), safeBoards(env, now)]);
+  return json(req, { ok: true, initials, week, weekRank, allRank, ...bd });
+}
+async function safeBoard(req, env, ctx) {
+  const cache = caches.default, key = new Request(new URL("/safe/board", req.url).toString());
+  let hit = await cache.match(key);
+  if (!hit) {
+    hit = new Response(JSON.stringify(await safeBoards(env, Date.now())), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=20" } });
+    ctx.waitUntil(cache.put(key, hit.clone()));
+  }
+  return new Response(hit.body, { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...cors(req) } });
+}
+
 async function admin(req, env, url) {
   if (!env.ADMIN_KEY || !same(url.searchParams.get("key") || "", env.ADMIN_KEY)) return new Response("Not found", { status: 404 });
   const id = +url.searchParams.get("id");
   if (url.pathname === "/admin/hide" && id) {
-    await env.DB.prepare("UPDATE scores SET hidden = ? WHERE id = ?").bind(url.searchParams.get("on") === "0" ? 0 : 1, id).run();
+    await env.DB.prepare(`UPDATE ${url.searchParams.get("t") === "safe" ? "safe_scores" : "scores"} SET hidden = ? WHERE id = ?`).bind(url.searchParams.get("on") === "0" ? 0 : 1, id).run();
     return Response.redirect(new URL("/admin?key=" + encodeURIComponent(env.ADMIN_KEY), url).toString(), 303);
   }
   const wk = weekOf(Date.now());
   const rows = (await env.DB.prepare("SELECT id, initials, floor, falls, ms, week, created, hidden FROM scores ORDER BY (week = ?) DESC, floor DESC, falls, ms LIMIT 300").bind(wk).all()).results;
   const k = encodeURIComponent(env.ADMIN_KEY), t = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
   const tr = rows.map((r) => `<tr style="${r.hidden ? "opacity:.4" : ""}"><td>${r.week === wk ? "this week" : r.week}</td><td><b>${r.initials}</b></td><td>${r.floor}</td><td>${r.falls}</td><td>${t(r.ms)}</td><td>${new Date(r.created).toISOString().slice(0, 16).replace("T", " ")} UTC</td><td><a href="/admin/hide?key=${k}&id=${r.id}&on=${r.hidden ? 0 : 1}">${r.hidden ? "Show" : "Hide"}</a></td></tr>`).join("");
+  const srows = (await env.DB.prepare("SELECT id, initials, ms, wrong, week, created, hidden FROM safe_scores ORDER BY (week = ?) DESC, ms, wrong LIMIT 300").bind(wk).all()).results;
+  const st = (ms) => `${Math.floor(ms / 60000)}:${(ms / 1000 % 60).toFixed(1).padStart(4, "0")}`;
+  const str = srows.map((r) => `<tr style="${r.hidden ? "opacity:.4" : ""}"><td>${r.week === wk ? "this week" : r.week}</td><td><b>${r.initials}</b></td><td>${st(r.ms)}</td><td>${r.wrong}</td><td>${new Date(r.created).toISOString().slice(0, 16).replace("T", " ")} UTC</td><td><a href="/admin/hide?key=${k}&t=safe&id=${r.id}&on=${r.hidden ? 0 : 1}">${r.hidden ? "Show" : "Hide"}</a></td></tr>`).join("");
+  const safeHtml = `<h1 style="font-size:18px;margin-top:40px">Dial Safe scores</h1><table cellpadding="6" style="border-collapse:collapse"><tr><th align=left>Week</th><th align=left>Name</th><th align=left>Time</th><th align=left>Wrong</th><th align=left>Sent</th><th></th></tr>${str}</table>`;
   return new Response(`<!doctype html><meta name="viewport" content="width=device-width"><title>Ascent board admin</title><body style="font:14px/1.5 ui-monospace,monospace;margin:24px">
 <h1 style="font-size:18px">Precision Ascent scores</h1><p>Hidden scores leave both boards. Newest 300, this week first.</p>
-<table cellpadding="6" style="border-collapse:collapse"><tr><th align=left>Week</th><th align=left>Name</th><th align=left>Floor</th><th align=left>Falls</th><th align=left>Time</th><th align=left>Sent</th><th></th></tr>${tr}</table></body>`,
+<table cellpadding="6" style="border-collapse:collapse"><tr><th align=left>Week</th><th align=left>Name</th><th align=left>Floor</th><th align=left>Falls</th><th align=left>Time</th><th align=left>Sent</th><th></th></tr>${tr}</table>${safeHtml}</body>`,
     { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
 }
 
@@ -172,6 +239,8 @@ export default {
       if (req.method === "POST" && url.pathname === "/run") return await newRun(req, env);
       if (req.method === "POST" && url.pathname === "/score") return await score(req, env);
       if (req.method === "GET" && url.pathname === "/board") return await board(req, env, ctx);
+      if (req.method === "POST" && url.pathname === "/safe/score") return await safeScore(req, env);
+      if (req.method === "GET" && url.pathname === "/safe/board") return await safeBoard(req, env, ctx);
       if (req.method === "GET" && url.pathname === "/verify") return await verify(req, env, url);
       if (req.method === "GET" && url.pathname.startsWith("/admin")) return await admin(req, env, url);
       return json(req, { error: "not_found" }, 404);
