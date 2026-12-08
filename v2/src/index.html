@@ -1045,6 +1045,59 @@ html.pd-intro.pd-gaming .screen { animation: none; }
 #sfTitle { gap: 9px; } #sfTitle .g-lede { font-family: "Silkscreen", var(--font-mono); text-transform: uppercase; font-size: 9px; line-height: 1.6; letter-spacing: .02em; } #sfTitle .g-quick .q { font-size: 9px; } #sfTitle .g-keys li { font-size: 9px; padding: 5px 0; } #sfTitle .g-keys b { font-size: 8.5px; }
 .screen.gaming #sfTitle { display: none; }
 @media (max-width: 720px) { #sfTitle .g-quick { flex-direction: column; align-items: stretch; gap: 8px; } #sfTitle .g-go { justify-content: center; } #sfTitle .g-lede { font-size: 8px; } #sfTitle .g-keys li { grid-template-columns: 48px minmax(0, 1fr); gap: 8px; font-size: 8px; } #sfTitle .g-keys b { font-size: 7.5px; } .g-games button { font-size: 9px; height: 24px; } .sf-hud span:nth-child(3) { display: inline-flex; } .sf-hud span:nth-child(2), .sf-hud span:nth-child(5) { display: none; } }
+
+/* ---------- Play library (hub.js): hero + a row of game tiles, like a cloud-gaming home screen ---------- */
+.hub { position: absolute; inset: 0; z-index: 6; display: none; grid-template-rows: minmax(0, 1fr) auto; gap: 16px; padding: var(--ht, 96px) var(--gr, 34px) 14px var(--gl, 34px); background: #080808; color: #fff; }
+.screen.g-hub .hub { display: grid; animation: crankIn .3s var(--ease-out); }
+.hub-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); min-height: 0; border: 2px solid #fff; background: #080808; }
+.hub-hero::after { content: ""; position: absolute; z-index: -1; left: 6px; top: 6px; right: -8px; bottom: -8px; background: var(--dith); pointer-events: none; clip-path: polygon(calc(100% - 8px) 0, 100% 0, 100% 100%, 0 100%, 0 calc(100% - 8px), calc(100% - 8px) calc(100% - 8px)); }
+.hub-art-w { min-height: 0; overflow: hidden; border-right: 2px solid #fff; background: #000; }
+.hub-art { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; image-rendering: crisp-edges; }
+.hub-art.in { animation: hubIn .45s var(--ease-out); }
+@keyframes hubIn { from { opacity: 0; transform: scale(1.04); } }
+.hub-info { display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; padding: 18px 20px; min-height: 0; overflow: hidden; }
+.hub-k, .hub-m, .hub-rh, .hub-tn, .hub-tt, .hub-back, .gx-st { font-family: "Silkscreen", var(--font-mono); text-transform: uppercase; letter-spacing: .02em; }
+.hub-k { margin: 0; font-size: 10px; color: #BDBDBD; }
+.hub-t { margin: 0; }
+.hub-d { margin: 0; font-family: "Silkscreen", var(--font-mono); text-transform: uppercase; font-size: 9px; line-height: 1.6; letter-spacing: .02em; }
+.hub-m { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; font-size: 8.5px; }
+.hub-m span { border: 1px solid #fff; padding: 3px 6px; white-space: nowrap; } .hub-m b { font-weight: 400; } .hub-m .n { background: #fff; color: #080808; }
+.hub-go { align-self: flex-start; }
+.hub-row { display: grid; gap: 8px; min-width: 0; }
+.hub-rh { display: flex; align-items: center; justify-content: space-between; font-size: 10px; }
+.hub-nav { display: flex; gap: 6px; }
+.hub-nav button { width: 34px; height: 28px; border: 2px solid #fff; background: #080808; color: #fff; cursor: pointer; font: inherit; }
+.hub-nav button:hover { background: #fff; color: #080808; }
+.hub-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(150px, 21%, 250px); gap: 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; padding: 6px 6px 10px; margin: 0 -6px; scrollbar-width: none; }
+.hub-tiles::-webkit-scrollbar { display: none; }
+.hub-tile { scroll-snap-align: start; display: grid; gap: 6px; padding: 0; border: 0; background: none; color: #fff; text-align: left; cursor: pointer; min-width: 0; }
+.hub-cv { position: relative; display: block; aspect-ratio: 16 / 9; border: 2px solid #5a5a5a; background: #000; overflow: hidden; transition: border-color .15s, transform .2s var(--ease-out); }
+.hub-cv img { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; image-rendering: crisp-edges; }
+.hub-tile:hover .hub-cv { border-color: #BDBDBD; }
+.hub-tile[aria-selected="true"] .hub-cv { border-color: #fff; outline: 2px solid #fff; outline-offset: 3px; transform: translateY(-2px); }
+.hub-tile:focus-visible { outline: none; } .hub-tile:focus-visible .hub-cv { outline: 2px dashed #fff; outline-offset: 3px; }
+.hub-new { position: absolute; left: 6px; top: 6px; background: #fff; color: #080808; font: 8px "Silkscreen", var(--font-mono); text-transform: uppercase; padding: 2px 5px; font-style: normal; }
+.hub-tn { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hub-tt { font-size: 8px; color: #BDBDBD; }
+.hub-back { position: absolute; z-index: 5; top: 36px; right: 34px; display: none; height: 30px; padding: 0 12px; border: 2px solid #fff; background: #080808; color: #fff; font-size: 9px; cursor: pointer; }
+.hub-back:hover { background: #fff; color: #080808; }
+.screen.sec-play:not(.g-hub):not(.gaming) .hub-back { display: block; }
+.gx { position: absolute; z-index: 4; top: var(--ht, 96px); left: var(--gl, 34px); right: var(--gr, 34px); bottom: 10px; display: none; background: #000; }
+.screen.g-ext .gx { display: block; }
+.gx iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #000; }
+.gx-st { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 20px; text-align: center; font-size: 10px; color: #BDBDBD; }
+.gx-st[hidden] { display: none; }
+.screen:not(.g-ext) .gx-crank { display: none !important; }
+.screen.g-hub .g-side-lb, .screen.g-ext .g-side-lb { display: none !important; }
+@media (max-width: 720px) {
+  .hub { gap: 12px; padding-bottom: 10px; grid-template-rows: auto auto; align-content: space-between; }
+  .hub-hero { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .hub-art-w { aspect-ratio: 16 / 9; border-right: 0; border-bottom: 2px solid #fff; }
+  .hub-info { justify-content: flex-start; gap: 9px; padding: 12px; }
+  .hub-d { font-size: 8px; }
+  .hub-tiles { grid-auto-columns: 128px; gap: 10px; }
+  .hub-go { align-self: stretch; justify-content: center; }
+}
+@media (max-width: 720px) and (max-height: 760px) { .hub-d { display: none; } }
 </style>
 
 <div class="frame">
@@ -1117,9 +1170,28 @@ html.pd-intro.pd-gaming .screen { animation: none; }
         <!-- PLAY -->
         <div class="panel" data-panel="play" hidden>
           <div class="g">
+            <!-- PLAY LIBRARY (hub.js): the front door of Play -->
+            <section class="hub" id="hub" aria-label="Games">
+              <div class="hub-hero">
+                <div class="hub-art-w"><img class="hub-art" id="hubArt" alt=""></div>
+                <div class="hub-info">
+                  <p class="hub-k">Play · <span id="hubCount">5 games</span></p>
+                  <h2 class="g-head hub-t"><span id="hubA">Precision</span><span class="on" id="hubB">Ascent</span></h2>
+                  <p class="g-lede hub-d" id="hubD"></p>
+                  <p class="hub-m" id="hubM"></p>
+                  <button class="g-go hub-go" id="hubGo" type="button">Play now →</button>
+                </div>
+              </div>
+              <div class="hub-row">
+                <div class="hub-rh"><span>All games</span><span class="hub-nav"><button type="button" id="hubPrev" aria-label="Previous game">←</button><button type="button" id="hubNext" aria-label="Next game">→</button></span></div>
+                <div class="hub-tiles row-scroll" id="hubTiles" role="listbox" aria-label="Pick a game"></div>
+              </div>
+            </section>
+            <button class="hub-back" id="hubBack" type="button">← All games</button>
+            <!-- PRESS RUN / STACK SHOP / NIGHT DRIVE run here in an iframe (hub.js) -->
+            <div class="gx" id="gx"><p class="gx-st" id="gxSt" hidden>Loading…</p></div>
             <div class="g-stage"><canvas id="gCanvas" aria-label="The Ascent: your climber scales a spiral tower"></canvas><button class="g-jump" id="gJump" type="button" aria-label="Jump (Space)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V6M6.5 11.5 12 6l5.5 5.5"/></svg><span>Jump</span></button></div>
             <div class="g-title" id="gTitle">
-              <div class="g-games" role="group" aria-label="Pick a game"><button type="button" data-game="ascent" aria-pressed="true">Ascent</button><button type="button" data-game="safe" aria-pressed="false">Dial Safe</button></div>
               <h2 class="g-head"><span>Precision</span><span class="on">Ascent</span></h2>
               <div class="g-quick"><span class="q"><b>Best floor <span id="gBest2">00</span></b> · Endless tower<button class="g-top" id="gTop" type="button" hidden>Top 10 →</button></span><button class="g-go" id="gStart" type="button">Pick your climber →</button></div>
               <p class="g-lede">Your dial turns into a crank. Turn it up to climb, back it off to dodge. Every floor saves your spot. Each poster gives you invincibility. Collect nine to fight the monsters.</p>
@@ -1186,7 +1258,6 @@ html.pd-intro.pd-gaming .screen { animation: none; }
             <div class="sf" id="sf">
               <div class="g-stage sf-stage" id="sfStage"><canvas id="sfCanvas" aria-label="Dial Safe: a vault door with a combination dial, a listening meter and tumbler pins"></canvas><button class="g-jump sf-set" id="sfSet" type="button" aria-label="Set this number (Space)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 5v4"/></svg><span>Set</span></button></div>
               <div class="g-title" id="sfTitle">
-                <div class="g-games" role="group" aria-label="Pick a game"><button type="button" data-game="ascent" aria-pressed="false">Ascent</button><button type="button" data-game="safe" aria-pressed="true">Dial Safe</button></div>
                 <h2 class="g-head"><span>Dial</span><span class="on">Safe</span></h2>
                 <div class="g-quick"><span class="q"><b>Best <span id="sfBest2">--</span></b> · Five vaults<button class="g-top" id="sfTop" type="button" hidden>Top 10 →</button></span><button class="g-go" id="sfStart" type="button">Crack the first vault →</button></div>
                 <p class="g-lede">Your dial turns into the safe dial. Turn it the way the arrow points and listen. The clicks get louder as you close in, and the gate clunks when you land on the number. Stop there and set it. A wrong guess adds five seconds. Fastest time wins.</p>

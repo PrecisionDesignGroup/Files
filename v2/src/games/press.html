@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Press Run prototype</title>
+<meta name="claude:search" content="A playable prototype of Press Run, a one-dial arcade game about screen printing. Garments ride a conveyor under a rotary press, and the player turns a dial to line up each colour layer before the squeegee pulls. Drawn in a 1-bit black and white dithered bitmap style, like an old handheld game.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@900&family=Silkscreen:wght@400;700&family=Instrument+Sans:wght@400;600&display=swap">
+<style>
+/* VOICE: arcade cabinet, terse and playful, same voice as Precision Ascent.
+   IDEA: a rotary screen-print press; the site's dial is the press carousel.
+   PICTURE: the game itself, top-down press with conveyor, screen, squeegee and registration marks.
+   COLOUR and TYPE: pure 1-bit black and white, Silkscreen for UI, Big Shoulders for the title.
+   LAYOUT: game frame with the dial strip on the right, as on the V2 site. */
+:root{color-scheme:dark;--bg:#080808;--ink:#fff;--soft:#bdbdbd;--dith:repeating-conic-gradient(#fff 0 25%,#080808 0 50%) 0 0/4px 4px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#000;color:var(--ink);font:15px/1.5 "Instrument Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+.note{font:11px "Silkscreen",monospace;color:var(--soft);padding:8px 14px;border-bottom:1px solid #333;display:flex;gap:12px;flex-wrap:wrap}
+.note b{color:#fff;font-weight:400}
+.frame{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:14px;padding:14px;min-height:0}
+.g{position:relative;background:var(--bg);border:2px solid #fff;min-height:0;overflow:hidden}
+.stage{position:absolute;inset:0 0 36px 0;touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+.hud{position:absolute;left:0;right:0;bottom:0;height:36px;border-top:2px solid #fff;display:flex;align-items:center;gap:20px;padding:0 12px;font:12px "Silkscreen",monospace;text-transform:uppercase}
+.hud span{display:inline-flex;gap:7px;align-items:baseline}.hud i{font-style:normal;font-size:9px;color:var(--soft)}
+.hud .q{margin-left:auto}
+.btn{font:13px "Silkscreen",monospace;background:#fff;color:#080808;border:0;padding:10px 14px;cursor:pointer;min-height:44px}
+.btn.ghost{background:transparent;color:#fff;border:2px solid #fff}
+.btn:focus-visible,.dial:focus-visible{outline:2px dashed #fff;outline-offset:3px}
+.hud .btn{min-height:26px;padding:3px 9px;font-size:10px}
+.card{position:absolute;left:14px;bottom:52px;z-index:4;width:min(410px,calc(100% - 28px));background:#080808;border:2px solid #fff;padding:16px;display:grid;gap:12px}
+.card::after{content:"";position:absolute;z-index:-1;left:6px;top:6px;right:-8px;bottom:-8px;background:var(--dith);clip-path:polygon(calc(100% - 8px) 0,100% 0,100% 100%,0 100%,0 calc(100% - 8px),calc(100% - 8px) calc(100% - 8px))}
+.card[hidden]{display:none}
+h1{margin:0;font:900 46px/.95 "Big Shoulders Display",sans-serif;text-transform:uppercase;display:flex;gap:10px}
+h1 .on{background:#fff;color:#080808;padding:0 6px}
+.card p{margin:0}
+.keys{list-style:none;margin:0;padding:0;display:grid;gap:4px;font:11px "Silkscreen",monospace;color:var(--soft)}
+.keys b{color:#fff;font-weight:400;display:inline-block;min-width:64px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font:11px "Silkscreen",monospace}
+.row .btn{margin-left:auto}
+.big{font:900 64px/.9 "Big Shoulders Display",sans-serif}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font:11px "Silkscreen",monospace;color:var(--soft)}
+.stats b{display:block;color:#fff;font-size:18px;font-weight:400}
+.acts{position:absolute;right:12px;bottom:50px;z-index:2;display:none;gap:8px}.playing .acts{display:flex}.acts .ghost{background:#080808}
+.order{position:absolute;right:12px;top:12px;z-index:2;width:clamp(120px,22%,170px);background:#f2f2f2;color:#080808;border:2px solid #fff;padding:7px;display:none;font:10px "Silkscreen",monospace;box-shadow:6px 6px 0 #555}.playing .order{display:block}
+.order canvas{position:static;display:block;width:100%;height:auto;aspect-ratio:1;image-rendering:pixelated;margin:4px 0;background:#000}.order .ok b{font-weight:700}.oline{line-height:1.3}.clock{height:8px;border:2px solid #080808;margin-top:5px}.clock i{display:block;height:100%;background:#080808}.order.late .clock i{background:repeating-linear-gradient(90deg,#080808 0 3px,#f2f2f2 0 5px)}
+/* the dial strip, standing in for the site's section dial */
+.dial{position:relative;border:2px solid #fff;background:#080808;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;display:grid;grid-template-rows:auto 1fr auto;font:10px "Silkscreen",monospace;text-align:center}
+.dial span{padding:8px 0;color:var(--soft)}
+.ticks{position:relative;overflow:hidden}
+.ticks i{position:absolute;left:28%;right:28%;top:50%;height:2px;background:#666}
+.ticks i.major{left:16%;right:16%;background:#fff}
+.notch{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;border-top:2px dashed #fff;pointer-events:none}
+.dial.hold-up span:first-child,.dial.hold-down span:last-child{color:#080808;background:#fff}
+@media (max-width:600px){.frame{grid-template-columns:minmax(0,1fr) 64px;gap:8px;padding:8px}h1{font-size:38px}.hud{gap:10px;font-size:10px}.hud .hide,.hud i,.note span+span{display:none}.hud{padding:0 6px}.hud .btn{padding:3px 6px;font-size:9px}.card{bottom:46px;left:8px;width:calc(100% - 22px);padding:12px}.big{font-size:52px}.order{width:150px;left:8px;right:auto;top:auto;bottom:100px;padding:6px;font-size:9px}.acts{right:8px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="note"><span><b>Press Run</b> · playable prototype for the Play section</span><span>On the site, the section dial on the right becomes the press</span></div>
+<div class="frame">
+  <div class="g" id="g">
+    <div class="stage" id="stage"><canvas id="cv" aria-label="Press Run: a screen-print press seen from above"></canvas></div>
+    <div class="order" id="order" aria-live="polite"><div class="ok">Order <b id="oNo">001</b></div><canvas id="oc" width="190" height="190" aria-label="How the customer wants the garment printed"></canvas><div class="oline" id="oLine"></div><div class="clock"><i id="oClock"></i></div></div>
+    <div class="acts"><button class="btn ghost" id="skip" type="button">Skip ✕</button><button class="btn" id="pull" type="button">Pull ▼</button></div>
+    <div class="card" id="title">
+      <h1><span>Press</span><span class="on">Run</span></h1>
+      <p>Orders are coming in. Each ticket shows how the customer wants the shirt: which graphics, which colours, and where they go. Screens come round the press one at a time. Slide each one to its spot and pull, or skip it if it isn't on the order. Match the ticket exactly before the clock runs out. Every wrong print or late order costs you a shirt.</p>
+      <ul class="keys"><li><b>Dial</b>Drag or scroll to slide the screen to its spot</li><li><b>Pull</b>Space, tap or the button</li><li><b>Skip</b>X or the button · for screens not on the order</li><li><b>Marks</b>The pointer turns solid on a print spot</li><li><b>Keys</b>← → or ↑ ↓ · Esc to quit</li></ul>
+      <div class="row"><span>Best <span id="best1">0</span></span><button class="btn" id="go" type="button">Start the run →</button></div>
+    </div>
+    <div class="card" id="over" hidden>
+      <div class="row" style="font-size:12px"><span id="ovK">Run over</span></div>
+      <div class="big" id="ovScore">0</div>
+      <div class="stats"><span><b id="ovShirts">0</b>Orders filled</span><span><b id="ovPerf">0</b>Perfect pulls</span><span><b id="ovBest">0</b>Best</span></div>
+      <div class="row"><button class="btn ghost" id="back" type="button">Back</button><button class="btn" id="again" type="button">Run it back →</button></div>
+    </div>
+    <div class="hud" aria-live="polite">
+      <span><i>Job</i><b id="hJob">001</b></span><span><i>Screen</i><b id="hLay">-</b></span><span><i>Score</i><b id="hScore">0</b></span><span class="hide"><i>Combo</i><b id="hCombo">x1</b></span><span><i>Shirts</i><b id="hLives">♥♥♥</b></span>
+      <span class="q"><button class="btn ghost" id="mute" type="button" aria-pressed="false">Sound</button><button class="btn ghost" id="quit" type="button">Quit</button></span>
+    </div>
+  </div>
+  <div class="dial" id="dial" tabindex="0" role="slider" aria-label="Press dial. Drag or scroll to slide the screen left and right.">
+    <span>Right ▲</span><div class="ticks" id="ticks"></div><span>Left ▼</span><div class="notch"></div>
+  </div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const cv=$("#cv"),ctx=cv.getContext("2d",{willReadFrequently:true}),stage=$("#stage"),g=$("#g");
+const oc=$("#oc"),octx=oc.getContext("2d",{willReadFrequently:true});
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+let best=+store.get("pd-press-best")||0;$("#best1").textContent=best;
+
+/* ---------- 1-bit dither, same as Precision Ascent ---------- */
+const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
+function bitmap(c,w,h){const im=c.getImageData(0,0,w,h),d=im.data;for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i+=4){const L=((d[i]*.3+d[i+1]*.59+d[i+2]*.11)/255-.15)/.7,o=L>BAYER[(y&3)*4+(x&3)]?255:8;d[i]=d[i+1]=d[i+2]=o;d[i+3]=255}c.putImageData(im,0,0)}
+
+let W=0,H=0,S=1,OX=0,OY=0;
+function resize(){const r=stage.getBoundingClientRect(),dd=devicePixelRatio||1;let k=2;while(r.width*dd/k*r.height*dd/k>420000)k++;const sc=dd/k;cv.width=Math.max(100,Math.floor(r.width*sc));cv.height=Math.max(100,Math.floor(r.height*sc));W=cv.width;H=cv.height;const port=H>W*1.15;S=port?W/310:Math.min(W/420,H/290);OX=W/2-210*S;OY=port?(H-290*S)*.32:(H-290*S)/2}
+addEventListener("resize",resize);
+
+/* ---------- graphics: each one is a single colour layer, drawn about 90 units across ---------- */
+function star(c,x,y,R,r,n){c.beginPath();for(let i=0;i<n*2;i++){const a=-Math.PI/2+i*Math.PI/n,q=i%2?r:R;c.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}c.closePath();c.fill()}
+function word(c,t,x,y,s){c.font=`900 ${s}px "Big Shoulders Display",Impact,sans-serif`;c.textAlign="center";c.textBaseline="middle";c.fillText(t,x,y)}
+const ART={
+ circle:c=>{c.beginPath();c.arc(0,0,40,0,7);c.fill()},
+ star:c=>star(c,0,-1,34,15,5),
+ pdg:c=>word(c,"PDG",0,4,40),
+ bolt:c=>{c.beginPath();c.moveTo(10,-40);c.lineTo(-24,6);c.lineTo(-2,6);c.lineTo(-12,40);c.lineTo(24,-8);c.lineTo(2,-8);c.closePath();c.fill()},
+ sun:c=>{c.beginPath();c.arc(0,10,36,Math.PI,0);c.fill();c.fillRect(-48,14,96,7)},
+ rays:c=>{for(let i=0;i<9;i++){c.save();c.translate(0,10);c.rotate(Math.PI+i*Math.PI/8);c.fillRect(40,-3,14,6);c.restore()}word(c,"RUN",0,36,16)},
+ block:c=>c.fillRect(-44,-32,88,64),
+ stripes:c=>{for(let x=-44;x<44;x+=14)c.fillRect(x,-32,6,64)},
+ press:c=>{c.fillRect(-46,-10,92,20);word(c,"PRESS",0,-24,18);word(c,"CLUB",0,25,18)},
+ mono:c=>{c.lineWidth=8;c.strokeStyle=c.fillStyle;c.strokeRect(-34,-34,68,68);word(c,"P",0,4,54)},
+ heart:c=>{c.beginPath();c.moveTo(0,36);c.bezierCurveTo(-60,-6,-30,-52,0,-18);c.bezierCurveTo(30,-52,60,-6,0,36);c.fill()}
+};
+const FRONT=[["circle","star"],["circle","pdg"],["block","stripes"],["block","press"],["sun","rays"],["circle","bolt"],["heart","pdg"]];
+const SMALL=["mono","star","bolt","pdg","heart","circle"];
+const GARMENTS=[{n:"Tee",body:"#f2f2f2",inks:["#9a9a9a","#262626","#5e5e5e","#000"]},{n:"Hoodie",body:"#151515",inks:["#7a7a7a","#ffffff","#b5b5b5","#4a4a4a"]},{n:"Long sleeve",body:"#f2f2f2",inks:["#5e5e5e","#000","#a8a8a8","#262626"]},{n:"Crewneck",body:"#151515",inks:["#b5b5b5","#4a4a4a","#ffffff","#7a7a7a"]}];
+const isLong=n=>n!=="Tee";
+/* print spots, garment-local. The dial slides the screen along this row of spots. */
+function spots(gm){const sy=isLong(gm.n)?2:-30;return{ls:{x:-64,y:sy,s:.34},lc:{x:-24,y:-30,s:.34},c:{x:0,y:-4,s:1},rc:{x:24,y:-30,s:.34},rs:{x:64,y:sy,s:.34}}}
+function pathY(x,sp){const P=[sp.ls,sp.lc,sp.c,sp.rc,sp.rs];if(x<=P[0].x)return P[0].y;for(let i=1;i<P.length;i++)if(x<=P[i].x){const a=P[i-1],b=P[i],f=(x-a.x)/(b.x-a.x);return a.y+(b.y-a.y)*f}return P[4].y}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- state ---------- */
+let mode="title",phase="",pt=0,t=0,score=0,lives=3,combo=1,job=0,perfects=0,filled=0;
+let cur=null,scr=null,dx=0,v=0,input=0,keyDir=0,clock=0,CT=1,gx=0,stamp="",shake=0,hub=0,hubTo=0,dialPos=0,inkReveal=0,flash="",flashT=0,muted=store.get("pd-press-mute")==="1";
+const tier=()=>Math.floor((job-1)/2);
+
+function makeOrder(){
+ const gm=GARMENTS[(job-1)%GARMENTS.length],sp=spots(gm),prints=[];
+ const fr=pick(FRONT),nf=job===1||Math.random()<.75?fr.length:1;
+ for(let i=0;i<nf;i++)prints.push({art:fr[i],ink:gm.inks[i],loc:"c"});
+ const nSmall=job===1?0:job===2?1:Math.min(4,1+Math.floor(Math.random()*(1+Math.min(3,tier()))));
+ const locs=shuffle(["lc","rc","ls","rs"]).slice(0,nSmall),arts=shuffle(SMALL.filter(a=>!fr.includes(a)));
+ locs.forEach((l,i)=>prints.push({art:arts[i],ink:gm.inks[1+Math.floor(Math.random()*3)],loc:l}));
+ /* screens come round in this order: front base first, then the rest; decoys mixed in */
+ const q=prints.map(p=>({...p}));const front=q.filter(p=>p.loc==="c"),rest=shuffle(q.filter(p=>p.loc!=="c"));let queue=[...front,...rest];
+ const nd=job<3?0:job<6?1:2;
+ for(let i=0;i<nd;i++){const used=new Set(prints.map(p=>p.art+p.ink));let d;
+  for(let k=0;k<20;k++){const big=Math.random()<.35,art=big?pick(FRONT)[0]:pick(SMALL),ink=job>=8&&Math.random()<.5?pick(gm.inks):pick(gm.inks);d={art,ink,loc:null,s:big?1:.34};if(!used.has(art+ink)&&!(big&&front.some(f=>f.art===art)))break}
+  queue.splice(1+Math.floor(Math.random()*queue.length),0,d)}
+ queue.forEach(s=>{if(s.loc)s.s=sp[s.loc].s});
+ return{gm,sp,prints,queue,done:[],bad:false,total:queue.length,n:0}
+}
+function newJob(){job++;cur=makeOrder();CT=clock=(5+3*cur.queue.length)*Math.max(.55,1-.06*(job-1));gx=-160;phase="in";pt=0;stamp="";hubTo=0;drawOrder();hud()}
+function nextScreen(){
+ if(!cur.queue.length){finishJob();return}
+ scr=cur.queue.shift();cur.n++;const sp=cur.sp,target=scr.loc?sp[scr.loc].x:0;
+ let x;do{x=-78+Math.random()*156}while(Math.abs(x-target)<22);dx=x;v=(Math.random()-.5)*10;
+ phase="swing";pt=0;hubTo=hub+1;sfx.swing();hud()}
+function pull(){if(mode!=="play"||phase!=="aim")return;phase="pull";pt=0;inkReveal=0;sfx.pull()}
+function skip(){if(mode!=="play"||phase!=="aim")return;
+ if(scr.loc){cur.queue.push(scr);cur.n--;clock=Math.max(0,clock-1.5);flashMsg("NEEDED THAT");sfx.clean()}
+ else{score+=25*combo;flashMsg("TOSSED");sfx.toss()}
+ phase="lift";pt=0;stamp="";scr.skipped=true}
+function flashMsg(m){flash=m;flashT=1}
+function grade(){
+ const sp=cur.sp,y=pathY(dx,sp),pr={art:scr.art,ink:scr.ink,s:scr.s,x:dx,y};cur.done.push(pr);
+ if(!scr.loc){combo=1;lives--;cur.bad=true;shake=.35;sfx.miss();return "WRONG SCREEN"}
+ const e=Math.abs(dx-sp[scr.loc].x),tol=Math.max(6,10-job*.35);
+ if(e<=2.6){perfects++;score+=150*combo;combo=Math.min(5,combo+1);sfx.perfect();return "PERFECT"}
+ if(e<=tol){score+=Math.round((100-e*4)*combo);combo=1;sfx.clean();return "CLEAN"}
+ combo=1;lives--;cur.bad=true;shake=.35;sfx.miss();return "MISPRINT"}
+function finishJob(){phase="cure";pt=0;scr=null;hubTo=Math.round(hub);
+ if(cur.bad){stamp=cur.late?"LATE":"MISPRINT"}else{filled++;const bonus=Math.round(clock*15)+cur.prints.length*50;score+=bonus;stamp=cur.allPerfect?"PERFECT MATCH":"MATCH";sfx.done()}hud()}
+function hud(){$("#hJob").textContent=String(job).padStart(3,"0");$("#hLay").textContent=cur?Math.min(cur.n,cur.total)+"/"+cur.total:"-";$("#hScore").textContent=score;$("#hCombo").textContent="x"+combo;$("#hLives").textContent="♥".repeat(Math.max(0,lives))+"♡".repeat(3-Math.max(0,lives))}
+function start(){mode="play";score=0;lives=3;combo=1;job=0;perfects=0;filled=0;hub=hubTo=0;$("#title").hidden=$("#over").hidden=true;g.classList.add("playing");resize();newJob();try{$("#dial").focus({preventScroll:true})}catch{}}
+function over(){mode="over";g.classList.remove("playing");const nb=score>best;if(nb){best=score;store.set("pd-press-best",best)}$("#ovK").textContent=nb?"★ New best":"Run over";$("#ovScore").textContent=score;$("#ovShirts").textContent=filled;$("#ovPerf").textContent=perfects;$("#ovBest").textContent=$("#best1").textContent=best;$("#over").hidden=false}
+function quit(){mode="title";cur=null;scr=null;g.classList.remove("playing");$("#over").hidden=true;$("#title").hidden=false;hud()}
+
+/* ---------- update ---------- */
+function update(dt){
+ t+=dt;pt+=dt;shake=Math.max(0,shake-dt);flashT=Math.max(0,flashT-dt*1.4);hub+=(hubTo-hub)*Math.min(1,dt*9);
+ const mv=input+keyDir*80*dt;input=0;dialPos+=mv;
+ if(mode!=="play"||!cur)return;
+ const ticking=["swing","aim","pull","lift"].includes(phase);
+ if(ticking){clock-=dt;$("#oClock").style.width=Math.max(0,clock/CT*100)+"%";$("#order").classList.toggle("late",clock<CT*.25);
+  if(clock<=0&&phase!=="pull"){clock=0;cur.bad=true;cur.late=true;lives--;shake=.35;sfx.miss();finishJob();return}}
+ if(phase==="in"){gx=-160+Math.min(1,pt/.55)**.6*160;if(pt>=.6){gx=0;nextScreen()}}
+ else if(phase==="swing"){dx=Math.max(-80,Math.min(80,dx+mv));if(pt>=.34){phase="aim";pt=0}}
+ else if(phase==="aim"){const tr=tier(),acc=22+tr*8,mx=6+tr*2.2;v+=(Math.random()-.5)*acc*dt*6;v*=Math.pow(.6,dt);v=Math.max(-mx,Math.min(mx,v));dx+=v*dt+mv;dx=Math.max(-80,Math.min(80,dx));
+  const near=Object.values(cur.sp).some(s=>Math.abs(s.x-dx)<=2.6),k=t*8|0;if(near&&k%2===0&&k!==update.lk){update.lk=k;sfx.lock()}}
+ else if(phase==="pull"){inkReveal=Math.min(1,pt/.3);if(pt>=.3){stamp=grade();if(stamp!=="PERFECT")cur.notPerfect=true;phase="lift";pt=0;hud()}}
+ else if(phase==="lift"){if(pt>=.38){if(cur.bad)finishJob();else{cur.allPerfect=!cur.notPerfect;nextScreen()}}}
+ else if(phase==="cure"){if(pt>=.6){phase="out";pt=0}}
+ else if(phase==="out"){gx=Math.min(1,pt/.5)**1.6*220*(cur.bad?-1:1);if(pt>=.55){hud();if(lives<=0)over();else newJob()}}
+}
+
+/* ---------- draw ---------- */
+function teePath(c,kind){c.beginPath();const hood=kind==="Hoodie",ls=isLong(kind);
+ c.moveTo(-22,-62);c.quadraticCurveTo(0,-50,22,-62);c.lineTo(52,-50);
+ if(ls){c.lineTo(84,30);c.lineTo(68,36);c.lineTo(46,-14)}else{c.lineTo(78,-20);c.lineTo(60,-2);c.lineTo(46,-16)}
+ c.lineTo(48,66);c.lineTo(-48,66);c.lineTo(-46,-16);
+ if(ls){c.lineTo(-68,36);c.lineTo(-84,30)}else{c.lineTo(-60,-2);c.lineTo(-78,-20)}
+ c.lineTo(-52,-50);c.closePath()}
+function drawArt(c,p,x,y){c.save();c.translate(x,y);c.scale(p.s,p.s);c.fillStyle=p.ink;ART[p.art](c);c.restore()}
+function garment(c,gm,prints,live){
+ c.fillStyle="#000";c.save();c.translate(4,5);teePath(c,gm.n);c.fill();c.restore();
+ c.fillStyle=gm.body;teePath(c,gm.n);c.fill();c.strokeStyle=gm.body==="#151515"?"#8a8a8a":"#000";c.lineWidth=2;c.stroke();
+ if(gm.n==="Hoodie"){c.beginPath();c.ellipse(0,-58,24,10,0,0,Math.PI);c.stroke();c.beginPath();c.moveTo(-26,40);c.lineTo(26,40);c.stroke()}
+ else{c.beginPath();c.moveTo(-22,-62);c.quadraticCurveTo(0,-46,22,-62);c.stroke()}
+ c.save();teePath(c,gm.n);c.clip();for(const p of prints)drawArt(c,p,p.x,p.y);if(live)live();c.restore()}
+function drawOrder(){const c=octx,w=oc.width;c.setTransform(1,0,0,1,0,0);c.fillStyle="#2a2a2a";c.fillRect(0,0,w,w);c.setTransform(w/190,0,0,w/190,95*w/190,92*w/190);
+ garment(c,cur.gm,cur.prints.map(p=>({...p,s:cur.sp[p.loc].s,x:cur.sp[p.loc].x,y:cur.sp[p.loc].y})));c.setTransform(1,0,0,1,0,0);bitmap(c,w,w);
+ $("#oNo").textContent=String(job).padStart(3,"0");const spotsN=new Set(cur.prints.map(p=>p.loc)).size;
+ $("#oLine").textContent=`${cur.gm.n} · ${cur.prints.length} print${cur.prints.length>1?"s":""} · ${spotsN} spot${spotsN>1?"s":""}`}
+function tri(x,y,dn,fill){ctx.beginPath();ctx.moveTo(x-5,y);ctx.lineTo(x+5,y);ctx.lineTo(x,y+(dn?7:-7));ctx.closePath();fill?ctx.fill():ctx.stroke()}
+function draw(){
+ ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
+ const sh=shake>0?(Math.random()-.5)*shake*16:0;ctx.setTransform(S,0,0,S,OX+sh*S,OY);
+ ctx.fillStyle="#171717";ctx.fillRect(-200,-300,820,700);
+ /* carousel hub and arms: the press turns one arm per screen */
+ ctx.save();ctx.translate(210,-46);ctx.rotate(hub*Math.PI/2);
+ for(let i=0;i<4;i++){ctx.save();ctx.rotate(i*Math.PI/2+Math.PI/2);ctx.fillStyle="#4a4a4a";ctx.fillRect(-7,20,14,98);ctx.fillStyle="#8a8a8a";ctx.fillRect(-7,20,4,98);ctx.restore()}
+ ctx.beginPath();ctx.arc(0,0,40,0,7);ctx.fillStyle="#5a5a5a";ctx.fill();ctx.lineWidth=3;ctx.strokeStyle="#cfcfcf";ctx.stroke();ctx.beginPath();ctx.arc(0,0,12,0,7);ctx.fillStyle="#cfcfcf";ctx.fill();ctx.restore();
+ /* conveyor */
+ ctx.fillStyle="#303030";ctx.fillRect(-200,186,820,48);ctx.fillStyle="#7a7a7a";const off=(t*(phase==="in"||phase==="out"?120:6))%24;for(let x=-200-off+24;x<620;x+=24)ctx.fillRect(x,190,3,40);
+ ctx.fillStyle="#9a9a9a";ctx.fillRect(-200,184,820,3);ctx.fillRect(-200,233,820,3);
+ /* platen with a tick for every print spot */
+ const PX=210,PY=150;ctx.fillStyle="#3c3c3c";ctx.fillRect(PX-104,PY-86,208,176);ctx.strokeStyle="#9a9a9a";ctx.lineWidth=2;ctx.strokeRect(PX-104,PY-86,208,176);
+ if(!cur){ctx.fillStyle="#cfcfcf";word(ctx,"LOAD A SHIRT",PX,PY,20);finish();return}
+ const near=phase==="aim"&&Object.values(cur.sp).some(s=>Math.abs(s.x-dx)<=2.6);
+ ctx.fillStyle="#fff";ctx.strokeStyle="#fff";ctx.lineWidth=1.5;for(const s of Object.values(cur.sp)){tri(PX+gx+s.x,PY-96,true,true);tri(PX+gx+s.x,PY+100,false,true)}
+ ctx.save();ctx.translate(PX+gx,PY);
+ garment(ctx,cur.gm,cur.done,phase==="pull"?()=>{ctx.save();const y=pathY(dx,cur.sp);ctx.beginPath();ctx.rect(-100,-90,200,180*inkReveal);ctx.clip();drawArt(ctx,scr,dx,y);ctx.restore()}:null);
+ ctx.restore();
+ /* the screen: swings in on its arm, slides along the spots with the dial, lifts after the pull */
+ if(scr&&["swing","aim","pull","lift"].includes(phase)){
+  let yo=0;if(phase==="swing")yo=-170*(1-Math.min(1,pt/.34))**2;if(phase==="lift")yo=-170*Math.min(1,pt/.38)**2;
+  const y=pathY(dx,cur.sp),fx=PX+dx,fy=PY+y+yo,fw=Math.max(58,200*scr.s+10),fh=Math.max(56,164*scr.s+12);
+  ctx.save();ctx.translate(fx,fy);
+  ctx.fillStyle="rgba(140,140,140,.16)";ctx.fillRect(-fw/2,-fh/2,fw,fh);
+  ctx.strokeStyle="rgba(255,255,255,.22)";ctx.lineWidth=1;for(let x=-fw/2+4;x<fw/2;x+=6){ctx.beginPath();ctx.moveTo(x,-fh/2);ctx.lineTo(x,fh/2);ctx.stroke()}
+  ctx.globalAlpha=phase==="pull"?.3:.7;drawArt(ctx,scr,0,0);ctx.globalAlpha=1;
+  ctx.lineWidth=7;ctx.strokeStyle="#e6e6e6";ctx.strokeRect(-fw/2,-fh/2,fw,fh);ctx.lineWidth=2;ctx.strokeStyle="#000";ctx.strokeRect(-fw/2+4,-fh/2+4,fw-8,fh-8);
+  ctx.restore();
+  /* the pointer that lines up with the spot ticks */
+  ctx.fillStyle="#fff";ctx.strokeStyle="#fff";ctx.lineWidth=2;tri(fx,PY-104+yo*0,false,near);ctx.beginPath();ctx.moveTo(fx,PY-104);ctx.lineTo(fx,fy-fh/2);ctx.stroke();
+  if(phase==="pull"){const yy=fy-fh/2+fh*inkReveal;ctx.fillStyle="#fff";ctx.fillRect(fx-fw/2+4,yy-4,fw-8,8);ctx.fillStyle="#000";ctx.fillRect(fx-fw/2+4,yy-1,fw-8,2)}
+ }
+ /* ticket + the screens still to come */
+ ctx.fillStyle="#e6e6e6";ctx.fillRect(92,244,126,40);ctx.fillStyle="#000";ctx.font='900 13px "Big Shoulders Display",Impact,sans-serif';ctx.textAlign="left";ctx.textBaseline="top";
+ ctx.fillText("JOB "+String(job).padStart(3,"0")+" · "+cur.gm.n.toUpperCase(),98,249);ctx.fillText("NEXT SCREENS →",98,266);
+ cur.queue.slice(0,4).forEach((q,i)=>{const x=224+i*26,y=246;ctx.fillStyle=cur.gm.body;ctx.fillRect(x,y,22,36);ctx.strokeStyle="#9a9a9a";ctx.lineWidth=2;ctx.strokeRect(x,y,22,36);drawArt(ctx,{...q,s:q.s>.5?.22:.2},x+11,y+18)});
+ /* stamps */
+ const sm=stamp&&(phase==="lift"||phase==="cure"||phase==="out")?stamp:flashT>0?flash:"";
+ if(sm){ctx.save();ctx.translate(PX+gx,PY+4);ctx.rotate(-.18);const big=phase==="cure"||phase==="out",s=big?32:22;ctx.font=`900 ${s}px "Big Shoulders Display",Impact,sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";const bad=/MIS|WRONG|LATE|NEEDED/.test(sm),w=ctx.measureText(sm).width+18;ctx.fillStyle=bad?"#000":"#fff";ctx.fillRect(-w/2,-s*.62,w,s*1.24);ctx.lineWidth=3;ctx.strokeStyle=bad?"#fff":"#000";ctx.strokeRect(-w/2+3,-s*.62+3,w-6,s*1.24-6);ctx.fillStyle=bad?"#fff":"#000";ctx.fillText(sm,0,1);ctx.restore()}
+ if(phase==="cure"){ctx.fillStyle="rgba(255,255,255,"+(.25*Math.sin(pt/.6*Math.PI))+")";ctx.fillRect(PX-104,PY-86,208,176)}
+ finish()}
+function finish(){ctx.setTransform(1,0,0,1,0,0);bitmap(ctx,W,H)}
+
+/* ---------- the dial strip ---------- */
+const dial=$("#dial"),tk=$("#ticks");tk.innerHTML=Array.from({length:21},(_,i)=>`<i${i%3===0?' class="major"':""}></i>`).join("");const ticks=[...tk.children];
+function renderDial(){const h=tk.clientHeight,sp=Math.max(10,h/18),o=((dialPos*2.2)%(sp*3)+sp*3)%(sp*3),m=(ticks.length-1)/2;ticks.forEach((k,i)=>k.style.transform=`translateY(${((i-m)*sp-o+sp*1.5).toFixed(1)}px)`);dial.classList.toggle("hold-up",keyDir>0);dial.classList.toggle("hold-down",keyDir<0)}
+let dd=null;
+dial.addEventListener("pointerdown",e=>{e.preventDefault();dd={y:e.clientY};dial.setPointerCapture(e.pointerId)});
+dial.addEventListener("pointermove",e=>{if(!dd)return;input-=(e.clientY-dd.y)*.42;dd.y=e.clientY});
+const de=()=>dd=null;dial.addEventListener("pointerup",de);dial.addEventListener("pointercancel",de);
+let sd=null,moved=0;
+stage.addEventListener("pointerdown",e=>{if(mode!=="play")return;sd={x:e.clientX};moved=0;stage.setPointerCapture(e.pointerId)});
+stage.addEventListener("pointermove",e=>{if(!sd)return;const r=stage.getBoundingClientRect(),k=1/(S*(cv.width/r.width)),ddx=e.clientX-sd.x;moved+=Math.abs(ddx);input+=ddx*k;sd.x=e.clientX});
+stage.addEventListener("pointerup",()=>{if(sd&&moved<6)pull();sd=null});stage.addEventListener("pointercancel",()=>sd=null);
+addEventListener("wheel",e=>{if(mode!=="play")return;e.preventDefault();const d=(Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:-e.deltaX)*(e.deltaMode===1?16:1);input-=Math.max(-60,Math.min(60,d))*.09},{passive:false});
+const RK=["ArrowUp","ArrowRight"],LK=["ArrowDown","ArrowLeft"];
+addEventListener("keydown",e=>{if(mode!=="play")return;
+ if(RK.includes(e.key)||LK.includes(e.key)){e.preventDefault();keyDir=RK.includes(e.key)?1:-1}
+ if((e.key===" "||e.key==="Enter")&&!e.repeat&&!(e.target.closest&&e.target.closest("button"))){e.preventDefault();pull()}
+ if((e.key==="x"||e.key==="X"||e.key==="Backspace")&&!e.repeat){e.preventDefault();skip()}
+ if(e.key==="Escape")quit()});
+addEventListener("keyup",e=>{if(RK.includes(e.key)||LK.includes(e.key))keyDir=0});
+$("#go").onclick=start;$("#again").onclick=start;$("#back").onclick=quit;$("#quit").onclick=quit;
+$("#pull").onclick=e=>{e.stopPropagation();pull()};$("#skip").onclick=e=>{e.stopPropagation();skip()};
+
+/* ---------- chip sounds ---------- */
+let ac=null;
+function A(){if(muted)return null;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();return ac}catch{return null}}
+function tone(f,d=.08,type="square",gn=.05,slide=0,at=0){const a=A();if(!a)return;const o=a.createOscillator(),vv=a.createGain(),n=a.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,n);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),n+d);vv.gain.setValueAtTime(gn,n);vv.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(vv).connect(a.destination);o.start(n);o.stop(n+d+.02)}
+function hiss(d,gn,f){const a=A();if(!a)return;const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;const s=a.createBufferSource(),fl=a.createBiquadFilter(),vv=a.createGain();s.buffer=b;fl.type="bandpass";fl.frequency.value=f;vv.gain.setValueAtTime(gn,a.currentTime);vv.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d);s.connect(fl).connect(vv).connect(a.destination);s.start()}
+const sfx={swing:()=>tone(220,.12,"triangle",.05,120),pull:()=>hiss(.3,.12,1400),lock:()=>tone(1760,.025,"square",.02),perfect:()=>[784,1047,1319].forEach((f,i)=>tone(f,.09,"square",.045,0,i*.06)),clean:()=>tone(660,.1,"square",.045),toss:()=>tone(440,.12,"square",.04,-200),miss:()=>{tone(180,.35,"sawtooth",.07,-90);hiss(.25,.1,300)},done:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.08,"square",.04,0,i*.05))};
+const mb=$("#mute");const setM=m=>{muted=m;store.set("pd-press-mute",m?"1":"0");mb.textContent=m?"Muted":"Sound";mb.setAttribute("aria-pressed",String(m))};setM(muted);mb.onclick=()=>{setM(!muted);if(!muted)tone(660,.06)};
+
+/* ---------- loop ---------- */
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw();renderDial();requestAnimationFrame(frame)}
+resize();hud();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{resize();if(cur)drawOrder()});
+requestAnimationFrame(frame);
+window.PRESS={start,get state(){return{mode,phase,dx,score,lives,job,clock,scr,order:cur&&cur.prints}},aim(){if(scr&&scr.loc)dx=cur.sp[scr.loc].x},pull,skip};
+}
+</script>
+</body>
+</html>

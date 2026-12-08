@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Drive prototype</title>
+<meta name="claude:search" content="A playable prototype of Night Drive, a one-dial arcade driving game. The player turns the dial to steer a car down an endless highway at night, dodging traffic, leaning against bends and grabbing fuel cans before the tank runs dry. Roadside billboards show posters of Precision Design projects. Close calls score bonus points. Drawn in a 1-bit black and white dithered bitmap style.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@900&family=Silkscreen:wght@400;700&family=Instrument+Sans:wght@400;600&display=swap">
+<style>
+/* VOICE: arcade cabinet, terse and playful, same voice as Precision Ascent, Press Run and Dial Safe.
+   IDEA: the site's dial becomes a steering wheel.
+   PICTURE: the game itself, a pseudo-3D highway at night with tail lights, street lamps and a skyline.
+   COLOUR and TYPE: pure 1-bit black and white, Silkscreen for UI, Big Shoulders for the title.
+   LAYOUT: game frame with the dial strip on the right, as on the V2 site. */
+:root{color-scheme:dark;--bg:#080808;--ink:#fff;--soft:#bdbdbd;--dith:repeating-conic-gradient(#fff 0 25%,#080808 0 50%) 0 0/4px 4px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#000;color:var(--ink);font:15px/1.5 "Instrument Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+.note{font:11px "Silkscreen",monospace;color:var(--soft);padding:8px 14px;border-bottom:1px solid #333;display:flex;gap:12px;flex-wrap:wrap}
+.note b{color:#fff;font-weight:400}
+.frame{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:14px;padding:14px;min-height:0}
+.g{position:relative;background:var(--bg);border:2px solid #fff;min-height:0;overflow:hidden}
+.stage{position:absolute;inset:0 0 36px 0;touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+.hud{position:absolute;left:0;right:0;bottom:0;height:36px;border-top:2px solid #fff;display:flex;align-items:center;gap:20px;padding:0 12px;font:12px "Silkscreen",monospace;text-transform:uppercase}
+.hud span{display:inline-flex;gap:7px;align-items:baseline}.hud i{font-style:normal;font-size:9px;color:var(--soft)}
+.hud .q{margin-left:auto}
+.fuel{display:inline-block;width:84px;height:10px;border:2px solid #fff;position:relative;align-self:center}
+.fuel u{position:absolute;left:0;top:0;bottom:0;background:#fff;width:100%}
+.low .fuel{animation:blink .5s steps(1) infinite}
+@keyframes blink{50%{border-color:#555}}
+.btn{font:13px "Silkscreen",monospace;background:#fff;color:#080808;border:0;padding:10px 14px;cursor:pointer;min-height:44px}
+.btn.ghost{background:transparent;color:#fff;border:2px solid #fff}
+.btn:focus-visible,.dial:focus-visible{outline:2px dashed #fff;outline-offset:3px}
+.hud .btn{min-height:26px;padding:3px 9px;font-size:10px}
+.card{position:absolute;left:14px;bottom:52px;z-index:3;width:min(430px,calc(100% - 28px));background:#080808;border:2px solid #fff;padding:16px;display:grid;gap:12px}
+.card::after{content:"";position:absolute;z-index:-1;left:6px;top:6px;right:-8px;bottom:-8px;background:var(--dith);clip-path:polygon(calc(100% - 8px) 0,100% 0,100% 100%,0 100%,0 calc(100% - 8px),calc(100% - 8px) calc(100% - 8px))}
+.card[hidden]{display:none}
+h1{margin:0;font:900 46px/.95 "Big Shoulders Display",sans-serif;text-transform:uppercase;display:flex;gap:10px}
+h1 .on{background:#fff;color:#080808;padding:0 6px}
+.card p{margin:0}
+.keys{list-style:none;margin:0;padding:0;display:grid;gap:4px;font:11px "Silkscreen",monospace;color:var(--soft)}
+.keys b{color:#fff;font-weight:400;display:inline-block;min-width:64px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font:11px "Silkscreen",monospace}
+.row .btn{margin-left:auto}
+.big{font:900 64px/.9 "Big Shoulders Display",sans-serif}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font:11px "Silkscreen",monospace;color:var(--soft)}
+.stats b{display:block;color:#fff;font-size:18px;font-weight:400}
+/* the dial strip, standing in for the site's section dial */
+.dial{position:relative;border:2px solid #fff;background:#080808;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;display:grid;grid-template-rows:auto 1fr auto;font:10px "Silkscreen",monospace;text-align:center}
+.dial span{padding:8px 0;color:var(--soft)}
+.ticks{position:relative;overflow:hidden}
+.ticks i{position:absolute;left:28%;right:28%;top:50%;height:2px;background:#666}
+.ticks i.major{left:16%;right:16%;background:#fff}
+.notch{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;border-top:2px dashed #fff;pointer-events:none}
+.dial.hold-up span:first-child,.dial.hold-down span:last-child{color:#080808;background:#fff}
+@media (max-width:600px){.frame{grid-template-columns:minmax(0,1fr) 64px;gap:8px;padding:8px}h1{font-size:38px}.hud{gap:10px;font-size:10px}.hud .hide,.hud i,.note span+span{display:none}.hud{padding:0 6px}.fuel{width:54px}.hud .btn{padding:3px 6px;font-size:9px}.card{bottom:46px;left:8px;width:calc(100% - 22px);padding:12px}.big{font-size:52px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<style>.note,.dial{display:none!important}.frame{grid-template-columns:minmax(0,1fr)!important;padding:0!important;gap:0!important}.g{border:0!important}.hud .q{display:none!important}html,body{background:#000}</style>
+<script>window.PD_EMBED=1;try{var P=parent.PD_POSTERS||[];window.ND_POSTERS=P.map(function(p){return{t:p.t,src:p.src}})}catch(e){}</script></head>
+<body>
+<div class="note"><span><b>Night Drive</b> · playable prototype for the Play section</span><span>On the site, the section dial on the right becomes the steering wheel</span></div>
+<div class="frame">
+  <div class="g" id="g">
+    <div class="stage" id="stage"><canvas id="cv" aria-label="Night Drive: a car on a highway at night, seen from behind"></canvas></div>
+    <div class="card" id="title">
+      <h1><span>Night</span><span class="on">Drive</span></h1>
+      <p>Empty highway, half a tank. Turn the dial to steer through late-night traffic and lean against the bends before they push you off the road. Grab fuel before the gauge hits E. Slip past a car close for bonus points. One crash ends the run.</p>
+      <ul class="keys"><li><b>Steer</b>Scroll, drag the strip, or swipe the road</li><li><b>Fuel</b>Drive over the glowing cans</li><li><b>Close</b>Pass a car by a hair: +250</li><li><b>Keys</b>← → or A D · Esc to quit</li></ul>
+      <div class="row"><span>Best <span id="best1">--</span></span><button class="btn" id="go" type="button">Start the engine →</button></div>
+    </div>
+    <div class="card" id="over" hidden>
+      <div class="row" style="font-size:12px"><span id="ovK">Wrecked</span></div>
+      <div class="big" id="ovScore">0</div>
+      <div class="stats"><span><b id="ovMi">0.0</b>Miles</span><span><b id="ovClose">0</b>Close calls</span><span><b id="ovBest">--</b>Best</span></div>
+      <div class="row"><button class="btn ghost" id="back" type="button">Back</button><button class="btn" id="again" type="button">Run it back →</button></div>
+    </div>
+    <div class="hud" id="hud" aria-live="off">
+      <span><i>Score</i><b id="hScore">0</b></span><span><i>MPH</i><b id="hMph">0</b></span><span><i>Fuel</i><span class="fuel"><u id="hFuel"></u></span></span><span class="hide"><i>Miles</i><b id="hMi">0.0</b></span>
+      <span class="q"><button class="btn ghost" id="mute" type="button" aria-pressed="false">Sound</button><button class="btn ghost" id="quit" type="button">Quit</button></span>
+    </div>
+  </div>
+  <div class="dial" id="dial" tabindex="0" role="slider" aria-label="Steering dial. Drag or scroll: up steers left, down steers right.">
+    <span>▲ Left</span><div class="ticks" id="ticks"></div><span>▼ Right</span><div class="notch"></div>
+  </div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const cv=$("#cv"),ctx=cv.getContext("2d",{willReadFrequently:true}),stage=$("#stage"),g=$("#g");
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,p)=>a+(b-a)*p,rnd=(a,b)=>a+Math.random()*(b-a);
+let best=+store.get("pd-drive-best")||0;const showBest=()=>$("#best1").textContent=best?best.toLocaleString():"--";showBest();
+
+/* ---------- 1-bit dither, same as Precision Ascent ---------- */
+const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
+function bitmap(w,h){const im=ctx.getImageData(0,0,w,h),d=im.data;for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i+=4){const L=((d[i]*.3+d[i+1]*.59+d[i+2]*.11)/255-.15)/.7,o=L>BAYER[(y&3)*4+(x&3)]?255:8;d[i]=d[i+1]=d[i+2]=o;d[i+3]=255}ctx.putImageData(im,0,0)}
+
+/* ---------- screen ---------- */
+let W=0,H=0,F=1,HZ=0;
+function resize(){const r=stage.getBoundingClientRect(),dd=devicePixelRatio||1;let k=2;while(r.width*dd/k*r.height*dd/k>380000)k++;const sc=dd/k;cv.width=Math.max(100,Math.floor(r.width*sc));cv.height=Math.max(100,Math.floor(r.height*sc));W=cv.width;H=cv.height;F=Math.min(H*.5,W*.55);HZ=H-F-H*.06;makeSky()}
+addEventListener("resize",resize);
+
+/* ---------- road: classic pseudo-3D segments, generated endlessly ---------- */
+const SEG=200,ROADW=2000,CAMH=1000,DEPTH=1/Math.tan(50*Math.PI/180),PZ=CAMH*DEPTH,DRAW=150,LANES=[-2/3,0,2/3],MI=360000;
+let segs=[];
+const lastY=()=>segs.length?segs[segs.length-1].y2:0;
+function addSeg(curve,y){const n=segs.length;segs.push({i:n,curve,y1:lastY(),y2:y,bb:null})}
+const eIn=(a,b,p)=>a+(b-a)*p*p,eOut=(a,b,p)=>a+(b-a)*(1-(1-p)*(1-p)),eIO=(a,b,p)=>a+(b-a)*(-Math.cos(p*Math.PI)/2+.5);
+function addRoad(e,h,l,c,dy){const sy=lastY(),ey=sy+dy*SEG,t=e+h+l;for(let i=0;i<e;i++)addSeg(eIn(0,c,i/e),eIO(sy,ey,i/t));for(let i=0;i<h;i++)addSeg(c,eIO(sy,ey,(e+i)/t));for(let i=0;i<l;i++)addSeg(eOut(c,0,i/l),eIO(sy,ey,(e+h+i)/t))}
+/* billboards: PDG Graphics posters, the same set Precision Ascent hangs on its floors (shuffled each visit) */
+const PST=(window.ND_POSTERS||[]).map(p=>Object.assign({},p,{im:Object.assign(new Image(),{decoding:"async",crossOrigin:"anonymous",src:p.src})})).sort(()=>Math.random()-.5);let pIx=0,bbSide=1;
+function genMore(toZ){
+ if(!segs.length)addRoad(0,60,0,0,0);
+ while(segs.length*SEG<toZ){
+  const r=Math.random(),hill=Math.random()<.45?rnd(-28,28):0,c=rnd(2,5.2)*(Math.random()<.5?-1:1);
+  if(r<.25)addRoad(10,rnd(25,50)|0,10,0,hill);
+  else if(r<.75)addRoad(rnd(12,22)|0,rnd(18,45)|0,rnd(12,22)|0,c,hill);
+  else{addRoad(12,rnd(16,26)|0,12,c,hill*.5);addRoad(12,rnd(16,26)|0,12,-c*rnd(.7,1.1),-hill*.5)}
+  /* the odd billboard */
+  const s=segs[segs.length-20];if(s&&PST.length&&!segs.slice(-34).some(q=>q.bb)){bbSide=-bbSide;s.bb={p:PST[pIx++%PST.length],side:bbSide}}
+ }}
+const segAt=z=>segs[Math.max(0,Math.floor(z/SEG))];
+const lamp=i=>{const m=i%16,d=Math.min(m,16-m);return Math.max(0,1-d/3.6)};
+const lampSide=i=>((i/16|0)%2)?1:-1;
+
+/* ---------- state ---------- */
+let mode="title",phase="",pt=0,t=0,pos=0,speed=0,px=0,runT=0,fuel=100,score=0,close=0,cans=0,steerIn=0,keyDir=0,steerV=0,tilt=0,shake=0,flash=0,skyOff=0,dialPos=0,endWhy="";
+let cars=[],tins=[],pops=[],nextCar=0,nextCan=0,stamp="",stampT=0,muted=store.get("pd-drive-mute")==="1",lowBeep=0;
+const V0=8000,VMAX=15500,RAMP=55,CENT=.2,STEER_W=.0024;
+function start(){mode="play";phase="go";pt=0;runT=0;fuel=100;score=0;close=0;cans=0;speed=Math.min(speed,2500);px=0;cars=[];tins=[];pops=[];nextCar=pos+22000;nextCan=pos+16000;startPos=pos;stamp="GO";stampT=.9;
+ $("#title").hidden=$("#over").hidden=true;g.classList.add("playing");engine(true);sfx.go();try{$("#dial").focus({preventScroll:true})}catch{}hud()}
+function finish(){mode="over";engine(false);g.classList.remove("playing","low");const s=Math.floor(score),nb=s>best;if(nb){best=s;store.set("pd-drive-best",String(best))}
+ $("#ovK").textContent=(nb?"★ New best · ":"")+endWhy;$("#ovScore").textContent=s.toLocaleString();$("#ovMi").textContent=(runDist()/MI).toFixed(1);$("#ovClose").textContent=close;$("#ovBest").textContent=best.toLocaleString();showBest();$("#over").hidden=false;try{$("#again").focus({preventScroll:true})}catch{}}
+function quit(){mode="title";engine(false);g.classList.remove("playing","low");cars=[];tins=[];$("#over").hidden=true;$("#title").hidden=false;hud()}
+let startPos=0;const runDist=()=>Math.max(0,pos-startPos);
+function hud(){$("#hScore").textContent=Math.floor(score).toLocaleString();$("#hMph").textContent=Math.round(speed/100);$("#hFuel").style.width=clamp(fuel,0,100)+"%";$("#hMi").textContent=(mode==="title"?0:runDist()/MI).toFixed(1);g.classList.toggle("low",mode==="play"&&phase==="run"&&fuel<22)}
+function pop(txt){pops.push({txt,t:0})}
+
+/* ---------- traffic and fuel ---------- */
+const LANE_V=[3600,2900,2300];
+function spawnTraffic(){
+ const ahead=pos+DRAW*SEG*.92;
+ while(nextCar<ahead){
+  const z=nextCar,dens=clamp(runT/110,0,1),two=Math.random()<.18+.3*dens;
+  let lanes=[0,1,2].sort(()=>Math.random()-.5).slice(0,two?2:1);
+  if(two){const free=[0,1,2].find(l=>!lanes.includes(l));if(cars.some(c=>c.lane===free&&Math.abs(c.z-z)<1600))lanes=lanes.slice(0,1)}
+  for(const l of lanes)if(!cars.some(c=>c.lane===l&&Math.abs(c.z-z)<1400)){const k=Math.random();cars.push({z:z+rnd(-200,200),lane:l,x:LANES[l],tx:LANES[l],v:LANE_V[l],kind:k<.62?0:k<.85?1:2,blink:0,rel:1e9,done:false})}
+  nextCar+=lerp(7200,2600,dens)*rnd(.7,1.3)}
+ while(nextCan<ahead){tins.push({z:nextCan,x:LANES[Math.random()*3|0]+rnd(-.12,.12)});nextCan+=rnd(24000,36000)}}
+function updTraffic(dt,live){
+ const pz=pos+PZ;
+ for(const c of cars){
+  /* lane changers, from half a minute in */
+  if(live&&!c.blink&&c.x===c.tx&&runT>30&&c.z-pz>9000&&Math.random()<dt*.05*clamp(runT/120,.3,1)){const nl=c.lane+(c.lane===0?1:c.lane===2?-1:Math.random()<.5?1:-1);if(!cars.some(o=>o!==c&&o.lane===nl&&Math.abs(o.z-c.z)<2600)){c.blink=1.1;c.nl=nl}}
+  if(c.blink>0){c.blink-=dt;if(c.blink<=0){c.blink=-1;c.lane=c.nl;c.tx=LANES[c.nl]}}
+  if(c.x!==c.tx){const d=c.tx-c.x,s=.55*dt;c.x=Math.abs(d)<s?c.tx:c.x+Math.sign(d)*s;if(c.x===c.tx)c.blink=0}
+  c.v+=(LANE_V[c.lane]-c.v)*Math.min(1,dt*.8);c.z+=c.v*dt;
+  const rel=c.z-pz,dx=Math.abs(c.x-px);
+  if(live&&!c.done){
+   if((Math.abs(rel)<230||(c.rel>0&&rel<=0))&&dx<.34){crash(c);break}
+   if(c.rel>0&&rel<=0){c.done=true;if(dx<.62){close++;score+=250;pop("CLOSE +250");sfx.close()}}}
+  c.rel=rel}
+ cars=cars.filter(c=>c.z>pos-600&&c.z<pos+DRAW*SEG*1.3);
+ for(const k of tins)if(live&&!k.got&&Math.abs(k.z-pz)<260&&Math.abs(k.x-px)<.42){k.got=1;fuel=Math.min(100,fuel+28);cans++;score+=100;pop("FUEL +100");sfx.fuel()}
+ tins=tins.filter(k=>!k.got&&k.z>pos-600)}
+function crash(c){phase="crash";pt=0;shake=.8;flash=1;stamp="WRECKED";stampT=2.5;endWhy="Wrecked";c.hit=1;sfx.crash();engine(false)}
+
+/* ---------- update ---------- */
+function update(dt){
+ t+=dt;pt+=dt;shake=Math.max(0,shake-dt);flash=Math.max(0,flash-dt*2.5);stampT=Math.max(0,stampT-dt);
+ for(const p of pops)p.t+=dt;pops=pops.filter(p=>p.t<1);
+ const live=mode==="play"&&(phase==="go"||phase==="run");
+ /* steering: the dial moves the car directly, keys steer at a steady rate */
+ const sp=speed/12000;let mv=0;
+ if(live){mv=steerIn+keyDir*dt*1.7;px+=mv}
+ else if(mode!=="play"){px+=(0-px)*Math.min(1,dt*2)}
+ steerIn=0;dialPos+=mv*60;steerV+=(mv/Math.max(dt,1e-3)-steerV)*Math.min(1,dt*8);tilt=clamp(steerV*.05,-.12,.12);
+ const seg=segAt(pos+PZ);
+ if(live)px-=dt*sp*sp*seg.curve*CENT; /* bends push you outward */
+ px=clamp(px,-2.3,2.3);
+ const off=Math.abs(px)>1.08;
+ /* speed */
+ let target=mode==="play"?(phase==="crash"||phase==="empty"?0:Math.min(VMAX,V0+runT*RAMP)):6500;
+ if(off&&live)target*=.45;
+ const acc=phase==="crash"?4:phase==="empty"?.7:phase==="go"?1.4:off?2.2:.9;
+ speed+=(target-speed)*Math.min(1,dt*acc);if(speed<5)speed=0;
+ pos+=speed*dt;genMore(pos+(DRAW+20)*SEG);
+ skyOff+=seg.curve*sp*dt*.012;
+ if(off&&live&&speed>1500)shake=Math.max(shake,.12);
+ if(mode==="play"){
+  if(live){runT+=dt;score+=speed*dt/100;fuel-=dt*Math.min(5.4,3.5+runT*.012);
+   if(phase==="go"&&pt>1.2){phase="run";pt=0}
+   if(fuel<=0){fuel=0;phase="empty";pt=0;endWhy="Out of gas";stamp="OUT OF GAS";stampT=3;sfx.empty();engine(false)}
+   if(fuel<22&&(lowBeep-=dt)<=0){lowBeep=.9;sfx.low()}
+   spawnTraffic()}
+  updTraffic(dt,live);
+  if(phase==="crash"&&pt>1.7)finish();
+  if(phase==="empty"&&pt>1.5&&speed<400)finish()}
+ else updTraffic(dt,false);
+ engineSet(sp,off);hud()}
+
+/* ---------- sky: stars, moon, skyline (made once per size) ---------- */
+let stars=[],city=[];
+function makeSky(){let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+ stars=Array.from({length:90},()=>({x:R(),y:R(),b:R()}));
+ city=[];let x=0;while(x<2){const w=.012+R()*.035,h=.04+R()*R()*.2;city.push({x,w,h,win:Array.from({length:6},()=>({x:R(),y:R()*.8+.1,on:R()<.55})),ant:R()<.12});x+=w+R()*.006}}
+function sky(){
+ const gr=ctx.createLinearGradient(0,0,0,HZ);gr.addColorStop(0,"#000");gr.addColorStop(.6,"#0c0c0c");gr.addColorStop(1,"#2e2e2e");ctx.fillStyle=gr;ctx.fillRect(0,0,W,HZ+2);
+ for(const s of stars){if(s.y*HZ>HZ*.8)continue;const tw=s.b>.85?(Math.sin(t*3+s.x*40)>.2):true;if(!tw)continue;ctx.fillStyle=s.b>.5?"#fff":"#9a9a9a";const sx=((s.x-skyOff*.15)%1+1)%1*W;ctx.fillRect(sx|0,(s.y*HZ*.8)|0,1,1)}
+ /* moon */
+ const mx=((.8-skyOff*.25)%1+1)%1*W,my=HZ*.28,mr=Math.max(6,H*.045);ctx.fillStyle="#e8e8e8";ctx.beginPath();ctx.arc(mx,my,mr,0,7);ctx.fill();ctx.fillStyle="#050505";ctx.beginPath();ctx.arc(mx-mr*.42,my-mr*.15,mr*.9,0,7);ctx.fill();
+ /* skyline, parallax with the bends */
+ const base=HZ+1,o=((skyOff*.6)%1+1)%1;
+ for(let rep=-1;rep<1;rep++)for(const b of city){const bx=((b.x-o)+rep*2+2)%2;if(bx>1.05)continue;const x=bx*W*1.2-W*.1,w=b.w*W*1.2,h=b.h*H;ctx.fillStyle="#585858";ctx.fillRect(x,base-h,w+1,h);ctx.fillStyle="#000";ctx.fillRect(x+w,base-h,Math.max(1,w*.08),h);
+  for(const q of b.win){ctx.fillStyle=q.on?"#fff":"#000";ctx.fillRect(x+q.x*(w-2),base-h+q.y*h,Math.max(1,w*.14),Math.max(1,h*.05))}
+  if(b.ant){ctx.fillStyle="#000";ctx.fillRect(x+w/2,base-h-h*.25,1,h*.25);if((t*1.4|0)%2){ctx.fillStyle="#fff";ctx.fillRect(x+w/2-1,base-h-h*.25-1,3,3)}}}}
+
+/* ---------- draw ---------- */
+const gray=v=>{v=clamp(v|0,0,255);return`rgb(${v},${v},${v})`};
+function quad(x1,y1,w1,x2,y2,w2,c){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x1-w1,y1);ctx.lineTo(x2-w2,y2);ctx.lineTo(x2+w2,y2);ctx.lineTo(x1+w1,y1);ctx.closePath();ctx.fill()}
+function F_(s,w){ctx.font=`${w||400} ${Math.max(5,s)}px "Silkscreen",monospace`}
+function B_(s){ctx.font=`900 ${s}px "Big Shoulders Display",Impact,sans-serif`}
+function glow(x,y,r,a){const gr=ctx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(255,255,255,${a})`);gr.addColorStop(1,"rgba(255,255,255,0)");ctx.fillStyle=gr;ctx.fillRect(x-r,y-r,r*2,r*2)}
+/* a car seen from behind: k = pixels per world unit, lit = how much headlight is on it */
+function car(x,y,k,kind,lit,blink,player){
+ const w=(kind===2?880:760)*k,h=(kind===0?500:kind===1?700:1000)*k,bv=player?62:30+lit*120;
+ ctx.fillStyle="rgba(0,0,0,.85)";ctx.beginPath();ctx.ellipse(x,y,w*.58,Math.max(1,h*.07),0,0,7);ctx.fill();
+ ctx.fillStyle="#000";ctx.fillRect(x-w*.46,y-h*.12,w*.16,h*.14);ctx.fillRect(x+w*.3,y-h*.12,w*.16,h*.14);
+ if(kind===2){/* box truck */
+  ctx.fillStyle=gray(bv*.9);ctx.fillRect(x-w/2,y-h,w,h*.9);ctx.fillStyle=gray(bv*.6);ctx.fillRect(x-1,y-h*.95,Math.max(1,w*.02),h*.8);
+  ctx.strokeStyle=gray(bv*.5);ctx.lineWidth=Math.max(1,k*20);ctx.strokeRect(x-w/2+k*40,y-h+k*40,w-k*80,h*.9-k*80);
+  ctx.fillStyle="#000";ctx.fillRect(x-w/2,y-h*.12,w,h*.06);
+  ctx.fillStyle="#fff";ctx.fillRect(x-w/2+k*30,y-h*.22,w*.1,h*.06);ctx.fillRect(x+w/2-k*30-w*.1,y-h*.22,w*.1,h*.06);
+  glow(x-w/2+k*30+w*.05,y-h*.19,w*.28,.45);glow(x+w/2-k*30-w*.05,y-h*.19,w*.28,.45)}
+ else{
+  const bh=h*(kind===0?.55:.7);
+  /* cabin */
+  ctx.fillStyle=gray(bv*.8);ctx.beginPath();ctx.moveTo(x-w*.44,y-bh);ctx.lineTo(x-w*.34,y-h);ctx.lineTo(x+w*.34,y-h);ctx.lineTo(x+w*.44,y-bh);ctx.fill();
+  ctx.fillStyle=player?"#111":"#000";ctx.beginPath();ctx.moveTo(x-w*.38,y-bh-h*.03);ctx.lineTo(x-w*.3,y-h*.95);ctx.lineTo(x+w*.3,y-h*.95);ctx.lineTo(x+w*.38,y-bh-h*.03);ctx.fill();
+  if(player){ctx.fillStyle="#3a3a3a";ctx.fillRect(x-w*.06,y-h*.93,w*.12,h*.06)}
+  /* body */
+  ctx.fillStyle=gray(bv);ctx.fillRect(x-w/2,y-bh,w,bh*.86);
+  ctx.fillStyle=gray(bv*1.35);ctx.fillRect(x-w/2,y-bh,w,Math.max(1,bh*.08));
+  ctx.fillStyle="#000";ctx.fillRect(x-w/2,y-bh*.2,w,bh*.12);
+  if(player){ctx.strokeStyle="#fff";ctx.lineWidth=Math.max(1,w*.012);ctx.beginPath();ctx.moveTo(x-w*.44,y-bh);ctx.lineTo(x-w*.34,y-h);ctx.lineTo(x+w*.34,y-h);ctx.lineTo(x+w*.44,y-bh);ctx.stroke();ctx.strokeRect(x-w/2,y-bh,w,bh*.66)}
+  /* tail lights */
+  const ly=y-bh*.68,lw=w*.22,lh=Math.max(1,bh*.2);ctx.fillStyle="#fff";ctx.fillRect(x-w/2+w*.04,ly,lw,lh);ctx.fillRect(x+w/2-w*.04-lw,ly,lw,lh);
+  if(player){ctx.fillStyle="#000";for(let i=1;i<4;i++){ctx.fillRect(x-w/2+w*.04+lw*i/4,ly,Math.max(1,w*.006),lh);ctx.fillRect(x+w/2-w*.04-lw*i/4,ly,Math.max(1,w*.006),lh)}}
+  glow(x-w/2+w*.04+lw/2,ly+lh/2,w*(player?.22:.3),player?.3:.5);glow(x+w/2-w*.04-lw/2,ly+lh/2,w*(player?.22:.3),player?.3:.5);
+  /* plate */
+  ctx.fillStyle=player?"#fff":gray(bv*1.4);ctx.fillRect(x-w*.12,y-bh*.48,w*.24,bh*.2);
+  if(player&&w>40){ctx.fillStyle="#000";F_(bh*.14);ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("PDG",x,y-bh*.37)}}
+ }
+function draw(){
+ ctx.setTransform(1,0,0,1,0,0);
+ const sh=shake>0?(Math.random()-.5)*shake*W*.02:0,shy=shake>0?(Math.random()-.5)*shake*H*.012:0;
+ ctx.translate(sh,shy);
+ ctx.fillStyle="#000";ctx.fillRect(-20,-20,W+40,H+40);
+ sky();
+ ctx.fillStyle="#0a0a0a";ctx.fillRect(-20,HZ,W+40,H-HZ+20);
+ const bi=Math.floor(pos/SEG),bs=segs[bi],bp=(pos%SEG)/SEG,ps=segAt(pos+PZ),pp=((pos+PZ)%SEG)/SEG,py=lerp(ps.y1,ps.y2,pp),camY=py+CAMH,camX=px*ROADW;
+ let x=0,dx=-(bs.curve*bp);const P=[];
+ for(let n=0;n<DRAW;n++){const s=segs[bi+n];if(!s)break;const z1=s.i*SEG-pos,z2=z1+SEG,c1=camX-x,c2=camX-x-dx;x+=dx;dx+=s.curve;
+  const q={s,n,c1,c2,z1,z2,ok:z1>1};
+  if(q.ok){const k1=DEPTH/z1*F,k2=DEPTH/z2*F;q.x1=W/2-k1*c1;q.y1=HZ-k1*(s.y1-camY);q.w1=k1*ROADW;q.x2=W/2-k2*c2;q.y2=HZ-k2*(s.y2-camY);q.w2=k2*ROADW;q.k1=k1/1;if(q.y2>=q.y1)q.ok=false}
+  P.push(q)}
+ /* bucket cars and cans by segment */
+ const B=P.map(()=>[]);
+ const place=(o,isCan)=>{const z=o.z-pos;if(z<260)return;const n=Math.floor(o.z/SEG)-bi;if(n<0||n>=P.length)return;const q=P[n],f=(o.z%SEG)/SEG,cx=lerp(q.c1,q.c2,f),wy=lerp(q.s.y1,q.s.y2,f),k=DEPTH/z*F;B[n].push({o,isCan,z,x:W/2+k*(o.x*ROADW-cx),y:HZ-k*(wy-camY),k:k/1})};
+ for(const c of cars)place(c,false);for(const k of tins)place(k,true);
+ for(let n=P.length-1;n>=0;n--){const q=P[n],s=q.s,fd=n/DRAW;
+  if(q.ok){
+   const head=Math.pow(Math.max(0,1-q.z1/9000),1.6),lm=lamp(s.i)*(1-fd)*.75,L=clamp(head*.85+lm,0,1),band=(s.i/3|0)%2;
+   ctx.fillStyle=gray(8+L*34+(band?5:0));ctx.fillRect(-20,q.y2,W+40,q.y1-q.y2+1);
+   quad(q.x1,q.y1+.5,q.w1*1.14,q.x2,q.y2,q.w2*1.14,gray(band?40+L*150:16+L*40));
+   quad(q.x1,q.y1+.5,q.w1,q.x2,q.y2,q.w2,gray(18+L*52));
+   const ev=36+(1-fd)*40+L*120;quad(q.x1-q.w1*.95,q.y1+.5,q.w1*.018,q.x2-q.w2*.95,q.y2,q.w2*.018,gray(ev));quad(q.x1+q.w1*.95,q.y1+.5,q.w1*.018,q.x2+q.w2*.95,q.y2,q.w2*.018,gray(ev));
+   if(band)for(const l of[-1/3,1/3])quad(q.x1+q.w1*l,q.y1+.5,q.w1*.022,q.x2+q.w2*l,q.y2,q.w2*.022,gray(40+(1-fd)*50+L*150));
+   /* roadside: reflector posts, street lamps, billboards */
+   const k=q.w1/ROADW;
+   if(s.i%6===0)for(const side of[-1,1]){const rx=q.x1+side*q.w1*1.22;ctx.fillStyle=gray(30+L*80);ctx.fillRect(rx-k*30,q.y1-k*380,Math.max(1,k*60),k*380);ctx.fillStyle="#fff";ctx.fillRect(rx-k*30,q.y1-k*340,Math.max(1,k*60),Math.max(1,k*70))}
+   if(s.i%16===0){const side=lampSide(s.i),lx=q.x1+side*q.w1*1.4,top=q.y1-k*2300,arm=q.x1+side*q.w1*.75;ctx.fillStyle="#2a2a2a";ctx.fillRect(lx-k*45,top,Math.max(1,k*90),k*2300);ctx.fillRect(Math.min(lx,arm),top,Math.abs(lx-arm),Math.max(1,k*80));ctx.fillStyle="#fff";ctx.fillRect(arm-k*160,top,k*320,Math.max(1,k*90));glow(arm,top+k*120,k*650,.22*(1-fd))}
+   if(s.bb){const pp=s.bb.p,side=s.bb.side,ok=pp.im.complete&&pp.im.naturalWidth>0,ph=k*2600,pw=ph*clamp((pp.w||pp.im.naturalWidth||3)/(pp.h||pp.im.naturalHeight||4),.62,1.25),bx=q.x1+side*q.w1*2.05-pw/2,by=q.y1-k*1300-ph,b=Math.max(1,k*70),dim=clamp(fd*1.1,0,.85);
+    ctx.fillStyle="#1a1a1a";ctx.fillRect(bx+pw*.18,by+ph,Math.max(1,k*90),k*1300);ctx.fillRect(bx+pw*.82-k*90,by+ph,Math.max(1,k*90),k*1300);
+    glow(bx+pw/2,by+ph*.45,ph*.95,.16*(1-fd));
+    ctx.fillStyle=gray(200*(1-dim));ctx.fillRect(bx-b,by-b,pw+b*2,ph+b*2);
+    if(ok)ctx.drawImage(pp.im,bx,by,pw,ph);else{ctx.fillStyle="#555";ctx.fillRect(bx,by,pw,ph)}
+    if(dim>0){ctx.fillStyle=`rgba(0,0,0,${dim})`;ctx.fillRect(bx,by,pw,ph)}
+    /* spot lamp on top */
+    ctx.fillStyle="#2a2a2a";ctx.fillRect(bx+pw/2-k*40,by-b-k*260,Math.max(1,k*80),k*260);ctx.fillStyle="#fff";ctx.fillRect(bx+pw/2-k*200,by-b-k*300,k*400,Math.max(1,k*80));
+    if(pw>46&&pp.t){F_(Math.max(6,Math.min(ph*.07,13)));ctx.textAlign="center";ctx.textBaseline="middle";const lb=pp.t.toUpperCase(),tw=Math.min(ctx.measureText(lb).width,pw+20),fh=Math.max(6,Math.min(ph*.07,13));ctx.fillStyle="#000";ctx.fillRect(bx+pw/2-tw/2-4,by+ph+b+2,tw+8,fh+6);ctx.fillStyle=gray(255*(1-dim*.6));ctx.fillText(lb,bx+pw/2,by+ph+b+5+fh/2,pw+20)}}}
+  /* things on this segment, far to near */
+  for(const o of B[n].sort((a,b)=>b.z-a.z)){
+   if(o.isCan){const k=o.k,cw=k*380,ch=k*480,cx=o.x,cy=o.y-k*(90+60*Math.sin(t*5+o.o.z));glow(cx,cy-ch/2,k*950,.3);ctx.fillStyle="#e0e0e0";ctx.fillRect(cx-cw/2,cy-ch,cw,ch);ctx.fillStyle="#000";ctx.fillRect(cx-cw*.5,cy-ch,cw*.55,ch*.16);ctx.strokeStyle="#000";ctx.lineWidth=Math.max(1,cw*.09);ctx.beginPath();ctx.moveTo(cx-cw*.32,cy-ch*.7);ctx.lineTo(cx+cw*.32,cy-ch*.12);ctx.moveTo(cx+cw*.32,cy-ch*.7);ctx.lineTo(cx-cw*.32,cy-ch*.12);ctx.stroke();ctx.fillStyle="#e0e0e0";ctx.beginPath();ctx.moveTo(cx+cw*.12,cy-ch);ctx.lineTo(cx+cw*.3,cy-ch*1.22);ctx.lineTo(cx+cw*.46,cy-ch*1.16);ctx.lineTo(cx+cw*.42,cy-ch);ctx.fill()}
+   else{const lit=Math.pow(Math.max(0,1-(o.z-PZ)/8000),1.3)+lamp(Math.floor(o.o.z/SEG))*.4;ctx.save();if(o.o.hit){ctx.translate(o.x,o.y);ctx.rotate(.25);ctx.translate(-o.x,-o.y)}car(o.x,o.y,o.k,o.o.kind,clamp(lit,0,1),0,false);
+    if(o.o.blink>0&&(t*5|0)%2){const side=Math.sign(LANES[o.o.nl]-o.o.x)||1,w=(o.o.kind===2?880:760)*o.k;glow(o.x+side*w*.5,o.y-w*.35,w*.35,.9);ctx.fillStyle="#fff";ctx.fillRect(o.x+side*w*.5-w*.05,o.y-w*.4,w*.1,w*.1)}
+    ctx.restore()}}}
+ /* headlights on the road ahead */
+ ctx.save();ctx.globalCompositeOperation="lighter";const cy0=HZ+F,cw=F*.76,gr=ctx.createLinearGradient(0,cy0-cw*.3,0,HZ+F*.18);gr.addColorStop(0,"rgba(255,255,255,.13)");gr.addColorStop(1,"rgba(255,255,255,0)");ctx.fillStyle=gr;
+ const bend=-(ps.curve)*F*.06;ctx.beginPath();ctx.moveTo(W/2-cw*.42,cy0-cw*.32);ctx.lineTo(W/2-cw*.95+bend,HZ+F*.18);ctx.lineTo(W/2+cw*.95+bend,HZ+F*.18);ctx.lineTo(W/2+cw*.42,cy0-cw*.32);ctx.fill();ctx.restore();
+ /* the player's car */
+ {const k=F/CAMH,bob=(Math.abs(px)>1.08&&speed>800?Math.sin(t*50)*k*40:0)+Math.sin(t*9)*k*6*Math.min(1,speed/8000);ctx.save();ctx.translate(W/2,HZ+F+bob);let r=tilt;if(phase==="crash")r=Math.sin(pt*14)*.18*Math.max(0,1-pt);ctx.rotate(r);car(0,0,k,0,.7,0,true);ctx.restore()}
+ /* pops and stamps */
+ for(const p of pops){const a=1-p.t;F_(Math.max(8,H*.032));ctx.textAlign="center";ctx.textBaseline="middle";const w=ctx.measureText(p.txt).width+10,y=HZ*.62-p.t*H*.06;ctx.fillStyle=`rgba(0,0,0,${a})`;ctx.fillRect(W/2-w/2,y-H*.025,w,H*.05);ctx.fillStyle=`rgba(255,255,255,${a})`;ctx.fillText(p.txt,W/2,y)}
+ if(stampT>0&&stamp){ctx.save();ctx.translate(W/2,HZ*.55+H*.1);ctx.rotate(-.08);const s=Math.max(18,H*.11);B_(s);ctx.textAlign="center";ctx.textBaseline="middle";const w=ctx.measureText(stamp).width+s*.6,bad=stamp!=="GO";ctx.globalAlpha=Math.min(1,stampT*3);ctx.fillStyle=bad?"#000":"#fff";ctx.fillRect(-w/2,-s*.62,w,s*1.24);ctx.lineWidth=3;ctx.strokeStyle=bad?"#fff":"#000";ctx.strokeRect(-w/2+4,-s*.62+4,w-8,s*1.24-8);ctx.fillStyle=bad?"#fff":"#000";ctx.fillText(stamp,0,1);ctx.restore()}
+ if(flash>0){ctx.fillStyle=`rgba(255,255,255,${flash*.8})`;ctx.fillRect(-20,-20,W+40,H+40)}
+ ctx.setTransform(1,0,0,1,0,0);bitmap(W,H)}
+
+/* ---------- input: dial strip, wheel, swipe, keys ---------- */
+const dial=$("#dial"),tk=$("#ticks");tk.innerHTML=Array.from({length:21},(_,i)=>`<i${i%3===0?' class="major"':""}></i>`).join("");const ticks=[...tk.children];
+function renderDial(){const h=tk.clientHeight,sp=Math.max(10,h/18),o=((-dialPos*.6)%(sp*3)+sp*3)%(sp*3),m=(ticks.length-1)/2;ticks.forEach((k,i)=>k.style.transform=`translateY(${((i-m)*sp+o-sp*1.5).toFixed(1)}px)`);dial.classList.toggle("hold-up",keyDir<0);dial.classList.toggle("hold-down",keyDir>0)}
+let dd=null;
+dial.addEventListener("pointerdown",e=>{e.preventDefault();dd={y:e.clientY};dial.setPointerCapture(e.pointerId)});
+dial.addEventListener("pointermove",e=>{if(!dd)return;steerIn+=(e.clientY-dd.y)*.0075;dd.y=e.clientY});
+const de=()=>dd=null;dial.addEventListener("pointerup",de);dial.addEventListener("pointercancel",de);
+let sw=null;
+stage.addEventListener("pointerdown",e=>{if(mode!=="play")return;sw={x:e.clientX};stage.setPointerCapture(e.pointerId)});
+stage.addEventListener("pointermove",e=>{if(!sw)return;steerIn+=(e.clientX-sw.x)/stage.clientWidth*2.8;sw.x=e.clientX});
+stage.addEventListener("pointerup",()=>sw=null);stage.addEventListener("pointercancel",()=>sw=null);
+addEventListener("wheel",e=>{if(mode!=="play")return;e.preventDefault();const hz=Math.abs(e.deltaX)>Math.abs(e.deltaY);let d=(hz?e.deltaX:e.deltaY)*(e.deltaMode===1?33:e.deltaMode===2?400:1);steerIn+=clamp(d,-160,160)*STEER_W},{passive:false});
+const R_KEYS=["ArrowRight","d","D"],L_KEYS=["ArrowLeft","a","A"];const held=new Set();
+const setKD=()=>{keyDir=(held.has("R")?1:0)-(held.has("L")?1:0)};
+addEventListener("keydown",e=>{const r=R_KEYS.includes(e.key),l=L_KEYS.includes(e.key);
+ if(mode==="play"){if(r||l){e.preventDefault();held.add(r?"R":"L");setKD()}if(e.key==="Escape")quit()}
+ else if((e.key===" "||e.key==="Enter")&&!(e.target.closest&&e.target.closest("button"))){e.preventDefault();start()}});
+addEventListener("keyup",e=>{if(R_KEYS.includes(e.key))held.delete("R");if(L_KEYS.includes(e.key))held.delete("L");setKD()});
+addEventListener("blur",()=>{held.clear();setKD()});
+$("#go").onclick=start;$("#again").onclick=start;$("#back").onclick=quit;$("#quit").onclick=quit;
+
+/* ---------- chip sounds and an engine drone ---------- */
+let ac=null,eng=null;
+function A(){if(muted)return null;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();return ac}catch{return null}}
+function tone(f,d=.08,type="square",gn=.05,slide=0,at=0){const a=A();if(!a)return;const o=a.createOscillator(),vv=a.createGain(),n=a.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,n);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),n+d);vv.gain.setValueAtTime(gn,n);vv.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(vv).connect(a.destination);o.start(n);o.stop(n+d+.02)}
+function hiss(d,gn,f,at=0){const a=A();if(!a)return;const b=a.createBuffer(1,Math.max(1,a.sampleRate*d|0),a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;const s=a.createBufferSource(),fl=a.createBiquadFilter(),vv=a.createGain(),n=a.currentTime+at;s.buffer=b;fl.type="bandpass";fl.frequency.value=f;vv.gain.setValueAtTime(gn,n);vv.gain.exponentialRampToValueAtTime(.0001,n+d);s.connect(fl).connect(vv).connect(a.destination);s.start(n)}
+function engine(on){if(eng){try{eng.g.gain.setTargetAtTime(0,ac.currentTime,.05);eng.o.stop(ac.currentTime+.3);eng.o2.stop(ac.currentTime+.3)}catch{}eng=null}
+ if(!on)return;const a=A();if(!a)return;const o=a.createOscillator(),o2=a.createOscillator(),f=a.createBiquadFilter(),gn=a.createGain();o.type="sawtooth";o2.type="square";f.type="lowpass";f.frequency.value=380;gn.gain.value=0;gn.gain.setTargetAtTime(.035,a.currentTime,.2);o.connect(f);o2.connect(f);f.connect(gn).connect(a.destination);o.start();o2.start();eng={o,o2,f,g:gn}}
+function engineSet(sp,off){if(!eng)return;const n=ac.currentTime,f=48+sp*70+(sp*8%1)*6;eng.o.frequency.setTargetAtTime(f,n,.05);eng.o2.frequency.setTargetAtTime(f*.502+(off?Math.random()*8:0),n,.05);eng.f.frequency.setTargetAtTime(300+sp*500,n,.1)}
+const sfx={
+ go:()=>{tone(392,.1,"square",.05);tone(784,.16,"square",.05,0,.12)},
+ close:()=>{hiss(.22,.25,1600);tone(1046,.06,"square",.035,0,.05);tone(1318,.08,"square",.035,0,.11)},
+ fuel:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.07,"square",.04,0,i*.05)),
+ low:()=>tone(880,.05,"square",.03),
+ crash:()=>{hiss(.7,.5,400);hiss(.3,.4,1500,.05);tone(110,.5,"sawtooth",.09,-70)},
+ empty:()=>{tone(300,.5,"sawtooth",.05,-220);hiss(.4,.1,300,.2)}};
+const mb=$("#mute");const setM=m=>{muted=m;store.set("pd-drive-mute",m?"1":"0");mb.textContent=m?"Muted":"Sound";mb.setAttribute("aria-pressed",String(m));if(m)engine(false);else if(mode==="play"&&(phase==="go"||phase==="run"))engine(true)};setM(muted);mb.onclick=()=>{setM(!muted);if(!muted)tone(660,.06)};
+
+/* ---------- loop ---------- */
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw();renderDial();requestAnimationFrame(frame)}
+genMore((DRAW+40)*SEG);resize();hud();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resize);
+requestAnimationFrame(frame);
+window.DRIVE={start,_cars:()=>cars,_segs:()=>segs,steer:v=>steerIn+=v,step:(n,dt=1/60)=>{for(let i=0;i<n;i++)update(dt);draw()},get state(){return{mode,phase,pos,speed,px,fuel,score,close,cans,runT,cars:cars.length,tins:tins.length}}};
+}
+</script>
+</body>
+</html>

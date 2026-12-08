@@ -21,7 +21,7 @@
   let game = store.get("pd-play-game", "ascent"); if (!GAMES.includes(game)) game = "ascent";
   function choose(id, quiet) {
     if (playing) quit();
-    game = id; store.set("pd-play-game", id); window.PD_GAME = id;
+    game = id; if (GAMES.includes(id)) store.set("pd-play-game", id); window.PD_GAME = id; /* "hub" = the Play library or an iframe game (hub.js) */
     screenEl.classList.toggle("g-alt", id !== "ascent");
     screenEl.classList.toggle("g-safe", id === "safe");
     panel.querySelectorAll(".g-games button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.game === id)));

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stack Shop prototype</title>
+<meta name="claude:search" content="A playable prototype of Stack Shop, a one-dial arcade stacking game. Garments printed in Press Run arrive in the packing room boxed and labelled, and a swinging crane carries each box over a pallet. The player turns the dial to move the crane and drops boxes to build the tallest, steadiest pallet they can while the tower sways. Drawn in a 1-bit black and white dithered bitmap style.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@900&family=Silkscreen:wght@400;700&family=Instrument+Sans:wght@400;600&display=swap">
+<style>
+/* VOICE: arcade cabinet, terse and playful, same voice as Precision Ascent.
+   IDEA: the packing room after Press Run; the site's dial drives the crane.
+   PICTURE: side view of a warehouse bay, gantry crane, pallet, racking and a dock door.
+   COLOUR and TYPE: pure 1-bit black and white, Silkscreen for UI, Big Shoulders for the title.
+   LAYOUT: game frame with the dial strip on the right, as on the V2 site. */
+:root{color-scheme:dark;--bg:#080808;--ink:#fff;--soft:#bdbdbd;--dith:repeating-conic-gradient(#fff 0 25%,#080808 0 50%) 0 0/4px 4px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#000;color:var(--ink);font:15px/1.5 "Instrument Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+.note{font:11px "Silkscreen",monospace;color:var(--soft);padding:8px 14px;border-bottom:1px solid #333;display:flex;gap:12px;flex-wrap:wrap}
+.note b{color:#fff;font-weight:400}
+.frame{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:14px;padding:14px;min-height:0}
+.g{position:relative;background:var(--bg);border:2px solid #fff;min-height:0;overflow:hidden}
+.stage{position:absolute;inset:0 0 36px 0;touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+.hud{position:absolute;left:0;right:0;bottom:0;height:36px;border-top:2px solid #fff;display:flex;align-items:center;gap:20px;padding:0 12px;font:12px "Silkscreen",monospace;text-transform:uppercase}
+.hud span{display:inline-flex;gap:7px;align-items:baseline}.hud i{font-style:normal;font-size:9px;color:var(--soft)}
+.hud .q{margin-left:auto}
+.btn{font:13px "Silkscreen",monospace;background:#fff;color:#080808;border:0;padding:10px 14px;cursor:pointer;min-height:44px}
+.btn.ghost{background:transparent;color:#fff;border:2px solid #fff}
+.btn:focus-visible,.dial:focus-visible{outline:2px dashed #fff;outline-offset:3px}
+.hud .btn{min-height:26px;padding:3px 9px;font-size:10px}
+.card{position:absolute;left:14px;bottom:52px;z-index:4;width:min(410px,calc(100% - 28px));background:#080808;border:2px solid #fff;padding:16px;display:grid;gap:12px}
+.card::after{content:"";position:absolute;z-index:-1;left:6px;top:6px;right:-8px;bottom:-8px;background:var(--dith);clip-path:polygon(calc(100% - 8px) 0,100% 0,100% 100%,0 100%,0 calc(100% - 8px),calc(100% - 8px) calc(100% - 8px))}
+.card[hidden]{display:none}
+h1{margin:0;font:900 46px/.95 "Big Shoulders Display",sans-serif;text-transform:uppercase;display:flex;gap:10px}
+h1 .on{background:#fff;color:#080808;padding:0 6px}
+.card p{margin:0}
+.keys{list-style:none;margin:0;padding:0;display:grid;gap:4px;font:11px "Silkscreen",monospace;color:var(--soft)}
+.keys b{color:#fff;font-weight:400;display:inline-block;min-width:64px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font:11px "Silkscreen",monospace}
+.row .btn{margin-left:auto}
+.big{font:900 64px/.9 "Big Shoulders Display",sans-serif}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font:11px "Silkscreen",monospace;color:var(--soft)}
+.stats b{display:block;color:#fff;font-size:18px;font-weight:400}
+.acts{position:absolute;right:12px;bottom:50px;z-index:2;display:none;gap:8px}.playing .acts{display:flex}.acts .ghost{background:#080808}
+.order{position:absolute;right:12px;top:12px;z-index:2;width:clamp(120px,22%,170px);background:#f2f2f2;color:#080808;border:2px solid #fff;padding:7px;display:none;font:10px "Silkscreen",monospace;box-shadow:6px 6px 0 #555}.playing .order{display:block}
+.order canvas{position:static;display:block;width:100%;height:auto;aspect-ratio:1;image-rendering:pixelated;margin:4px 0;background:#000}.order .ok b{font-weight:700}.oline{line-height:1.3}.clock{height:8px;border:2px solid #080808;margin-top:5px}.clock i{display:block;height:100%;background:#080808}.order.late .clock i{background:repeating-linear-gradient(90deg,#080808 0 3px,#f2f2f2 0 5px)}
+/* the dial strip, standing in for the site's section dial */
+.dial{position:relative;border:2px solid #fff;background:#080808;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;display:grid;grid-template-rows:auto 1fr auto;font:10px "Silkscreen",monospace;text-align:center}
+.dial span{padding:8px 0;color:var(--soft)}
+.ticks{position:relative;overflow:hidden}
+.ticks i{position:absolute;left:28%;right:28%;top:50%;height:2px;background:#666}
+.ticks i.major{left:16%;right:16%;background:#fff}
+.notch{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;border-top:2px dashed #fff;pointer-events:none}
+.dial.hold-up span:first-child,.dial.hold-down span:last-child{color:#080808;background:#fff}
+@media (max-width:600px){.frame{grid-template-columns:minmax(0,1fr) 64px;gap:8px;padding:8px}h1{font-size:38px}.hud{gap:10px;font-size:10px}.hud .hide,.hud i,.note span+span{display:none}.hud{padding:0 6px}.hud .btn{padding:3px 6px;font-size:9px}.card{bottom:46px;left:8px;width:calc(100% - 22px);padding:12px}.big{font-size:52px}.order{width:150px;left:8px;right:auto;top:auto;bottom:100px;padding:6px;font-size:9px}.acts{right:8px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.order canvas.nx{aspect-ratio:2/1}
+.hud .lives{letter-spacing:2px}
+#title{gap:9px;padding:13px}#title h1{font-size:36px}#title p{font-size:12.5px;line-height:1.45}#title .keys{font-size:9.5px;gap:2px}#title .keys b{min-width:56px}
+@media (max-width:600px){#title h1{font-size:30px}#title p{font-size:11.5px}#title .keys{font-size:8.5px}}
+@media (max-width:600px){.order{left:0;right:0;top:0;bottom:auto;width:auto;border-width:0 0 2px;box-shadow:none;padding:5px 8px;font-size:9px}.playing .order{display:flex;flex-wrap:wrap;column-gap:8px;align-items:baseline}.order canvas.nx,.order .nxl{display:none}.order #oNext::before{content:"Next: "}.order .clock{flex-basis:100%;height:6px;margin-top:3px}}
+</style>
+</head>
+<body>
+<div class="note"><span><b>Stack Shop</b> · playable prototype for the Play section</span><span>On the site, the section dial on the right drives the crane</span></div>
+<div class="frame">
+  <div class="g" id="g">
+    <div class="stage" id="stage"><canvas id="cv" aria-label="Stack Shop: a crane swings boxes over a pallet in the packing room"></canvas></div>
+    <div class="order" id="order" aria-live="polite"><div class="ok">Packing slip <b id="oNo">001</b></div><div class="oline" id="oLine"></div><div class="oline nxl" style="margin-top:4px">Next up</div><canvas class="nx" id="oc" width="160" height="80" aria-label="The next box coming from the press"></canvas><div class="oline" id="oNext"></div><div class="clock"><i id="oClock"></i></div></div>
+    <div class="acts"><button class="btn" id="drop" type="button">Drop ▼</button></div>
+    <div class="card" id="title">
+      <h1><span>Stack</span><span class="on">Shop</span></h1>
+      <p>Fresh off the press. Every shirt from Press Run lands here to be boxed and labelled. Turn the dial to move the crane, drop each box on the pallet and stack it as high as you can. The higher it gets, the more it sways, and the boxes get smaller.</p>
+      <ul class="keys"><li><b>Dial</b>Drag or scroll to move the crane</li><li><b>Drop</b>Space, tap or the button</li><li><b>Perfect</b>Dead centre on the box below · combo up to x5</li><li><b>Wrap</b>Every 10 boxes the pallet is shrink-wrapped and steadies</li><li><b>Out</b>3 damaged boxes, or the tower tips over</li><li><b>Keys</b>← → or ↑ ↓ · Esc to quit</li></ul>
+      <div class="row"><span>Best <span id="best1">0</span></span><button class="btn" id="go" type="button">Start the shift →</button></div>
+    </div>
+    <div class="card" id="over" hidden>
+      <div class="row" style="font-size:12px"><span id="ovK">Shift over</span></div>
+      <div class="big" id="ovScore">0</div>
+      <div class="stats"><span><b id="ovBoxes">0</b>Boxes stacked</span><span><b id="ovPerf">0</b>Perfect drops</span><span><b id="ovBest">0</b>Best</span></div>
+      <div class="row"><span id="ovWhy" style="color:var(--soft)"></span></div>
+      <div class="row"><button class="btn ghost" id="back" type="button">Back</button><button class="btn" id="again" type="button">Run it back →</button></div>
+    </div>
+    <div class="hud" aria-live="polite">
+      <span><i>Boxes</i><b id="hBox">0</b></span><span><i>Height</i><b id="hH">0 FT</b></span><span><i>Score</i><b id="hScore">0</b></span><span class="hide"><i>Combo</i><b id="hCombo">x1</b></span><span><i>Spares</i><b class="lives" id="hLives">■■■</b></span>
+      <span class="q"><button class="btn ghost" id="mute" type="button" aria-pressed="false">Sound</button><button class="btn ghost" id="quit" type="button">Quit</button></span>
+    </div>
+  </div>
+  <div class="dial" id="dial" tabindex="0" role="slider" aria-label="Crane dial. Drag or scroll to move the crane left and right.">
+    <span>Right ▲</span><div class="ticks" id="ticks"></div><span>Left ▼</span><div class="notch"></div>
+  </div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const cv=$("#cv"),ctx=cv.getContext("2d",{willReadFrequently:true}),stage=$("#stage"),g=$("#g");
+const oc=$("#oc"),octx=oc.getContext("2d",{willReadFrequently:true});
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+let best=+store.get("pd-stack-best")||0;$("#best1").textContent=best;
+
+/* ---------- 1-bit dither, same as Precision Ascent ---------- */
+const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
+function bitmap(c,w,h){const im=c.getImageData(0,0,w,h),d=im.data;for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i+=4){const L=((d[i]*.3+d[i+1]*.59+d[i+2]*.11)/255-.15)/.7,o=L>BAYER[(y&3)*4+(x&3)]?255:8;d[i]=d[i+1]=d[i+2]=o;d[i+3]=255}c.putImageData(im,0,0)}
+
+/* world units: 30 units = 1 ft, x centred on the pallet, y up from the floor */
+let W=0,H=0,S=1,VW=330,VH=300,RT=26;
+function resize(){const r=stage.getBoundingClientRect(),dd=devicePixelRatio||1;let k=2;while(r.width*dd/k*r.height*dd/k>420000)k++;const sc=dd/k;cv.width=Math.max(100,Math.floor(r.width*sc));cv.height=Math.max(100,Math.floor(r.height*sc));W=cv.width;H=cv.height;S=Math.min(W/330,H/300);VW=W/S;VH=H/S;const o=$("#order");RT=26+(matchMedia("(max-width:600px)").matches&&o.offsetHeight?(o.offsetHeight+2)*(cv.width/r.width)/S:0)}
+addEventListener("resize",resize);
+const sx=x=>W/2+x*S,sy=y=>H-(y-camY)*S;
+
+/* ---------- boxes: what each garment from the press ships in ---------- */
+const TYPES=[
+ {k:"tee",n:"Tee mailer",item:"Tee",w:70,h:22,body:"#8c8c8c"},
+ {k:"hood",n:"Hoodie box",item:"Hoodie",w:60,h:34,body:"#a8a8a8"},
+ {k:"poly",n:"Poly mailer",item:"Long sleeve",w:76,h:14,body:"#2a2a2a"},
+ {k:"crew",n:"Crewneck box",item:"Crewneck",w:64,h:28,body:"#bdbdbd"},
+ {k:"bulk",n:"Bulk carton",item:"Tee",w:86,h:40,body:"#7a7a7a"}];
+/* small boxes: they make a narrow landing spot for the next box, so they show up more as the pallet grows */
+const SMALL=[{k:"cap",n:"Cap box",item:"Dad cap",w:46,h:24,body:"#9a9a9a"},{k:"sock",n:"Sock mailer",item:"Socks",w:38,h:12,body:"#c8c8c8"},{k:"stick",n:"Sticker pack",item:"Stickers",w:30,h:9,body:"#e2e2e2"},{k:"tote",n:"Tote mailer",item:"Tote bag",w:50,h:10,body:"#3a3a3a"}];
+const SIZES=["S","M","L","XL","2XL"];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function makeBox(){const small=n>=3&&Math.random()<Math.min(.5,.12+(n-3)*.025),t=small?pick(n<8?SMALL.slice(0,2):SMALL):pick(n<3?TYPES.slice(0,4):TYPES);return{t,qty:t.k==="bulk"?12:1+(Math.random()<.25?1:0),size:pick(SIZES),job:++jobNo,lx:Math.random(),tape:Math.random()<.5}}
+function boxArt(c,b,alpha){const{w,h,body,k}=b.t;c.save();if(alpha!=null)c.globalAlpha=alpha;
+ c.fillStyle=body;c.fillRect(-w/2,-h,w,h);c.lineWidth=1.5;c.strokeStyle=k==="poly"||k==="tote"?"#cfcfcf":"#000";c.strokeRect(-w/2,-h,w,h);
+ const lab=(x,y,lw,lh)=>{c.fillStyle="#fff";c.fillRect(x,y,lw,lh);c.fillStyle="#000";for(let i=2;i<lw-2;i+=2+(i*7%3))c.fillRect(x+i,y+lh-6,1,4);c.fillRect(x+2,y+2,lw*.55,2)};
+ if(k==="poly"||k==="tote"){c.fillStyle="#555";c.fillRect(-w/2,-h,6,h);if(k==="tote"){c.fillStyle="#fff";c.fillRect(-9,-h+2,18,h-4)}else lab(-12+b.lx*10,-h+3,22,9);c.fillStyle="#fff";c.font='900 7px "Big Shoulders Display",Impact,sans-serif';c.textAlign="left";c.textBaseline="middle";c.fillText("PDG",w/2-18,-h/2)}
+ else{
+  if(k!=="bulk"){c.fillStyle="#d8d8d8";c.fillRect(-4,-h,8,h);c.fillStyle="rgba(0,0,0,.25)";c.fillRect(-4,-h,1,h)}
+  else{c.fillStyle="#d8d8d8";c.fillRect(-w/2,-h+h/2-3,w,6);c.fillRect(-4,-h,8,h);c.fillStyle="#000";c.font='900 10px "Big Shoulders Display",Impact,sans-serif';c.textAlign="left";c.textBaseline="middle";c.fillText("↑↑",-w/2+5,-h+10);c.fillText("12× TEE",-w/2+5,-8)}
+  if(k==="hood"){c.fillStyle="#000";c.fillRect(-w/2,-h+6,w,7);c.fillStyle="#fff";c.font='900 7px "Big Shoulders Display",Impact,sans-serif';c.textAlign="center";c.textBaseline="middle";c.fillText("PRECISION",-w/4-2,-h+9.8)}
+  const lw=k==="bulk"?24:w<40?12:18,lh=k==="bulk"?16:Math.min(12,h-6);if(h>=14)lab(b.lx<.5?-w/2+5+(k==="bulk"?36:0):w/2-lw-5,-lh-3-(k==="hood"?2:0),lw,lh);
+  c.fillStyle="rgba(0,0,0,.35)";c.fillRect(-w/2,-1.5,w,1.5)}
+ c.restore()}
+
+/* ---------- state ---------- */
+const GR=900,ROPE=58,PAL={base:0,y:0,t:{w:112,h:14}};
+let mode="title",phase="",pt=0,t=0,n=0,jobNo=0,score=0,combo=1,perfects=0,spares=3,wrapped=0,wrapT=0;
+let stack=[],cur=null,next=null,fb=null,debris=[],tx=0,ptx=0,tvx=0,tp=0,phi=0,phiV=0,rl=ROPE,hold=0,holdMax=6,input=0,keyDir=0,dialPos=0;
+let camY=0,swayA=0,swayT=0,swayW=1.5,stamp="",stampT=0,stampX=0,stampY=0,shake=0,land=0,why="",muted=store.get("pd-stack-mute")==="1";
+const top=()=>stack.length?stack[stack.length-1]:PAL;
+const topY=()=>top().y+top().t.h;
+const railY=()=>camY+VH-RT;
+function swayAt(y){const T=topY();if(T<20)return 0;return swayA*Math.sin(swayW*t)*Math.pow(Math.max(0,Math.min(1,(y-14)/(T-14))),1.6)}
+const dispX=b=>b===PAL?0:b.base+swayAt(b.y+b.t.h/2);
+const theta=()=>{const A=Math.min(.42,.13+n*.011),w=Math.min(3.3,2+n*.035);return A*Math.sin(w*tp)+phi};
+
+function hud(){$("#hBox").textContent=n;$("#hH").textContent=(topY()/30).toFixed(1)+" FT";$("#hScore").textContent=score;$("#hCombo").textContent="x"+combo;$("#hLives").textContent="■".repeat(Math.max(0,spares))+"□".repeat(3-Math.max(0,spares))}
+function slip(){
+ $("#oNo").textContent=String(cur.job).padStart(3,"0");$("#oLine").textContent=`${cur.t.item} ×${cur.qty} · ${cur.size} · ${cur.t.n}`;
+ const c=octx,w=oc.width,h=oc.height;c.setTransform(1,0,0,1,0,0);c.fillStyle="#5a5a5a";c.fillRect(0,0,w,h);c.setTransform(1.45,0,0,1.45,w/2,h/2+next.t.h*.72);boxArt(c,next);c.setTransform(1,0,0,1,0,0);bitmap(c,w,h);
+ $("#oNext").textContent=`${next.t.item} · ${next.t.n}`}
+function spawn(){cur=next||makeBox();next=makeBox();phase="spawn";pt=0;rl=-cur.t.h-20;holdMax=Math.max(3,6.5-n*.1);hold=holdMax;slip();sfx.reel()}
+function release(){if(mode!=="play"||phase!=="hang")return;const th=theta(),r=rl+cur.t.h/2;
+ fb={b:cur,x:tx+Math.sin(th)*r,y:railY()-Math.cos(th)*r-cur.t.h/2,vy:0,rot:-th};phase="fall";pt=0;sfx.drop()}
+function say(s,x,y){stamp=s;stampT=1;stampX=x;stampY=y}
+function lose(kind,d){spares--;combo=1;shake=.3;sfx.miss();
+ const b=fb.b;debris.push({b,x:fb.x,y:fb.y,vx:kind==="tip"?Math.sign(d)*55:Math.sign(d||1)*20,vy:kind==="tip"?60:fb.vy,rot:fb.rot,vr:Math.sign(d||1)*(kind==="tip"?5:2)});
+ say(kind==="tip"?"TIPPED":"DAMAGED",fb.x,topY()+30);fb=null;hud();
+ if(spares<=0){why="Out of spare boxes";phase="end";pt=0}else{phase="miss";pt=0}}
+function settle(){
+ const sup=top(),surf=topY(),b=fb.b;let d=fb.x-dispX(sup);
+ if(Math.abs(d)>(sup.t.w+b.t.w)/2-2){lose("miss",d);return}
+ if(Math.abs(d)>sup.t.w/2+1){lose("tip",d);return}
+ const perfect=Math.abs(d)<=3;if(perfect)d=0;
+ stack.push({...b,base:(sup===PAL?0:sup.base)+d,y:surf});n=stack.length;fb=null;land=1;
+ if(perfect){perfects++;score+=25*combo;combo=Math.min(5,combo+1);say(combo>2?"PERFECT x"+(combo-1):"PERFECT",0,surf+b.t.h+18);sfx.perfect()}
+ else{const ok=Math.abs(d)<10;score+=ok?15:10;combo=1;if(ok)say("NICE",0,surf+b.t.h+18);sfx.thud()}
+ retarget();hud();
+ const lv=checkTopple();if(lv>=0){topple(lv);return}
+ if(n%10===0){wrapped=n;wrapT=0;score+=100;phase="wrap";pt=0;say("WRAPPED +100",0,topY()/2);sfx.wrap();retarget();hud();return}
+ phase="settle";pt=0}
+function retarget(){let m=0,mx=0;for(const s of stack){const k=s.t.w*s.t.h;m+=k;mx+=k*s.base}const lean=m?Math.abs(mx/m):0,eff=n-wrapped*.55;
+ swayT=Math.min(32,Math.max(0,eff-2)*1.05+lean*.3);swayW=1.5+Math.min(1.1,n/36)}
+/* the stack falls over at the lowest level whose load sits past the edge of what holds it up. A wrapped pallet acts as one block. */
+function checkTopple(){for(let lv=-1;lv<stack.length-1;lv++){if(lv>=0&&lv<wrapped-1)continue;const s=lv<0?PAL:stack[lv];let m=0,mx=0;for(let i=lv+1;i<stack.length;i++){const q=stack[i],k=q.t.w*q.t.h;m+=k;mx+=k*q.base}if(Math.abs(mx/m-s.base)>s.t.w/2)return lv+1}return -1}
+function topple(from){const lst=stack.splice(from),dir=Math.sign(lst.reduce((a,q)=>a+q.base,0)-(from?stack[from-1].base*lst.length:0))||1;
+ lst.forEach((q,i)=>debris.push({b:q,x:dispX(q),y:q.y,vx:dir*(30+i*9+Math.random()*20),vy:20+Math.random()*40,rot:0,vr:dir*(1.5+Math.random()*3)}));
+ n=stack.length;shake=.7;sfx.crash();say("TIMBER!",0,topY()+40);why="The stack tipped over";phase="end";pt=0;hud()}
+function start(){mode="play";score=0;combo=1;perfects=0;spares=3;wrapped=0;stack=[];debris=[];fb=null;n=0;jobNo=0;next=null;tx=0;phi=phiV=0;tp=0;camY=0;swayA=swayT=0;why="";$("#title").hidden=$("#over").hidden=true;g.classList.add("playing");spawn();resize();hud();try{$("#dial").focus({preventScroll:true})}catch{}}
+function over(){mode="over";g.classList.remove("playing");const nb=score>best;if(nb){best=score;store.set("pd-stack-best",best)}$("#ovK").textContent=nb?"★ New best":"Shift over";$("#ovScore").textContent=score;$("#ovBoxes").textContent=n;$("#ovPerf").textContent=perfects;$("#ovBest").textContent=$("#best1").textContent=best;$("#ovWhy").textContent=why+" · "+(topY()/30).toFixed(1)+" ft pallet";$("#over").hidden=false}
+function quit(){mode="title";cur=fb=null;g.classList.remove("playing");$("#over").hidden=true;$("#title").hidden=false}
+
+/* ---------- update ---------- */
+function update(dt){
+ t+=dt;pt+=dt;tp+=dt;shake=Math.max(0,shake-dt);stampT=Math.max(0,stampT-dt*.9);land=Math.max(0,land-dt*5);
+ const mv=input+keyDir*110*dt;input=0;dialPos+=mv;
+ if(mode!=="play")return;
+ /* crane trolley: the dial moves it, and a quick move kicks the swing */
+ ptx=tx;tx=Math.max(-125,Math.min(125,tx+mv));const nv=(tx-ptx)/Math.max(dt,1e-3),acc=(nv-tvx)/Math.max(dt,1e-3);tvx=nv;
+ const w=Math.min(3.3,2+n*.035);phiV+=(-w*w*phi-Math.max(-900,Math.min(900,acc))/ROPE*.35-2.2*phiV)*dt;phi=Math.max(-.5,Math.min(.5,phi+phiV*dt));
+ swayA+=(swayT-swayA)*Math.min(1,dt*1.5);
+ const camT=Math.max(0,topY()+186+RT-VH);camY+=(camT-camY)*Math.min(1,dt*3);
+ for(const d of debris){d.vy-=GR*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.rot+=d.vr*dt;if(d.y<0&&camY<40&&!d.floor){d.y=0;d.vy*=-.25;d.vx*=.5;d.vr*=.4;d.floor=Math.abs(d.vy)<30}}
+ debris=debris.filter(d=>d.y>camY-200).slice(-40);
+ if(phase==="spawn"){rl=-cur.t.h-20+(ROPE+cur.t.h+20)*(1-(1-Math.min(1,pt/.5))**2);if(pt>=.5){rl=ROPE;phase="hang";pt=0}}
+ else if(phase==="hang"){hold-=dt;$("#oClock").style.width=Math.max(0,hold/holdMax*100)+"%";$("#order").classList.toggle("late",hold<holdMax*.3);if(hold<=0){say("RUSH!",tx,railY()-30);release()}}
+ else if(phase==="fall"){const py=fb.y;fb.vy-=GR*dt;fb.y+=fb.vy*dt;fb.rot*=Math.pow(.004,dt);if(fb.y<=topY()&&py>topY()-1){fb.y=topY();settle()}}
+ else if(phase==="settle"){if(pt>=.28)spawn()}
+ else if(phase==="wrap"){wrapT=Math.min(1,pt/.8);if(pt>=1)spawn()}
+ else if(phase==="miss"){if(pt>=.6)spawn()}
+ else if(phase==="end"){if(pt>=1.5)over()}
+}
+
+/* ---------- draw ---------- */
+function word(c,s,x,y,sz,al){c.font=`900 ${sz}px "Big Shoulders Display",Impact,sans-serif`;c.textAlign=al||"center";c.textBaseline="middle";c.fillText(s,x,y)}
+function seeded(i){const v=Math.sin(i*127.1)*43758.5;return v-Math.floor(v)}
+function drawBox(b,x,y,rot,sq){ctx.setTransform(S,0,0,S,sx(x),sy(y));if(rot)ctx.rotate(rot);if(sq)ctx.scale(1+sq*.06,1-sq*.08);
+ ctx.fillStyle="rgba(0,0,0,.5)";ctx.fillRect(-b.t.w/2+3,-b.t.h+3,b.t.w,b.t.h);boxArt(ctx,b)}
+function draw(){
+ ctx.setTransform(1,0,0,1,0,0);const sh=shake>0?(Math.random()-.5)*shake*10:0;
+ ctx.fillStyle="#141414";ctx.fillRect(0,0,W,H);
+ const L=-VW/2,R=VW/2,yb=camY,yt=camY+VH;
+ ctx.setTransform(S,0,0,S,W/2+sh*S,0);const Y=y=>(H/S)-(y-camY);
+ /* back wall panels */
+ ctx.fillStyle="#1d1d1d";for(let x=Math.floor(L/40)*40;x<R;x+=40)ctx.fillRect(x,0,1.5,H/S);
+ /* racking bays either side, shelves every 5 ft with stock on them */
+ for(const side of[-1,1])for(let bay=0;bay<4;bay++){const x0=side<0?-135-bay*62-58:135+bay*62;if(x0>R||x0+58<L)continue;
+  ctx.fillStyle="#3a3a3a";ctx.fillRect(x0,Y(yt),4,VH+20);ctx.fillRect(x0+54,Y(yt),4,VH+20);
+  for(let lv=Math.max(0,Math.floor(yb/60));lv*60<yt;lv++){const yy=lv*60;ctx.fillStyle="#4d4d4d";ctx.fillRect(x0,Y(yy+4),58,4);
+   if(lv>0||bay>0){const r=seeded(lv*9+bay*3+(side>0?50:0));let bx=x0+5;for(let j=0;j<3;j++){const bw=12+seeded(lv*31+j*7+bay+side)*10,bh=12+seeded(lv*13+j+bay*5)*24;if(bx+bw>x0+53)break;if(r>.2){ctx.fillStyle=j%2?"#3f3f3f":"#333";ctx.fillRect(bx,Y(yy+4+bh),bw,bh)}bx+=bw+2}}}}
+ /* height ruler on the post next to the pallet */
+ ctx.fillStyle="#5a5a5a";ctx.fillRect(-122,Y(yt),3,VH+20);
+ for(let y=Math.max(0,Math.floor(yb/15)*15);y<yt;y+=15){const big=y%60===0;ctx.fillStyle=big?"#fff":"#9a9a9a";ctx.fillRect(big?-131:-126,Y(y),big?12:7,big?2:1.5);if(big&&y>0){ctx.fillStyle="#000";ctx.fillRect(-160,Y(y)-7,27,13);ctx.fillStyle="#fff";word(ctx,y/30+" FT",-146.5,Y(y),11)}}
+ /* floor, dock door and the hatch from the press room */
+ if(yb<60){ctx.fillStyle="#262626";ctx.fillRect(L,Y(0),VW,40);ctx.fillStyle="#3a3a3a";for(let x=Math.floor(L/24)*24;x<R;x+=24)ctx.fillRect(x,Y(0),1,40);
+  ctx.fillStyle="#bdbdbd";for(let x=-70;x<70;x+=12){ctx.beginPath();ctx.moveTo(x,Y(0)+3);ctx.lineTo(x+6,Y(0)+3);ctx.lineTo(x+3,Y(0)+8);ctx.lineTo(x-3,Y(0)+8);ctx.fill()}
+  if(R>150){ctx.fillStyle="#202020";ctx.fillRect(150,Y(96),64,96);ctx.fillStyle="#3c3c3c";for(let y=4;y<96;y+=8)ctx.fillRect(152,Y(y+4),60,4);ctx.fillStyle="#d8d8d8";ctx.fillRect(160,Y(110),44,11);ctx.fillStyle="#000";word(ctx,"DOCK 2",182,Y(104.5),9)}
+  if(L<-150){ctx.fillStyle="#2a2a2a";ctx.fillRect(-212,Y(70),58,70);ctx.fillStyle="#555";for(let x=-210;x<-156;x+=6)ctx.fillRect(x,Y(70),2,30);ctx.fillStyle="#d8d8d8";ctx.fillRect(-212,Y(84),58,11);ctx.fillStyle="#000";word(ctx,"← PRESS RUN",-183,Y(78.5),8)}}
+ /* pallet */
+ if(yb<40){ctx.fillStyle="#6e6e6e";ctx.fillRect(-56,Y(14),112,4);ctx.fillRect(-56,Y(4),112,4);ctx.fillStyle="#4a4a4a";for(const x of[-56,-6,46])ctx.fillRect(x,Y(10),10,6)}
+ /* the stack */
+ stack.forEach((b,i)=>{if(b.y+b.t.h<yb-10||b.y>yt)return;drawBox(b,dispX(b),b.y,0,i===stack.length-1?land:0)});
+ /* shrink wrap over the wrapped part */
+ if(wrapped){const hw=wrapped===n||phase!=="wrap"?1:1,lastW=stack[Math.min(wrapped,stack.length)-1];if(lastW){const ytop=lastW.y+lastW.t.h,prog=phase==="wrap"?wrapT:1;
+  for(let i=0;i<Math.min(wrapped,stack.length);i++){const b=stack[i];if(b.y>yb+VH||b.y+b.t.h<yb)continue;if(b.y>ytop*prog+1)continue;const x=dispX(b);ctx.setTransform(S,0,0,S,sx(x),sy(b.y));ctx.save();const hh=Math.min(b.t.h,ytop*prog-b.y);ctx.beginPath();ctx.rect(-b.t.w/2-2,-hh,b.t.w+4,hh);ctx.clip();ctx.fillStyle="rgba(255,255,255,.18)";ctx.fillRect(-b.t.w/2-2,-hh,b.t.w+4,hh);ctx.strokeStyle="rgba(255,255,255,.4)";ctx.lineWidth=1;for(let k=-b.t.w;k<b.t.w;k+=9){ctx.beginPath();ctx.moveTo(k,0);ctx.lineTo(k+hh*.6,-hh);ctx.stroke()}ctx.restore()}}}
+ ctx.setTransform(S,0,0,S,W/2+sh*S,0);
+ /* debris */
+ for(const d of debris)drawBox(d.b,d.x,d.y,d.rot,0);
+ /* falling box + drop guide */
+ const ry=railY();ctx.setTransform(S,0,0,S,W/2+sh*S,0);
+ if(phase==="hang"&&cur){const th=theta(),cx=tx+Math.sin(th)*(rl+cur.t.h/2),ty=topY(),gy0=ry-Math.cos(th)*(rl+cur.t.h);
+  ctx.strokeStyle="rgba(255,255,255,.35)";ctx.lineWidth=1;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(cx,Y(gy0));ctx.lineTo(cx,Y(ty));ctx.stroke();ctx.setLineDash([]);
+  const near=Math.abs(cx-dispX(top()))<=3;ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(cx-5,Y(ty)-8);ctx.lineTo(cx+5,Y(ty)-8);ctx.lineTo(cx,Y(ty)-1);ctx.closePath();near?ctx.fill():(ctx.strokeStyle="#fff",ctx.stroke())}
+ if(fb)drawBox(fb.b,fb.x,fb.y,fb.rot,0);
+ /* gantry rail and trolley, always at the top of the view */
+ ctx.setTransform(S,0,0,S,W/2+sh*S,0);
+ ctx.fillStyle="#5a5a5a";ctx.fillRect(L,Y(ry)-12,VW,10);ctx.fillStyle="#9a9a9a";ctx.fillRect(L,Y(ry)-12,VW,2);ctx.fillStyle="#2a2a2a";for(let x=Math.floor(L/20)*20;x<R;x+=20)ctx.fillRect(x,Y(ry)-9,2,4);
+ ctx.fillStyle="#cfcfcf";ctx.fillRect(tx-15,Y(ry)-16,30,12);ctx.fillStyle="#000";ctx.fillRect(tx-11,Y(ry)-13,22,2);ctx.fillStyle="#8a8a8a";ctx.beginPath();ctx.arc(tx-9,Y(ry)-2,3,0,7);ctx.arc(tx+9,Y(ry)-2,3,0,7);ctx.fill();
+ if(cur&&(phase==="spawn"||phase==="hang")){const th=theta();ctx.save();ctx.translate(tx,Y(ry));ctx.rotate(-th);
+  ctx.strokeStyle="#d0d0d0";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,Math.max(0,rl-6));ctx.stroke();
+  if(rl>-cur.t.h){ctx.fillStyle="#e6e6e6";ctx.fillRect(-6,rl-8,12,6);ctx.strokeStyle="#bdbdbd";ctx.beginPath();ctx.moveTo(-3,rl-2);ctx.lineTo(-cur.t.w/2+4,rl+2);ctx.moveTo(3,rl-2);ctx.lineTo(cur.t.w/2-4,rl+2);ctx.stroke();
+   ctx.translate(0,rl+cur.t.h);ctx.fillStyle="rgba(0,0,0,.5)";ctx.fillRect(-cur.t.w/2+3,-cur.t.h+3,cur.t.w,cur.t.h);boxArt(ctx,cur)}
+  ctx.restore();
+  if(phase==="hang"){ctx.fillStyle="#000";ctx.fillRect(tx-16,Y(ry)-20,32,4);ctx.fillStyle=hold<holdMax*.3&&(t*8|0)%2?"#000":"#fff";ctx.fillRect(tx-15,Y(ry)-19,30*Math.max(0,hold/holdMax),2)}}
+ /* stamp */
+ if(stampT>0&&stamp){const bad=/TIP|DAM|TIMBER|RUSH/.test(stamp),s=stamp.length>9?18:22;ctx.save();ctx.translate(stampX,Y(stampY)-(1-stampT)*14);ctx.rotate(-.12);ctx.globalAlpha=Math.min(1,stampT*3);
+  ctx.font=`900 ${s}px "Big Shoulders Display",Impact,sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";const w=ctx.measureText(stamp).width+16;ctx.fillStyle=bad?"#000":"#fff";ctx.fillRect(-w/2,-s*.62,w,s*1.24);ctx.lineWidth=2.5;ctx.strokeStyle=bad?"#fff":"#000";ctx.strokeRect(-w/2+3,-s*.62+3,w-6,s*1.24-6);ctx.fillStyle=bad?"#fff":"#000";ctx.fillText(stamp,0,1);ctx.restore()}
+ ctx.setTransform(1,0,0,1,0,0);bitmap(ctx,W,H)}
+
+/* ---------- the dial strip ---------- */
+const dial=$("#dial"),tk=$("#ticks");tk.innerHTML=Array.from({length:21},(_,i)=>`<i${i%3===0?' class="major"':""}></i>`).join("");const ticks=[...tk.children];
+function renderDial(){const h=tk.clientHeight,sp=Math.max(10,h/18),o=((dialPos*2.2)%(sp*3)+sp*3)%(sp*3),m=(ticks.length-1)/2;ticks.forEach((k,i)=>k.style.transform=`translateY(${((i-m)*sp-o+sp*1.5).toFixed(1)}px)`);dial.classList.toggle("hold-up",keyDir>0);dial.classList.toggle("hold-down",keyDir<0)}
+let dd=null;
+dial.addEventListener("pointerdown",e=>{e.preventDefault();dd={y:e.clientY};dial.setPointerCapture(e.pointerId)});
+dial.addEventListener("pointermove",e=>{if(!dd)return;input-=(e.clientY-dd.y)*.6;dd.y=e.clientY});
+const de=()=>dd=null;dial.addEventListener("pointerup",de);dial.addEventListener("pointercancel",de);
+let sd=null,moved=0;
+stage.addEventListener("pointerdown",e=>{if(mode!=="play")return;sd={x:e.clientX};moved=0;stage.setPointerCapture(e.pointerId)});
+stage.addEventListener("pointermove",e=>{if(!sd)return;const r=stage.getBoundingClientRect(),k=1/(S*(cv.width/r.width)),ddx=e.clientX-sd.x;moved+=Math.abs(ddx);input+=ddx*k;sd.x=e.clientX});
+stage.addEventListener("pointerup",()=>{if(sd&&moved<6)release();sd=null});stage.addEventListener("pointercancel",()=>sd=null);
+addEventListener("wheel",e=>{if(mode!=="play")return;e.preventDefault();const d=(Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:-e.deltaX)*(e.deltaMode===1?16:1);input-=Math.max(-60,Math.min(60,d))*.12},{passive:false});
+const RK=["ArrowUp","ArrowRight"],LK=["ArrowDown","ArrowLeft"];
+addEventListener("keydown",e=>{if(mode!=="play")return;
+ if(RK.includes(e.key)||LK.includes(e.key)){e.preventDefault();keyDir=RK.includes(e.key)?1:-1}
+ if((e.key===" "||e.key==="Enter")&&!e.repeat&&!(e.target.closest&&e.target.closest("button"))){e.preventDefault();release()}
+ if(e.key==="Escape")quit()});
+addEventListener("keyup",e=>{if(RK.includes(e.key)||LK.includes(e.key))keyDir=0});
+$("#go").onclick=start;$("#again").onclick=start;$("#back").onclick=quit;$("#quit").onclick=quit;
+$("#drop").onclick=e=>{e.stopPropagation();release()};
+
+/* ---------- chip sounds ---------- */
+let ac=null;
+function A(){if(muted)return null;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();return ac}catch{return null}}
+function tone(f,d=.08,type="square",gn=.05,slide=0,at=0){const a=A();if(!a)return;const o=a.createOscillator(),vv=a.createGain(),nn=a.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,nn);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),nn+d);vv.gain.setValueAtTime(gn,nn);vv.gain.exponentialRampToValueAtTime(.0001,nn+d);o.connect(vv).connect(a.destination);o.start(nn);o.stop(nn+d+.02)}
+function hiss(d,gn,f){const a=A();if(!a)return;const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;const s=a.createBufferSource(),fl=a.createBiquadFilter(),vv=a.createGain();s.buffer=b;fl.type="bandpass";fl.frequency.value=f;vv.gain.setValueAtTime(gn,a.currentTime);vv.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d);s.connect(fl).connect(vv).connect(a.destination);s.start()}
+const sfx={reel:()=>tone(330,.18,"triangle",.035,220),drop:()=>tone(520,.16,"square",.035,-300),thud:()=>{tone(110,.14,"triangle",.09,-40);hiss(.08,.08,500)},perfect:()=>{tone(110,.1,"triangle",.08,-30);[784,1047,1319].forEach((f,i)=>tone(f,.09,"square",.045,0,.04+i*.06))},miss:()=>{tone(180,.35,"sawtooth",.07,-90);hiss(.25,.1,300)},wrap:()=>{hiss(.7,.09,2400);[523,659,784,1047].forEach((f,i)=>tone(f,.08,"square",.04,0,.2+i*.06))},crash:()=>{hiss(.9,.16,260);tone(90,.6,"sawtooth",.08,-50)}};
+const mb=$("#mute");const setM=m=>{muted=m;store.set("pd-stack-mute",m?"1":"0");mb.textContent=m?"Muted":"Sound";mb.setAttribute("aria-pressed",String(m))};setM(muted);mb.onclick=()=>{setM(!muted);if(!muted)tone(660,.06)};
+
+/* ---------- loop ---------- */
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw();renderDial();requestAnimationFrame(frame)}
+resize();hud();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resize);
+requestAnimationFrame(frame);
+window.STACK={start,release,get state(){return{mode,phase,n,score,spares,combo,tx,camY,swayA,wrapped,hold,boxX:cur?tx+Math.sin(theta())*(rl+cur.t.h/2):null,topX:dispX(top())}},aim(){/* test hook: put the box over the stack */const th=theta();tx=dispX(top())-Math.sin(th)*(rl+cur.t.h/2)}};
+}
+</script>
+</body>
+</html>
