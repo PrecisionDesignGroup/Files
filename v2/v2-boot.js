@@ -93,6 +93,7 @@ try { const q = /[?&]intro=1/.test(location.search); let seen = null; try { seen
     screen.classList.toggle("work", isView(key));
     if (key === "process" || key === "studio") $("jogMsg").textContent = "Scroll the page";
     if (key === "sale") $("jogMsg").textContent = "Turn to aim the coin";
+    if (key === "play") $("jogMsg").textContent = "Scroll to cycle games";
     try { setGrid(false, true); } catch {}
     if (isView(key)) { if (prevView && VIEW[prevView]) VIEW[prevView].i = pi; WORK = VIEW[key].list; prevView = key; showProject(VIEW[key].i, 0, 0, true); }
     applyPalette(); fit();
@@ -406,6 +407,7 @@ try { const q = /[?&]intro=1/.test(location.search); let seen = null; try { seen
   function pageEl() { const f = PAGE_SCROLL[current]; return f ? f() : null; }
   function scrollEl() { return gridOn ? pgrid : pageEl(); }
   function jogStep(d) {
+    if (current === "play" && window.pdHubJog) { if (window.pdHubJog(d)) jogKick(d); return; } /* Play library: the item dial flips through the games */
     if (current === "sale") { if (window.pdSaleJog && window.pdSaleJog(d)) jogKick(d); return; }
     const pe = pageEl();
     if (pe) { jogKick(d); pe.scrollBy({ top: d * Math.max(90, pe.clientHeight * .4), behavior: "smooth" }); return; }
@@ -444,8 +446,8 @@ try { const q = /[?&]intro=1/.test(location.search); let seen = null; try { seen
   }, { passive: false });
   jog.addEventListener("keydown", e => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); jogStep(d); });
   jogRender();
-  $("upBtn").addEventListener("click", e => { if (jSuppress) { jSuppress = false; return; } (isView(current) || pageEl()) ? jogStep(-1) : spinTo(Math.round(target) - 1); });
-  $("downBtn").addEventListener("click", e => { if (jSuppress) { jSuppress = false; return; } (isView(current) || pageEl()) ? jogStep(1) : spinTo(Math.round(target) + 1); });
+  $("upBtn").addEventListener("click", e => { if (jSuppress) { jSuppress = false; return; } (isView(current) || pageEl() || (current === "play" && screen.classList.contains("g-hub"))) ? jogStep(-1) : spinTo(Math.round(target) - 1); });
+  $("downBtn").addEventListener("click", e => { if (jSuppress) { jSuppress = false; return; } (isView(current) || pageEl() || (current === "play" && screen.classList.contains("g-hub"))) ? jogStep(1) : spinTo(Math.round(target) + 1); });
   /* side switch: mirror the dials to the left edge (light/dark now follows the device setting) */
   const sideBtn = $("sideBtn");
   function setSide(left, save = true) {
@@ -3104,6 +3106,7 @@ try{
     const b = x.best();
     $("hubM").innerHTML = `<span>${esc(x.tag)}</span><span>${esc(x.len)}</span><span>One dial</span>${b ? `<span>Your best <b>${esc(b)}</b></span>` : ""}${x.isNew ? "<span class=\"n\">New</span>" : ""}`;
     $("hubGo").setAttribute("aria-label", "Play " + x.a + " " + x.b);
+    const jn = $("jogNum"); if (jn && screenEl.classList.contains("g-hub")) { jn.textContent = String(focus + 1).padStart(2, "0"); const j = $("jog"); if (j) { j.setAttribute("aria-valuemax", GAMES.length); j.setAttribute("aria-valuenow", focus + 1); } }
     if (scroll) { const t = tileEls[focus]; tiles.scrollTo({ left: t.offsetLeft - tiles.clientWidth / 2 + t.offsetWidth / 2, behavior: "smooth" }); }
   }
   tiles.addEventListener("click", e => { const t = e.target.closest(".hub-tile"); if (!t) return; const i = +t.dataset.i; if (i === focus && e.detail) launch(GAMES[i].id); else { paint(i, true); tick(); } });
@@ -3269,6 +3272,8 @@ try{
   }
   new MutationObserver(sync).observe(screenEl, { attributes: true, attributeFilter: ["class"] });
   showHub(); sync();
+  /* the site's item dial (and its up/down buttons, swipes) steps through the games while the library is open */
+  window.pdHubJog = (d) => { if (!screenEl.classList.contains("g-hub")) return false; paint(focus + d, true); tick(); return true; };
   window.pdHub = { showHub, launch, get open() { return open; }, get playing() { return playing; }, get frame() { return fr; }, send, holdKey };
 })();
 
