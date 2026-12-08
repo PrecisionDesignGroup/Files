@@ -2159,8 +2159,8 @@ try{
     hud();
   }
   ui.start.addEventListener("click", openPick);
-  ui.exit.addEventListener("click", exit);
-  { const qt = document.getElementById("gQuitTop"); if (qt) qt.addEventListener("click", () => { if (playing) exit(); });
+  ui.exit.addEventListener("click", () => { const was = playing; exit(); if (was && window.pdHub) window.pdHub.quitted("ascent"); });
+  { const qt = document.getElementById("gQuitTop"); if (qt) qt.addEventListener("click", () => { if (playing) { exit(); if (window.pdHub) window.pdHub.quitted("ascent"); } });
     const mb = document.getElementById("gMute"); if (mb) { setMuted(muted); mb.addEventListener("click", () => { setMuted(!muted); if (!muted) tone(660, .06); }); } }
   const jb = $("#gJump");
   if (jb) { jb.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); jump(); jb.classList.add("down"); }); const up = () => jb.classList.remove("down"); jb.addEventListener("pointerup", up); jb.addEventListener("pointercancel", up); jb.addEventListener("pointerleave", up); jb.addEventListener("click", e => e.preventDefault()); jb.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); jump(); } }); }
@@ -2216,7 +2216,7 @@ try{
     if (!playing) return;
     const up = e.key === "ArrowUp" || e.key === "w" || e.key === "W", dn = e.key === "ArrowDown" || e.key === "s" || e.key === "S";
     if (up || dn || e.key === "PageUp" || e.key === "PageDown" || e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); e.stopPropagation(); if (up) keyDir = 1; if (dn) keyDir = -1; }
-    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); exit(); }
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); exit(); if (window.pdHub) window.pdHub.quitted("ascent"); }
     if ((e.key === " " || e.code === "Space") && !e.repeat && !(e.target.closest && e.target.closest("button"))) { e.preventDefault(); e.stopPropagation(); jump(); }
   }, true);
   window.addEventListener("keyup", e => { if (["ArrowUp", "ArrowDown", "w", "W", "s", "S"].includes(e.key)) keyDir = 0; }, true);
@@ -2899,12 +2899,12 @@ try{
     if (!playing) return;
     const r = RK.includes(e.key), l = LK.includes(e.key);
     if (r || l || e.key === "PageUp" || e.key === "PageDown") { e.preventDefault(); e.stopPropagation(); if (r || l) input += (r ? 1 : -1) * (e.shiftKey ? 5 : 1); }
-    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); quit(); }
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); quit(); if (window.pdHub) window.pdHub.quitted("safe"); }
     if ((e.key === " " || e.code === "Space" || e.key === "Enter") && !e.repeat && !(e.target.closest && e.target.closest("button, input"))) { e.preventDefault(); e.stopPropagation(); setNum(); }
   }, true);
   if (ui.set) { ui.set.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); setNum(); ui.set.classList.add("down"); }); const up = () => ui.set.classList.remove("down"); ui.set.addEventListener("pointerup", up); ui.set.addEventListener("pointercancel", up); ui.set.addEventListener("pointerleave", up); ui.set.addEventListener("click", e => e.preventDefault()); ui.set.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); setNum(); } }); }
   if (ui.start) ui.start.addEventListener("click", start);
-  { const qt = $("gQuitTop"); if (qt) qt.addEventListener("click", () => { if (playing) quit(); }); }
+  { const qt = $("gQuitTop"); if (qt) qt.addEventListener("click", () => { if (playing) { quit(); if (window.pdHub) window.pdHub.quitted("safe"); } }); }
 
   /* ---------- sound: shares Ascent's mute button and setting ---------- */
   let ac = null, acT = 0;
@@ -3117,7 +3117,7 @@ try{
     screenEl.classList.toggle("g-ext", !!id && !!GAMES.find(x => x.id === id && x.ext));
   }
   function showHub() {
-    closeExt();
+    closeExt(); LB.close();
     if (window.pdSafe) window.pdSafe.choose("hub", true);
     open = null; setScreen(null); paint(focus, true);
   }
@@ -3125,7 +3125,7 @@ try{
     const x = GAMES.find(q => q.id === id); if (!x) return;
     store.set("pd-play-last", id); tone(660, .06);
     try { window.gtag && gtag("event", "game_open", { game: id }); } catch {}
-    open = id;
+    open = id; LB.close();
     if (x.ext) { if (window.pdSafe) window.pdSafe.choose("hub", true); setScreen(id); crank.querySelector(".u").textContent = id === "drive" ? "Left" : "Right"; crank.querySelector(".dn").textContent = id === "drive" ? "Right" : "Left"; openExt(id); }
     else { setScreen(id); if (window.pdSafe) window.pdSafe.choose(id, true); }
   }
@@ -3221,7 +3221,7 @@ try{
   window.addEventListener("keydown", e => {
     if (!fwin || !screenEl.classList.contains("g-ext") || !screenEl.classList.contains("sec-play")) return;
     if (e.target && e.target.closest && e.target.closest("input, textarea")) return;
-    if (!playing && e.key === "Escape") { e.preventDefault(); showHub(); return; }
+    if (!playing && e.key === "Escape") { if (LB.busy) return; e.preventDefault(); showHub(); return; }
     if (!playing) return;
     if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " ", "Enter", "Escape", "x", "X"].includes(e.key)) {
       e.preventDefault(); e.stopPropagation();
@@ -3232,6 +3232,123 @@ try{
   /* Quit and Sound under the side nav */
   { const qt = $("gQuitTop"); if (qt) qt.addEventListener("click", () => { if (playing && fdoc) { const q = fdoc.getElementById("quit"); if (q) q.click(); } }); }
   { const mb = $("gMute"); if (mb) mb.addEventListener("click", () => { if (fdoc && screenEl.classList.contains("g-ext")) { const m = fdoc.getElementById("mute"); if (m) m.click(); } }); }
+
+  /* ---------- leaderboards: Top 10 for every game from the library, and New best / initials after an iframe game's run ----------
+     Ascent and Dial Safe keep their own submit screens (game.js, safe.js); the library only shows their boards.
+     Press Run, Stack Shop and Night Drive post to /arcade/score on the same Worker. */
+  const LB = (() => {
+    const API = "https://ascent-board.precisiondesign.workers.dev"; /* leaderboard/deployed.json */
+    const sub = $("axSubmit"), bd = $("axBoard");
+    const pad = (n) => String(n).padStart(2, "0"), num = (n) => (+n || 0).toLocaleString("en-US");
+    const jget = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, jset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+    const CFG = {
+      ascent: { path: "/board", cols: ["Floor", "Falls"], row: r => [pad(r.floor), pad(r.falls)], mine: "pd-ascent-runs", empty: "No climbs yet. Be the first." },
+      safe: { path: "/safe/board", cols: ["Time", "Wrong"], row: r => [fmtT((+r.ms || 0) / 1000), pad(r.wrong | 0)], mine: "pd-safe-runs", empty: "No vaults cracked yet. Be the first." },
+      press: { path: "/arcade/board?game=press", cols: ["Score", "Shirts"], row: r => [num(r.score), r.stat | 0], unit: n => `${n} shirt${n === 1 ? "" : "s"} printed`, empty: "No print runs yet. Be the first." },
+      stack: { path: "/arcade/board?game=stack", cols: ["Score", "Boxes"], row: r => [num(r.score), r.stat | 0], unit: n => `${n} box${n === 1 ? "" : "es"} stacked`, empty: "No pallets yet. Be the first." },
+      drive: { path: "/arcade/board?game=drive", cols: ["Score", "Miles"], row: r => [num(r.score), ((r.stat | 0) / 10).toFixed(1)], unit: n => `${(n / 10).toFixed(1)} miles`, empty: "No drives yet. Be the first." },
+    };
+    const data = {}, at = {};
+    let gid = "ascent", tab = "week", note = "", ticket = null, t0 = 0, runGame = "", pend = null;
+    const api = (path, body) => fetch(API + path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}).then(r => r.json().then(j => (j.status = r.status, j)));
+    const mine = (id) => CFG[id].mine ? jget(CFG[id].mine, []).map(x => x.run) : jget("pd-arcade-runs", []).filter(x => x.game === id).map(x => x.run);
+    function load(id, force) {
+      if (!force && data[id] && Date.now() - at[id] < 60e3) return Promise.resolve(data[id]);
+      return api(CFG[id].path).then(j => { if (j.board) { data[id] = j; at[id] = Date.now(); } return data[id]; }).catch(() => data[id]);
+    }
+    function paint() {
+      const c = CFG[gid], d = data[gid], rows = (d && d.board[tab]) || [], me = new Set(mine(gid)), x = GAMES.find(q => q.id === gid);
+      $("axBdH").textContent = x.a + " " + x.b + " · Top 10"; $("axC1").textContent = c.cols[0]; $("axC2").textContent = c.cols[1];
+      $("axBdRows").innerHTML = rows.length ? rows.map((r, i) => `<tr class="${me.has(r.run) ? "me" : ""}"><td>${pad(i + 1)}</td><td>${String(r.initials).replace(/[^A-Z0-9?]/g, "")}</td>${c.row(r).map(v => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")
+        : `<tr class="lb-empty"><td colspan="4">${d ? c.empty : at[gid] === -1 ? "Board offline. Try again soon." : "Loading…"}</td></tr>`;
+      bd.querySelectorAll(".lb-tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.b === tab)));
+      $("axBdFoot").textContent = tab === "week" ? (note || "Resets Mon 12:00 AM ET") : "Best run per player";
+    }
+    function openBoard(id, fresh) {
+      gid = id; tab = "week"; if (!fresh) note = ""; sub.hidden = true; bd.hidden = false; paint();
+      if (!fresh) load(id, true).then(d => { if (!d && !data[id]) at[id] = -1; if (gid === id) paint(); });
+      try { window.gtag && gtag("event", "game_board_open", { game: id }); } catch {}
+      setTimeout(() => { try { $("axBdClose").focus({ preventScroll: true }); } catch {} }, 50);
+    }
+    function close() { sub.hidden = bd.hidden = true; }
+    bd.querySelector(".lb-tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; tab = b.dataset.b; tick(); paint(); });
+    $("axBdClose").addEventListener("click", () => { bd.hidden = true; try { if (fr) fr.focus(); } catch {} });
+    /* initials (same picker as Ascent and Dial Safe, same saved initials) */
+    const ins = [...sub.querySelectorAll(".lb-ini input")], CH = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    const ini = () => ins.map(i => i.value).join("").toUpperCase();
+    const ready = () => { $("axSbGo").disabled = !/^[A-Z0-9]{3}$/.test(ini()); };
+    function stepL(q, d) { const v = ins[q].value.toUpperCase(), i = CH.indexOf(v); ins[q].value = CH[((i < 0 ? (d > 0 ? -1 : 0) : i) + d + CH.length) % CH.length]; tone(700 + q * 60, .03); ready(); }
+    ins.forEach((inp, q) => {
+      inp.addEventListener("input", () => { inp.value = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(-1); if (inp.value && ins[q + 1]) ins[q + 1].focus(); ready(); });
+      inp.addEventListener("keydown", e => {
+        e.stopPropagation();
+        if (e.key === "Backspace" && !inp.value && ins[q - 1]) { ins[q - 1].focus(); ins[q - 1].value = ""; e.preventDefault(); ready(); }
+        if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); stepL(q, e.key === "ArrowUp" ? -1 : 1); }
+        if (e.key === "ArrowLeft" && ins[q - 1]) { e.preventDefault(); ins[q - 1].focus(); }
+        if (e.key === "ArrowRight" && ins[q + 1]) { e.preventDefault(); ins[q + 1].focus(); }
+        if (e.key === "Escape") { e.preventDefault(); sub.hidden = true; }
+      });
+      inp.addEventListener("focus", () => inp.select());
+    });
+    sub.querySelectorAll(".lb-ini button").forEach(b => b.addEventListener("click", () => stepL(ins.indexOf(b.parentNode.querySelector("input")), +b.dataset.d)));
+    $("axSbSkip").addEventListener("click", () => { sub.hidden = true; try { if (fr) fr.focus(); } catch {} });
+    $("axSbForm").addEventListener("submit", e => {
+      e.preventDefault(); if (!pend || $("axSbGo").disabled) return;
+      const go = $("axSbGo"), st = $("axSbSt"), p = pend; go.disabled = true; st.textContent = "Sending…";
+      jset("pd-ascent-initials", ini());
+      api("/arcade/score", { game: p.game, ticket: p.ticket, initials: ini(), score: p.score, stat: p.stat, ms: p.ms }).then(j => {
+        if (j.ok) {
+          const list = jget("pd-arcade-runs", []).filter(x => x.run !== p.ticket.run); list.unshift({ run: p.ticket.run, game: p.game, week: j.week, score: p.score }); jset("pd-arcade-runs", list.slice(0, 60));
+          data[p.game] = j; at[p.game] = Date.now(); pend = null;
+          [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, .09), i * 80));
+          try { window.gtag && gtag("event", "game_score_submit", { game: p.game, rank: j.weekRank }); } catch {}
+          note = j.weekRank <= 10 ? `You're #${j.weekRank} this week · Resets Mon 12:00 AM ET` : `You're #${j.weekRank} this week · Top 10 next time`;
+          openBoard(p.game, true);
+        } else {
+          go.disabled = false;
+          st.textContent = { slow_down: "Too many tries. Wait a minute.", already_sent: "Already on the board.", too_fast: "That run couldn't be checked.", clock: "That run couldn't be checked.", ticket_expired: "Run too old to submit." }[j.error] || "Couldn't send. Try again.";
+          if (j.error === "already_sent") go.disabled = true;
+        }
+      }).catch(() => { go.disabled = false; st.textContent = "Board offline. Try again."; });
+    });
+    return {
+      openBoard, close, load,
+      get busy() { return !sub.hidden || !bd.hidden; },
+      begin(id) {
+        ticket = null; runGame = id; t0 = performance.now(); close(); load(id);
+        api("/run", {}).then(j => { if (j.sig && runGame === id) ticket = { run: j.run, t: j.t, sig: j.sig }; }).catch(() => {});
+      },
+      over(id, r) {
+        const ms = Math.round(performance.now() - t0), tk = ticket; ticket = null;
+        if (!tk || runGame !== id || !CFG[id] || !(r && r.score > 0) || ms < 3000) return;
+        load(id).then(d => {
+          if (open !== id) return;
+          const wk = (d && d.board.week) || [], rank = wk.filter(x => x.score > r.score).length + 1;
+          const topTen = !d || wk.length < 10 || r.score > wk[wk.length - 1].score;
+          if (!r.newBest && !topTen) return;
+          pend = { game: id, ticket: tk, score: Math.round(r.score), stat: r.stat | 0, ms };
+          $("axSbK").textContent = r.newBest ? "New best" : "Top 10 run";
+          $("axSbH").textContent = num(r.score);
+          $("axSbSub").textContent = CFG[id].unit(r.stat | 0);
+          $("axSbRank").textContent = d ? (rank <= 10 ? `#${rank} this week` : "") : "";
+          $("axSbSt").textContent = "";
+          const saved = String(jget("pd-ascent-initials", "")); ins.forEach((inp, k) => { inp.value = saved[k] || ""; }); ready();
+          bd.hidden = true; sub.hidden = false;
+          setTimeout(() => { try { (saved.length === 3 ? $("axSbGo") : ins[Math.min(saved.length, 2)]).focus({ preventScroll: true }); } catch {} }, 60);
+        });
+      },
+    };
+  })();
+  $("hubTop").addEventListener("click", () => { tick(); LB.openBoard(GAMES[focus].id); });
+  window.addEventListener("keydown", e => { if (e.key === "Escape" && LB.busy && screenEl.classList.contains("sec-play")) { e.preventDefault(); e.stopImmediatePropagation(); LB.close(); } }, true);
+  /* quitting any game goes back to the library (Ascent first lets you send a new best) */
+  function quitted(id) {
+    if (open !== id) return;
+    const dl = ["gSubmit", "gBoard", "sfSubmit", "sfBoard"].map($).filter(Boolean), busy = () => dl.some(x => !x.hidden);
+    if (!busy()) { showHub(); return; }
+    const mo2 = new MutationObserver(() => { if (busy()) return; mo2.disconnect(); if (open === id && !screenEl.classList.contains("gaming")) showHub(); });
+    dl.forEach(x => mo2.observe(x, { attributes: true, attributeFilter: ["hidden"] }));
+  }
 
   /* ---------- sound ---------- */
   let ac = null;
@@ -3268,7 +3385,13 @@ try{
   showHub(); sync();
   /* the site's item dial (and its up/down buttons, swipes) steps through the games while the library is open */
   window.pdHubJog = (d) => { if (!screenEl.classList.contains("g-hub")) return false; paint(focus + d, true); tick(); return true; };
-  window.pdHub = { get inset() { return inset; }, showHub, launch, get open() { return open; }, get playing() { return playing; }, get frame() { return fr; }, send, holdKey };
+  window.pdHub = {
+    get inset() { return inset; }, showHub, launch, get open() { return open; }, get playing() { return playing; }, get frame() { return fr; }, send, holdKey, quitted,
+    /* called by the iframe games (start / game over / quit) */
+    begin: (id) => LB.begin(id),
+    over: (id, r) => setTimeout(() => LB.over(id, r), 650),
+    quit: (id) => setTimeout(() => quitted(id), 0),
+  };
 })();
 
 }catch(e){console.error("hub.js",e)}

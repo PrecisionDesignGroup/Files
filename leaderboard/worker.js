@@ -7,6 +7,8 @@
      GET  /admin          -> ?key=ADMIN_KEY : list scores with hide/unhide links
      POST /safe/score     -> Dial Safe: save a finished run (ticket from /run + initials + ms + wrong + splits)
      GET  /safe/board     -> Dial Safe: this week's and all-time top 10 (fastest time to crack all five vaults)
+     POST /arcade/score   -> Press Run / Stack Shop / Night Drive: save a finished run (ticket + game + initials + score + stat + ms)
+     GET  /arcade/board   -> ?game=press|stack|drive : this week's and all-time top 10 (highest score)
    Ranking: highest floor, then fewer falls, then faster time, then earlier. One row per initials on each board.
    Weeks run Monday 12:00 AM to Sunday 11:59 PM US Eastern. No IP addresses are stored. */
 
@@ -210,11 +212,77 @@ async function safeBoard(req, env, ctx) {
   return new Response(hit.body, { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...cors(req) } });
 }
 
+/* ---------- Arcade: Press Run, Stack Shop, Night Drive (iframe games in the Play library): highest score ---------- */
+/* plausibility caps, per second of play: the best score a real run can reach, and the most its stat can grow */
+const ARCADE = {
+  press: { perSec: 700, base: 3000, statPerSec: 0.5, statBase: 2 },  // stat = shirts filled (a job takes a few seconds)
+  stack: { perSec: 220, base: 500, statPerSec: 1.7, statBase: 3, perStat: 140 }, // stat = boxes stacked (at most ~135 points a box)
+  drive: { perSec: 650, base: 1000, statPerSec: 0.45, statBase: 2 }, // stat = tenths of a mile (155 mph tops)
+};
+const ARCADE_MIN_MS = 3000, ARCADE_MAX_MS = 6 * 3600e3;
+const ABEST = (where) => `SELECT initials, score, stat, ms, run, created FROM (
+    SELECT initials, score, stat, ms, run, created, ROW_NUMBER() OVER (PARTITION BY initials ORDER BY score DESC, ms, created) AS rn
+    FROM arcade_scores WHERE hidden = 0 AND game = ? ${where}) WHERE rn = 1`;
+const AORDER = " ORDER BY score DESC, ms, created";
+const atop10 = async (env, game, where, args) => (await env.DB.prepare(ABEST(where) + AORDER + " LIMIT 10").bind(game, ...args).all()).results.map(({ created, ...r }) => r);
+async function arcadeRank(env, game, where, args, s) {
+  const r = await env.DB.prepare(`SELECT COUNT(*) AS n FROM (${ABEST(where)}) WHERE initials != ? AND (score > ? OR (score = ? AND ms < ?))`)
+    .bind(game, ...args, s.initials, s.score, s.score, s.ms).first();
+  return (r ? r.n : 0) + 1;
+}
+async function arcadeBoards(env, game, now) {
+  const wk = weekOf(now);
+  const [week, all] = await Promise.all([atop10(env, game, "AND week = ?", [wk]), atop10(env, game, "", [])]);
+  return { game, week: wk, board: { week, all } };
+}
+async function arcadeScore(req, env) {
+  let b; try { b = await req.json(); } catch { return json(req, { error: "bad_json" }, 400); }
+  const now = Date.now(), tk = b && b.ticket || {}, game = b && b.game, cap = ARCADE[game];
+  if (!cap) return json(req, { error: "game" }, 400);
+  if (typeof tk.run !== "string" || !/^[0-9a-f]{24}$/.test(tk.run) || !Number.isFinite(tk.t)) return json(req, { error: "no_ticket" }, 400);
+  if (!same(tk.sig, await hmac(env.SIGN_KEY, `run:${tk.run}:${tk.t}`))) return json(req, { error: "bad_ticket" }, 403);
+  const age = now - tk.t;
+  if (age < 0 || age > TICKET_TTL_MS) return json(req, { error: "ticket_expired" }, 403);
+  const initials = cleanInitials(b.initials);
+  if (!initials) return json(req, { error: "initials" }, 400);
+  const score = Math.round(+b.score), stat = Math.round(+b.stat), ms = Math.round(+b.ms);
+  if (![score, stat, ms].every(Number.isFinite) || score <= 0 || score > 1e8 || stat < 0 || stat > 1e6 || ms < ARCADE_MIN_MS || ms > ARCADE_MAX_MS) return json(req, { error: "bad_score" }, 400);
+  if (ms > age + CLOCK_SLACK_MS) return json(req, { error: "clock" }, 422);
+  const sec = ms / 1000;
+  if (score > cap.base + cap.perSec * sec || stat > cap.statBase + cap.statPerSec * sec || (cap.perStat && score > cap.base + cap.perStat * stat)) return json(req, { error: "too_fast" }, 422);
+  const ip = req.headers.get("CF-Connecting-IP") || "";
+  if (!(await turnstileOK(env, b.turnstile, ip))) return json(req, { error: "bot_check" }, 403);
+  const who = (await hmac(env.SIGN_KEY, `who:${ip}:${new Date(now).toISOString().slice(0, 10)}`)).slice(0, 20);
+  const rl = await env.DB.prepare("SELECT SUM(created > ?) AS m, COUNT(*) AS d FROM arcade_scores WHERE who = ? AND created > ?").bind(now - 60e3, who, now - 864e5).first();
+  if (rl && ((rl.m || 0) >= PER_MINUTE || (rl.d || 0) >= PER_DAY * 3)) return json(req, { error: "slow_down" }, 429);
+  const week = weekOf(tk.t);
+  try {
+    await env.DB.prepare("INSERT INTO arcade_scores (game, run, initials, score, stat, ms, week, who, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(game, tk.run, initials, score, stat, ms, week, who, now).run();
+  } catch (e) {
+    if (String(e).includes("UNIQUE")) return json(req, { error: "already_sent" }, 409);
+    throw e;
+  }
+  const s = { initials, score, ms };
+  const [weekRank, allRank, bd] = await Promise.all([arcadeRank(env, game, "AND week = ?", [week], s), arcadeRank(env, game, "", [], s), arcadeBoards(env, game, now)]);
+  return json(req, { ok: true, initials, weekRank, allRank, ...bd });
+}
+async function arcadeBoard(req, env, ctx, url) {
+  const game = url.searchParams.get("game");
+  if (!ARCADE[game]) return json(req, { error: "game" }, 400);
+  const cache = caches.default, key = new Request(new URL("/arcade/board?game=" + game, req.url).toString());
+  let hit = await cache.match(key);
+  if (!hit) {
+    hit = new Response(JSON.stringify(await arcadeBoards(env, game, Date.now())), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=20" } });
+    ctx.waitUntil(cache.put(key, hit.clone()));
+  }
+  return new Response(hit.body, { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...cors(req) } });
+}
+
 async function admin(req, env, url) {
   if (!env.ADMIN_KEY || !same(url.searchParams.get("key") || "", env.ADMIN_KEY)) return new Response("Not found", { status: 404 });
   const id = +url.searchParams.get("id");
   if (url.pathname === "/admin/hide" && id) {
-    await env.DB.prepare(`UPDATE ${url.searchParams.get("t") === "safe" ? "safe_scores" : "scores"} SET hidden = ? WHERE id = ?`).bind(url.searchParams.get("on") === "0" ? 0 : 1, id).run();
+    await env.DB.prepare(`UPDATE ${{ safe: "safe_scores", arcade: "arcade_scores" }[url.searchParams.get("t")] || "scores"} SET hidden = ? WHERE id = ?`).bind(url.searchParams.get("on") === "0" ? 0 : 1, id).run();
     return Response.redirect(new URL("/admin?key=" + encodeURIComponent(env.ADMIN_KEY), url).toString(), 303);
   }
   const wk = weekOf(Date.now());
@@ -225,9 +293,13 @@ async function admin(req, env, url) {
   const st = (ms) => `${Math.floor(ms / 60000)}:${(ms / 1000 % 60).toFixed(1).padStart(4, "0")}`;
   const str = srows.map((r) => `<tr style="${r.hidden ? "opacity:.4" : ""}"><td>${r.week === wk ? "this week" : r.week}</td><td><b>${r.initials}</b></td><td>${st(r.ms)}</td><td>${r.wrong}</td><td>${new Date(r.created).toISOString().slice(0, 16).replace("T", " ")} UTC</td><td><a href="/admin/hide?key=${k}&t=safe&id=${r.id}&on=${r.hidden ? 0 : 1}">${r.hidden ? "Show" : "Hide"}</a></td></tr>`).join("");
   const safeHtml = `<h1 style="font-size:18px;margin-top:40px">Dial Safe scores</h1><table cellpadding="6" style="border-collapse:collapse"><tr><th align=left>Week</th><th align=left>Name</th><th align=left>Time</th><th align=left>Wrong</th><th align=left>Sent</th><th></th></tr>${str}</table>`;
+  const arows = (await env.DB.prepare("SELECT id, game, initials, score, stat, ms, week, created, hidden FROM arcade_scores ORDER BY game, (week = ?) DESC, score DESC LIMIT 600").bind(wk).all()).results;
+  const AN = { press: "Press Run", stack: "Stack Shop", drive: "Night Drive" };
+  const atr = arows.map((r) => `<tr style="${r.hidden ? "opacity:.4" : ""}"><td>${AN[r.game] || r.game}</td><td>${r.week === wk ? "this week" : r.week}</td><td><b>${r.initials}</b></td><td>${r.score}</td><td>${r.game === "drive" ? (r.stat / 10).toFixed(1) + " mi" : r.stat}</td><td>${t(r.ms)}</td><td>${new Date(r.created).toISOString().slice(0, 16).replace("T", " ")} UTC</td><td><a href="/admin/hide?key=${k}&t=arcade&id=${r.id}&on=${r.hidden ? 0 : 1}">${r.hidden ? "Show" : "Hide"}</a></td></tr>`).join("");
+  const arcadeHtml = `<h1 style="font-size:18px;margin-top:40px">Press Run, Stack Shop, Night Drive scores</h1><table cellpadding="6" style="border-collapse:collapse"><tr><th align=left>Game</th><th align=left>Week</th><th align=left>Name</th><th align=left>Score</th><th align=left>Shirts / boxes / miles</th><th align=left>Run</th><th align=left>Sent</th><th></th></tr>${atr}</table>`;
   return new Response(`<!doctype html><meta name="viewport" content="width=device-width"><title>Ascent board admin</title><body style="font:14px/1.5 ui-monospace,monospace;margin:24px">
 <h1 style="font-size:18px">Precision Ascent scores</h1><p>Hidden scores leave both boards. Newest 300, this week first.</p>
-<table cellpadding="6" style="border-collapse:collapse"><tr><th align=left>Week</th><th align=left>Name</th><th align=left>Floor</th><th align=left>Falls</th><th align=left>Time</th><th align=left>Sent</th><th></th></tr>${tr}</table>${safeHtml}</body>`,
+<table cellpadding="6" style="border-collapse:collapse"><tr><th align=left>Week</th><th align=left>Name</th><th align=left>Floor</th><th align=left>Falls</th><th align=left>Time</th><th align=left>Sent</th><th></th></tr>${tr}</table>${safeHtml}${arcadeHtml}</body>`,
     { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
 }
 
@@ -241,6 +313,8 @@ export default {
       if (req.method === "GET" && url.pathname === "/board") return await board(req, env, ctx);
       if (req.method === "POST" && url.pathname === "/safe/score") return await safeScore(req, env);
       if (req.method === "GET" && url.pathname === "/safe/board") return await safeBoard(req, env, ctx);
+      if (req.method === "POST" && url.pathname === "/arcade/score") return await arcadeScore(req, env);
+      if (req.method === "GET" && url.pathname === "/arcade/board") return await arcadeBoard(req, env, ctx, url);
       if (req.method === "GET" && url.pathname === "/verify") return await verify(req, env, url);
       if (req.method === "GET" && url.pathname.startsWith("/admin")) return await admin(req, env, url);
       return json(req, { error: "not_found" }, 404);

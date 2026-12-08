@@ -179,9 +179,10 @@ function checkTopple(){for(let lv=-1;lv<stack.length-1;lv++){if(lv>=0&&lv<wrappe
 function topple(from){const lst=stack.splice(from),dir=Math.sign(lst.reduce((a,q)=>a+q.base,0)-(from?stack[from-1].base*lst.length:0))||1;
  lst.forEach((q,i)=>debris.push({b:q,x:dispX(q),y:q.y,vx:dir*(30+i*9+Math.random()*20),vy:20+Math.random()*40,rot:0,vr:dir*(1.5+Math.random()*3)}));
  n=stack.length;shake=.7;sfx.crash();say("TIMBER!",0,topY()+40);why="The stack tipped over";phase="end";pt=0;hud()}
-function start(){mode="play";score=0;combo=1;perfects=0;spares=3;wrapped=0;stack=[];debris=[];fb=null;n=0;jobNo=0;next=null;tx=0;phi=phiV=0;tp=0;camY=0;swayA=swayT=0;why="";$("#title").hidden=$("#over").hidden=true;g.classList.add("playing");spawn();resize();hud();try{$("#dial").focus({preventScroll:true})}catch{}}
-function over(){mode="over";g.classList.remove("playing");const nb=score>best;if(nb){best=score;store.set("pd-stack-best",best)}$("#ovK").textContent=nb?"★ New best":"Shift over";$("#ovScore").textContent=score;$("#ovBoxes").textContent=n;$("#ovPerf").textContent=perfects;$("#ovBest").textContent=$("#best1").textContent=best;$("#ovWhy").textContent=why+" · "+(topY()/30).toFixed(1)+" ft pallet";$("#over").hidden=false}
-function quit(){mode="title";cur=fb=null;g.classList.remove("playing");$("#over").hidden=true;$("#title").hidden=false}
+const HUB=(()=>{try{return parent!==window&&parent.pdHub||null}catch(e){return null}})();
+function start(){HUB&&HUB.begin("stack");mode="play";score=0;combo=1;perfects=0;spares=3;wrapped=0;stack=[];debris=[];fb=null;n=0;jobNo=0;next=null;tx=0;phi=phiV=0;tp=0;camY=0;swayA=swayT=0;why="";$("#title").hidden=$("#over").hidden=true;g.classList.add("playing");spawn();resize();hud();try{$("#dial").focus({preventScroll:true})}catch{}}
+function over(){mode="over";g.classList.remove("playing");const nb=score>best;if(nb){best=score;store.set("pd-stack-best",best)}$("#ovK").textContent=nb?"★ New best":"Shift over";$("#ovScore").textContent=score;$("#ovBoxes").textContent=n;$("#ovPerf").textContent=perfects;$("#ovBest").textContent=$("#best1").textContent=best;$("#ovWhy").textContent=why+" · "+(topY()/30).toFixed(1)+" ft pallet";$("#over").hidden=false;HUB&&HUB.over("stack",{score,stat:n,newBest:nb})}
+function quit(){mode="title";cur=fb=null;g.classList.remove("playing");$("#over").hidden=true;$("#title").hidden=false;HUB&&HUB.quit("stack")}
 
 /* ---------- update ---------- */
 function update(dt){

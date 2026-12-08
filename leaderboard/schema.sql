@@ -30,3 +30,21 @@ CREATE TABLE IF NOT EXISTS safe_scores (
 CREATE INDEX IF NOT EXISTS safe_week ON safe_scores (week, hidden, ms, wrong);
 CREATE INDEX IF NOT EXISTS safe_all ON safe_scores (hidden, ms, wrong);
 CREATE INDEX IF NOT EXISTS safe_who ON safe_scores (who, created);
+
+-- Arcade leaderboards for the iframe games in the Play library (Press Run, Stack Shop, Night Drive): highest score wins
+CREATE TABLE IF NOT EXISTS arcade_scores (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  game TEXT NOT NULL,                -- press | stack | drive
+  run TEXT NOT NULL UNIQUE,
+  initials TEXT NOT NULL,
+  score INTEGER NOT NULL,
+  stat INTEGER NOT NULL,             -- press: shirts filled, stack: boxes stacked, drive: tenths of a mile
+  ms INTEGER NOT NULL,               -- length of the run
+  week TEXT NOT NULL,
+  who TEXT NOT NULL,
+  created INTEGER NOT NULL,
+  hidden INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS arcade_week ON arcade_scores (game, week, hidden, score DESC, ms);
+CREATE INDEX IF NOT EXISTS arcade_all ON arcade_scores (game, hidden, score DESC, ms);
+CREATE INDEX IF NOT EXISTS arcade_who ON arcade_scores (who, created);

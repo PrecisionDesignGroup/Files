@@ -1058,6 +1058,10 @@ html.pd-intro.pd-gaming .screen { animation: none; }
 .hub-m { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; font-size: 8.5px; }
 .hub-m span { border: 1px solid #fff; padding: 3px 6px; white-space: nowrap; } .hub-m b { font-weight: 400; } .hub-m .n { background: #fff; color: #080808; }
 .hub-go { align-self: flex-start; }
+.hub-btns { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.hub-top { height: 30px; padding: 0 14px; border: 2px solid #fff; background: #080808; color: #fff; font: 10px "Silkscreen", var(--font-mono); text-transform: uppercase; letter-spacing: .02em; cursor: pointer; }
+.hub-top:hover { background: #fff; color: #080808; }
+.ax-lb { z-index: 8; }
 .hub-row { display: grid; gap: 8px; min-width: 0; }
 .hub-rh { display: flex; align-items: center; justify-content: space-between; font-size: 10px; }
 .hub-nav { display: flex; gap: 6px; }
@@ -1091,6 +1095,7 @@ html.pd-intro.pd-gaming .screen { animation: none; }
   .hub-d { font-size: 8px; }
   .hub-tiles { grid-auto-columns: 128px; gap: 10px; }
   .hub-go { align-self: stretch; justify-content: center; }
+  .hub-btns { flex-wrap: nowrap; } .hub-btns .hub-go { flex: 1; min-width: 0; }
 }
 @media (max-width: 720px) and (max-height: 760px) { .hub-d { display: none; } }
 

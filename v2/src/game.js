@@ -477,8 +477,8 @@
     hud();
   }
   ui.start.addEventListener("click", openPick);
-  ui.exit.addEventListener("click", exit);
-  { const qt = document.getElementById("gQuitTop"); if (qt) qt.addEventListener("click", () => { if (playing) exit(); });
+  ui.exit.addEventListener("click", () => { const was = playing; exit(); if (was && window.pdHub) window.pdHub.quitted("ascent"); });
+  { const qt = document.getElementById("gQuitTop"); if (qt) qt.addEventListener("click", () => { if (playing) { exit(); if (window.pdHub) window.pdHub.quitted("ascent"); } });
     const mb = document.getElementById("gMute"); if (mb) { setMuted(muted); mb.addEventListener("click", () => { setMuted(!muted); if (!muted) tone(660, .06); }); } }
   const jb = $("#gJump");
   if (jb) { jb.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); jump(); jb.classList.add("down"); }); const up = () => jb.classList.remove("down"); jb.addEventListener("pointerup", up); jb.addEventListener("pointercancel", up); jb.addEventListener("pointerleave", up); jb.addEventListener("click", e => e.preventDefault()); jb.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); jump(); } }); }
@@ -534,7 +534,7 @@
     if (!playing) return;
     const up = e.key === "ArrowUp" || e.key === "w" || e.key === "W", dn = e.key === "ArrowDown" || e.key === "s" || e.key === "S";
     if (up || dn || e.key === "PageUp" || e.key === "PageDown" || e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); e.stopPropagation(); if (up) keyDir = 1; if (dn) keyDir = -1; }
-    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); exit(); }
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); exit(); if (window.pdHub) window.pdHub.quitted("ascent"); }
     if ((e.key === " " || e.code === "Space") && !e.repeat && !(e.target.closest && e.target.closest("button"))) { e.preventDefault(); e.stopPropagation(); jump(); }
   }, true);
   window.addEventListener("keyup", e => { if (["ArrowUp", "ArrowDown", "w", "W", "s", "S"].includes(e.key)) keyDir = 0; }, true);

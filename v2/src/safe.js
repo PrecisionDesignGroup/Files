@@ -317,12 +317,12 @@
     if (!playing) return;
     const r = RK.includes(e.key), l = LK.includes(e.key);
     if (r || l || e.key === "PageUp" || e.key === "PageDown") { e.preventDefault(); e.stopPropagation(); if (r || l) input += (r ? 1 : -1) * (e.shiftKey ? 5 : 1); }
-    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); quit(); }
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); quit(); if (window.pdHub) window.pdHub.quitted("safe"); }
     if ((e.key === " " || e.code === "Space" || e.key === "Enter") && !e.repeat && !(e.target.closest && e.target.closest("button, input"))) { e.preventDefault(); e.stopPropagation(); setNum(); }
   }, true);
   if (ui.set) { ui.set.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); setNum(); ui.set.classList.add("down"); }); const up = () => ui.set.classList.remove("down"); ui.set.addEventListener("pointerup", up); ui.set.addEventListener("pointercancel", up); ui.set.addEventListener("pointerleave", up); ui.set.addEventListener("click", e => e.preventDefault()); ui.set.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); setNum(); } }); }
   if (ui.start) ui.start.addEventListener("click", start);
-  { const qt = $("gQuitTop"); if (qt) qt.addEventListener("click", () => { if (playing) quit(); }); }
+  { const qt = $("gQuitTop"); if (qt) qt.addEventListener("click", () => { if (playing) { quit(); if (window.pdHub) window.pdHub.quitted("safe"); } }); }
 
   /* ---------- sound: shares Ascent's mute button and setting ---------- */
   let ac = null, acT = 0;

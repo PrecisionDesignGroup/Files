@@ -133,11 +133,12 @@ const lampSide=i=>((i/16|0)%2)?1:-1;
 let mode="title",phase="",pt=0,t=0,pos=0,speed=0,px=0,runT=0,fuel=100,score=0,close=0,cans=0,steerIn=0,keyDir=0,steerV=0,tilt=0,shake=0,flash=0,skyOff=0,dialPos=0,endWhy="";
 let cars=[],tins=[],pops=[],nextCar=0,nextCan=0,stamp="",stampT=0,muted=store.get("pd-drive-mute")==="1",lowBeep=0;
 const V0=8000,VMAX=15500,RAMP=55,CENT=.2,STEER_W=.0024;
-function start(){mode="play";phase="go";pt=0;runT=0;fuel=100;score=0;close=0;cans=0;speed=Math.min(speed,2500);px=0;cars=[];tins=[];pops=[];nextCar=pos+22000;nextCan=pos+16000;startPos=pos;stamp="GO";stampT=.9;
+const HUB=(()=>{try{return parent!==window&&parent.pdHub||null}catch(e){return null}})();
+function start(){HUB&&HUB.begin("drive");mode="play";phase="go";pt=0;runT=0;fuel=100;score=0;close=0;cans=0;speed=Math.min(speed,2500);px=0;cars=[];tins=[];pops=[];nextCar=pos+22000;nextCan=pos+16000;startPos=pos;stamp="GO";stampT=.9;
  $("#title").hidden=$("#over").hidden=true;g.classList.add("playing");engine(true);sfx.go();try{$("#dial").focus({preventScroll:true})}catch{}hud()}
 function finish(){mode="over";engine(false);g.classList.remove("playing","low");const s=Math.floor(score),nb=s>best;if(nb){best=s;store.set("pd-drive-best",String(best))}
- $("#ovK").textContent=(nb?"★ New best · ":"")+endWhy;$("#ovScore").textContent=s.toLocaleString();$("#ovMi").textContent=(runDist()/MI).toFixed(1);$("#ovClose").textContent=close;$("#ovBest").textContent=best.toLocaleString();showBest();$("#over").hidden=false;try{$("#again").focus({preventScroll:true})}catch{}}
-function quit(){mode="title";engine(false);g.classList.remove("playing","low");cars=[];tins=[];$("#over").hidden=true;$("#title").hidden=false;hud()}
+ $("#ovK").textContent=(nb?"★ New best · ":"")+endWhy;$("#ovScore").textContent=s.toLocaleString();$("#ovMi").textContent=(runDist()/MI).toFixed(1);$("#ovClose").textContent=close;$("#ovBest").textContent=best.toLocaleString();showBest();$("#over").hidden=false;try{$("#again").focus({preventScroll:true})}catch{}HUB&&HUB.over("drive",{score:s,stat:Math.floor(runDist()/MI*10),newBest:nb})}
+function quit(){mode="title";engine(false);g.classList.remove("playing","low");cars=[];tins=[];$("#over").hidden=true;$("#title").hidden=false;hud();HUB&&HUB.quit("drive")}
 let startPos=0;const runDist=()=>Math.max(0,pos-startPos);
 function hud(){$("#hScore").textContent=Math.floor(score).toLocaleString();$("#hMph").textContent=Math.round(speed/100);$("#hFuel").style.width=clamp(fuel,0,100)+"%";$("#hMi").textContent=(mode==="title"?0:runDist()/MI).toFixed(1);g.classList.toggle("low",mode==="play"&&phase==="run"&&fuel<22)}
 function pop(txt){pops.push({txt,t:0})}

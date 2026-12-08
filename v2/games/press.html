@@ -173,9 +173,10 @@ function grade(){
 function finishJob(){phase="cure";pt=0;scr=null;hubTo=Math.round(hub);
  if(cur.bad){stamp=cur.late?"LATE":"MISPRINT"}else{filled++;const bonus=Math.round(clock*15)+cur.prints.length*50;score+=bonus;stamp=cur.allPerfect?"PERFECT MATCH":"MATCH";sfx.done()}hud()}
 function hud(){$("#hJob").textContent=String(job).padStart(3,"0");$("#hLay").textContent=cur?Math.min(cur.n,cur.total)+"/"+cur.total:"-";$("#hScore").textContent=score;$("#hCombo").textContent="x"+combo;$("#hLives").textContent="♥".repeat(Math.max(0,lives))+"♡".repeat(3-Math.max(0,lives))}
-function start(){mode="play";score=0;lives=3;combo=1;job=0;perfects=0;filled=0;hub=hubTo=0;$("#title").hidden=$("#over").hidden=true;g.classList.add("playing");resize();newJob();try{$("#dial").focus({preventScroll:true})}catch{}}
-function over(){mode="over";g.classList.remove("playing");resize();const nb=score>best;if(nb){best=score;store.set("pd-press-best",best)}$("#ovK").textContent=nb?"★ New best":"Run over";$("#ovScore").textContent=score;$("#ovShirts").textContent=filled;$("#ovPerf").textContent=perfects;$("#ovBest").textContent=$("#best1").textContent=best;$("#over").hidden=false}
-function quit(){mode="title";cur=null;scr=null;g.classList.remove("playing");resize();$("#over").hidden=true;$("#title").hidden=false;hud()}
+const HUB=(()=>{try{return parent!==window&&parent.pdHub||null}catch(e){return null}})();
+function start(){HUB&&HUB.begin("press");mode="play";score=0;lives=3;combo=1;job=0;perfects=0;filled=0;hub=hubTo=0;$("#title").hidden=$("#over").hidden=true;g.classList.add("playing");resize();newJob();try{$("#dial").focus({preventScroll:true})}catch{}}
+function over(){mode="over";g.classList.remove("playing");resize();const nb=score>best;if(nb){best=score;store.set("pd-press-best",best)}$("#ovK").textContent=nb?"★ New best":"Run over";$("#ovScore").textContent=score;$("#ovShirts").textContent=filled;$("#ovPerf").textContent=perfects;$("#ovBest").textContent=$("#best1").textContent=best;$("#over").hidden=false;HUB&&HUB.over("press",{score,stat:filled,newBest:nb})}
+function quit(){mode="title";cur=null;scr=null;g.classList.remove("playing");resize();$("#over").hidden=true;$("#title").hidden=false;hud();HUB&&HUB.quit("press")}
 
 /* ---------- update ---------- */
 function update(dt){
