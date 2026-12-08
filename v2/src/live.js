@@ -216,6 +216,27 @@ function openReward(code,floor){
 }
 window.pdOpenReward=openReward;
 
+/* ---- Precision Ascent weekly #1 prize: free premade graphic or 30% off. The email carries a link that checks the win on the score server ---- */
+function openAscentPrize(w,done){
+  fpSec=(screenEl&&[...screenEl.classList].find(c=>c.startsWith("sec-")))||"sec-play";
+  const p=openPanel(`<b>Ascent</b> · Weekly #1 prize`,`<h3 class="pdfp-h">You were #1 last week</h3>
+  <p class="dep"><b>${e(w.initials)}</b> topped the Precision Ascent board for the week of ${e(w.week)} at floor ${e(w.floor)}. Pick your prize and we'll reply by email.</p>
+  <form novalidate>
+    <div class="row"><label>${lab("Name",1)}<input name="name" autocomplete="name" required></label><label>${lab("Email",1)}<input name="email" type="email" autocomplete="email" required></label></div>
+    <label>${lab("Your prize",1)}<select name="prize" required><option>Free premade graphic</option><option>30% off my next project</option></select></label>
+    <label>${lab("Anything we should know?")}<textarea name="notes" rows="3" placeholder="Optional. The graphic you'd like, or what you want made."></textarea></label>
+    <div class="ts"></div>
+    <div class="foot"><button class="go" type="submit">Claim my prize</button><span class="st" role="status" aria-live="polite"></span></div>
+  </form>`);if(!p)return;
+  const f=p.querySelector("form");
+  wireForm(f,{required:["name","email"],build:v=>{const msg=["PRECISION ASCENT: WEEKLY #1 PRIZE CLAIM","",`Prize: ${v("prize")}`,`Initials: ${w.initials}`,`Floor: ${w.floor}`,`Week of: ${w.week} (Mon, ET)`,`Name: ${v("name")}`,`Email: ${v("email")}`,`Notes: ${v("notes")||"—"}`,"",`Check this win is real (should say VALID): ${w.verify}`].join("\n");
+    return {form:"ascent_prize",subject:"Ascent #1 prize claim: "+w.initials+" (week of "+w.week+")",fields:{Name:v("name"),Email:v("email"),Business:"",Website:"",Message:msg}}},
+    onDone:(ok,v)=>{if(done)done();
+      p.querySelector(".st0").innerHTML="<b>Claimed</b>";p.querySelector(".svf-body").innerHTML=`<div class="done"><h3>${ok?"You're all set":"Almost there"}</h3><p>${ok?`Thanks, ${e(v("name").split(" ")[0])}. We'll check your win and reply by email about your ${e(v("prize").toLowerCase())}.`:"Your email app should have opened with your claim filled in. Hit send and we'll reply."}</p></div>`}
+  });
+}
+window.pdOpenAscentPrize=openAscentPrize;
+
 /* ---- Black Friday weekend coin drop: claim the discount (or just start a project); the code goes to the studio inbox ---- */
 function openSaleClaim(pct,code){
   fpSec="sec-sale";

@@ -1,0 +1,69 @@
+# Deploys the Precision Ascent leaderboard (leaderboard/) to Cloudflare Workers + D1.
+# Run it from the Actions tab: "Deploy Ascent leaderboard" -> Run workflow.
+# Needs two repository secrets: CLOUDFLARE_API_TOKEN (Workers Scripts: Edit, D1: Edit) and ASCENT_ADMIN_KEY.
+# Safe to run again: it reuses the database, keeps the signing key, and redeploys the code.
+name: Deploy Ascent leaderboard
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: ascent-board
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: leaderboard
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            leaderboard
+            .github
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Find the Cloudflare account
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Add the CLOUDFLARE_API_TOKEN repository secret first"; exit 1; }
+          ACC=$(curl -fsS https://api.cloudflare.com/client/v4/accounts -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | jq -r '.result[0].id')
+          test -n "$ACC" && test "$ACC" != null || { echo "::error::The token can't see any account"; exit 1; }
+          echo "CLOUDFLARE_ACCOUNT_ID=$ACC" >> "$GITHUB_ENV"
+      - name: Make sure a workers.dev address exists
+        run: |
+          API=https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain
+          SUB=$(curl -sS $API -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | jq -r '.result.subdomain // empty')
+          if [ -z "$SUB" ]; then
+            for s in precisiondesign pdg-studio precisiondesign-club pdg-$RANDOM; do
+              if curl -fsS -X PUT $API -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" --data "{\"subdomain\":\"$s\"}" >/dev/null; then SUB=$s; break; fi
+            done
+          fi
+          test -n "$SUB" || { echo "::error::Couldn't set up a workers.dev address"; exit 1; }
+          echo "SUB=$SUB" >> "$GITHUB_ENV"
+      - run: npm i -g wrangler@4
+      - name: Create or find the database
+        run: |
+          wrangler d1 create ascent-board >/dev/null 2>&1 || true
+          ID=$(wrangler d1 list --json | jq -r '.[] | select(.name=="ascent-board") | .uuid')
+          test -n "$ID" || { echo "::error::No D1 database"; exit 1; }
+          sed -i "s/^database_id = .*/database_id = \"$ID\"/" wrangler.toml
+          wrangler d1 execute ascent-board --remote --file schema.sql
+      - name: Deploy the Worker
+        run: wrangler deploy
+      - name: Set the secret keys
+        env:
+          ADMIN_KEY: ${{ secrets.ASCENT_ADMIN_KEY }}
+        run: |
+          if ! wrangler secret list --format json | jq -e '.[] | select(.name=="SIGN_KEY")' >/dev/null; then
+            openssl rand -hex 32 | wrangler secret put SIGN_KEY
+          fi
+          if [ -n "$ADMIN_KEY" ]; then printf '%s' "$ADMIN_KEY" | wrangler secret put ADMIN_KEY; fi
+      - name: Check it answers and record the address
+        run: |
+          URL="https://ascent-board.$SUB.workers.dev"
+          for i in 1 2 3 4 5 6; do curl -fsS "$URL/board" -H "Origin: https://precisiondesign.club" && break; sleep 10; done
+          printf '{"url":"%s","deployed":"%s","commit":"%s"}\n' "$URL" "$(date -u +%FT%TZ)" "$GITHUB_SHA" > deployed.json
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add deployed.json && git commit -m "Ascent leaderboard deployed: $URL" && git push || true

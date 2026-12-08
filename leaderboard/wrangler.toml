@@ -1,0 +1,14 @@
+name = "ascent-board"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ascent-board"
+database_id = "REPLACE_AFTER_CREATE"
+
+# Secrets (set with: npx wrangler secret put NAME)
+#   SIGN_KEY   random string used to sign run tickets and prize claim codes
+#   ADMIN_KEY  random string for the private admin links (hide a score, check a prize claim)
+#   TURNSTILE_SECRET  optional; when set, score submissions must carry a valid Turnstile token
