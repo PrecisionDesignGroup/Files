@@ -1093,3 +1093,7 @@ html.pd-intro.pd-gaming .screen { animation: none; }
   .hub-go { align-self: stretch; justify-content: center; }
 }
 @media (max-width: 720px) and (max-height: 760px) { .hub-d { display: none; } }
+
+/* Play library: the item dial under the side nav flips through the games (hub.js, pdHubJog) */
+.screen.sec-play.g-hub .jog { display: block !important; opacity: 1 !important; visibility: visible !important; transform: none !important; pointer-events: auto !important; }
+.screen.sec-play.g-hub .jog-num { opacity: 1 !important; }

@@ -45,6 +45,7 @@
     const b = x.best();
     $("hubM").innerHTML = `<span>${esc(x.tag)}</span><span>${esc(x.len)}</span><span>One dial</span>${b ? `<span>Your best <b>${esc(b)}</b></span>` : ""}${x.isNew ? "<span class=\"n\">New</span>" : ""}`;
     $("hubGo").setAttribute("aria-label", "Play " + x.a + " " + x.b);
+    const jn = $("jogNum"); if (jn && screenEl.classList.contains("g-hub")) { jn.textContent = String(focus + 1).padStart(2, "0"); const j = $("jog"); if (j) { j.setAttribute("aria-valuemax", GAMES.length); j.setAttribute("aria-valuenow", focus + 1); } }
     if (scroll) { const t = tileEls[focus]; tiles.scrollTo({ left: t.offsetLeft - tiles.clientWidth / 2 + t.offsetWidth / 2, behavior: "smooth" }); }
   }
   tiles.addEventListener("click", e => { const t = e.target.closest(".hub-tile"); if (!t) return; const i = +t.dataset.i; if (i === focus && e.detail) launch(GAMES[i].id); else { paint(i, true); tick(); } });
@@ -210,5 +211,7 @@
   }
   new MutationObserver(sync).observe(screenEl, { attributes: true, attributeFilter: ["class"] });
   showHub(); sync();
+  /* the site's item dial (and its up/down buttons, swipes) steps through the games while the library is open */
+  window.pdHubJog = (d) => { if (!screenEl.classList.contains("g-hub")) return false; paint(focus + d, true); tick(); return true; };
   window.pdHub = { showHub, launch, get open() { return open; }, get playing() { return playing; }, get frame() { return fr; }, send, holdKey };
 })();
