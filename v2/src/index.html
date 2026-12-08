@@ -1091,7 +1091,13 @@ html.pd-intro.pd-gaming .screen { animation: none; }
 .gx-st { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 20px; text-align: center; font-size: 10px; color: #BDBDBD; }
 .gx-st[hidden] { display: none; }
 .screen:not(.g-ext) .gx-crank { display: none !important; }
-.screen.g-hub .g-side-lb, .screen.g-ext .g-side-lb { display: none !important; }
+.screen.g-hub .g-side-lb { display: none !important; }
+/* iframe games get the same side Leaderboard button as Ascent between runs (hub.js toggles .ax-open) */
+.screen.sec-play.g-ext:not(.gaming) .g-side-lb { display: flex !important; }
+.screen.g-ext.gaming .g-side-lb { display: none !important; }
+.screen.sec-play.g-ext .jog { display: none !important; }
+.screen.g-ext .g-side-lb:not(.ax-open) .lb { display: block; } .screen.g-ext .g-side-lb:not(.ax-open) .bk { display: none; }
+.screen.g-ext .g-side-lb.ax-open .lb { display: none; } .screen.g-ext .g-side-lb.ax-open .bk { display: block; }
 @media (max-width: 720px) {
   .hub { gap: 12px; padding-bottom: 10px; grid-template-rows: auto auto; align-content: space-between; }
   .hub-hero { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }

@@ -290,6 +290,18 @@
     };
   })();
   $("hubTop").addEventListener("click", () => { tick(); LB.openBoard(GAMES[focus].id); });
+  /* the side Leaderboard button (Ascent's, in the item-dial slot) works for the iframe games too, between runs */
+  {
+    const side = $("gSideLb"), bd = $("axBoard");
+    if (side && bd) {
+      const st = () => { const o = !bd.hidden; side.classList.toggle("ax-open", o); if (screenEl.classList.contains("g-ext")) side.setAttribute("aria-label", o ? "Back to the game" : "Show the leaderboard"); };
+      new MutationObserver(st).observe(bd, { attributes: true, attributeFilter: ["hidden"] });
+      side.addEventListener("click", () => {
+        if (!screenEl.classList.contains("g-ext") || playing || !open) return;
+        tick(); if (bd.hidden) LB.openBoard(open); else { bd.hidden = true; try { if (fr) fr.focus(); } catch {} }
+      });
+    }
+  }
   window.addEventListener("keydown", e => { if (e.key === "Escape" && LB.busy && screenEl.classList.contains("sec-play")) { e.preventDefault(); e.stopImmediatePropagation(); LB.close(); } }, true);
   /* quitting any game goes back to the library (Ascent first lets you send a new best) */
   function quitted(id) {
