@@ -2,7 +2,7 @@
    Play opens on a game library laid out like a cloud-gaming home screen: a big hero for the picked game and a row of
    game tiles to scroll through. Picking a game:
    - Ascent and Dial Safe are built into the site (game.js, safe.js); the hub hands over with pdSafe.choose().
-   - Press Run, Stack Shop and Night Drive are standalone pages (v2/games/*.html, built from v2/src/games by build-v2.js).
+   - Press Run, Stack Shop, Night Drive and Kite Flyer are standalone pages (v2/games/*.html, built from v2/src/games by build-v2.js).
      The hub fetches one, runs it in an iframe (srcdoc, same origin) and wires it to the site: the section dial becomes
      the game's dial (turns arrive in the game as wheel events, holds as arrow keys), Quit and Sound under the side nav
      act on the game, and the game's posters come from the site (window.PD_POSTERS).
@@ -25,7 +25,8 @@
     { id: "press", a: "Press", b: "Run", tag: "Arcade", len: "Screen printing", d: "Orders keep coming in. Slide each screen to its spot on the rotary press and pull the print before the ticket runs late.", best: () => +store.get("pd-press-best", 0) || "", isNew: true, ext: true },
     { id: "stack", a: "Stack", b: "Shop", tag: "Arcade", len: "Packing room", d: "Fresh off the press. Swing each boxed order over the pallet and drop it on the stack. The pallet slides on its track, faster and faster as the stack grows.", best: () => +store.get("pd-stack-best", 0) || "", isNew: true, ext: true },
     { id: "safe", a: "Dial", b: "Safe", tag: "Puzzle", len: "Five vaults", d: "Listen for the clicks and crack five vaults against the clock. A wrong number costs you five seconds.", best: () => { const v = +store.get("pd-safe-best", 0); return v ? fmtT(v) : ""; }, isNew: true, board: true },
-    { id: "drive", a: "Night", b: "Drive", tag: "Racing", len: "Endless highway", d: "Steer down the highway at night. Dodge traffic, lean into the bends, grab fuel and pass close for bonus points.", best: () => +store.get("pd-drive-best", 0) || "", isNew: true, ext: true }
+    { id: "drive", a: "Night", b: "Drive", tag: "Racing", len: "Endless highway", d: "Steer down the highway at night. Dodge traffic, lean into the bends, grab fuel and pass close for bonus points.", best: () => +store.get("pd-drive-best", 0) || "", isNew: true, ext: true },
+    { id: "kite", a: "Kite", b: "Flyer", tag: "Arcade", len: "Endless sky", d: "The dial is your spool. Let string out in the gusts to climb and pull in when the wind drops. Pull too tight and it snaps. How high can you fly?", best: () => { const v = +store.get("pd-kite-best", 0); return v ? v.toLocaleString("en-US") + " ft" : ""; }, isNew: true, ext: true }
   ];
   const cover = (id) => BASE + "games/covers/" + id + ".png";
   let focus = Math.max(0, GAMES.findIndex(x => x.id === store.get("pd-play-last", "ascent")));
@@ -76,7 +77,7 @@
     store.set("pd-play-last", id); tone(660, .06);
     try { window.gtag && gtag("event", "game_open", { game: id }); } catch {}
     open = id; LB.close();
-    if (x.ext) { if (window.pdSafe) window.pdSafe.choose("hub", true); setScreen(id); crank.querySelector(".u").textContent = id === "drive" ? "Left" : "Right"; crank.querySelector(".dn").textContent = id === "drive" ? "Right" : "Left"; openExt(id); }
+    if (x.ext) { if (window.pdSafe) window.pdSafe.choose("hub", true); setScreen(id); const lb = { drive: ["Left", "Right"], kite: ["Out", "In"] }[id] || ["Right", "Left"]; crank.querySelector(".u").textContent = lb[0]; crank.querySelector(".dn").textContent = lb[1]; openExt(id); }
     else { setScreen(id); if (window.pdSafe) window.pdSafe.choose(id, true); }
   }
   back.addEventListener("click", () => { tone(520, .05); showHub(); });
@@ -197,6 +198,7 @@
       press: { path: "/arcade/board?game=press", cols: ["Score", "Shirts"], row: r => [num(r.score), r.stat | 0], unit: n => `${n} shirt${n === 1 ? "" : "s"} printed`, empty: "No print runs yet. Be the first." },
       stack: { path: "/arcade/board?game=stack", cols: ["Score", "Boxes"], row: r => [num(r.score), r.stat | 0], unit: n => `${n} box${n === 1 ? "" : "es"} stacked`, empty: "No pallets yet. Be the first." },
       drive: { path: "/arcade/board?game=drive", cols: ["Score", "Miles"], row: r => [num(r.score), ((r.stat | 0) / 10).toFixed(1)], unit: n => `${(n / 10).toFixed(1)} miles`, empty: "No drives yet. Be the first." },
+      kite: { path: "/arcade/board?game=kite", cols: ["Height", "Aloft"], row: r => [num(r.score) + " ft", Math.floor((r.stat | 0) / 60) + ":" + String((r.stat | 0) % 60).padStart(2, "0")], unit: n => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")} aloft`, empty: "No kites up yet. Be the first." },
     };
     const data = {}, at = {};
     let gid = "ascent", tab = "week", note = "", ticket = null, t0 = 0, runGame = "", pend = null;

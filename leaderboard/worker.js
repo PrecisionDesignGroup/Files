@@ -8,7 +8,7 @@
      POST /safe/score     -> Dial Safe: save a finished run (ticket from /run + initials + ms + wrong + splits)
      GET  /safe/board     -> Dial Safe: this week's and all-time top 10 (fastest time to crack all five vaults)
      POST /arcade/score   -> Press Run / Stack Shop / Night Drive: save a finished run (ticket + game + initials + score + stat + ms)
-     GET  /arcade/board   -> ?game=press|stack|drive : this week's and all-time top 10 (highest score)
+     GET  /arcade/board   -> ?game=press|stack|drive|kite : this week's and all-time top 10 (highest score)
    Ranking: highest floor, then fewer falls, then faster time, then earlier. One row per initials on each board.
    Weeks run Monday 12:00 AM to Sunday 11:59 PM US Eastern. No IP addresses are stored. */
 
@@ -218,6 +218,7 @@ const ARCADE = {
   press: { perSec: 700, base: 3000, statPerSec: 0.5, statBase: 2 },  // stat = shirts filled (a job takes a few seconds)
   stack: { perSec: 220, base: 500, statPerSec: 1.7, statBase: 3, perStat: 140 }, // stat = boxes stacked (at most ~135 points a box)
   drive: { perSec: 650, base: 1000, statPerSec: 0.45, statBase: 2 }, // stat = tenths of a mile (155 mph tops)
+  kite: { perSec: 120, base: 300, statPerSec: 1.05, statBase: 2 }, // score = peak height in ft (string pays out ~110 ft/s at most), stat = seconds aloft
 };
 const ARCADE_MIN_MS = 3000, ARCADE_MAX_MS = 6 * 3600e3;
 const ABEST = (where) => `SELECT initials, score, stat, ms, run, created FROM (
@@ -294,7 +295,7 @@ async function admin(req, env, url) {
   const str = srows.map((r) => `<tr style="${r.hidden ? "opacity:.4" : ""}"><td>${r.week === wk ? "this week" : r.week}</td><td><b>${r.initials}</b></td><td>${st(r.ms)}</td><td>${r.wrong}</td><td>${new Date(r.created).toISOString().slice(0, 16).replace("T", " ")} UTC</td><td><a href="/admin/hide?key=${k}&t=safe&id=${r.id}&on=${r.hidden ? 0 : 1}">${r.hidden ? "Show" : "Hide"}</a></td></tr>`).join("");
   const safeHtml = `<h1 style="font-size:18px;margin-top:40px">Dial Safe scores</h1><table cellpadding="6" style="border-collapse:collapse"><tr><th align=left>Week</th><th align=left>Name</th><th align=left>Time</th><th align=left>Wrong</th><th align=left>Sent</th><th></th></tr>${str}</table>`;
   const arows = (await env.DB.prepare("SELECT id, game, initials, score, stat, ms, week, created, hidden FROM arcade_scores ORDER BY game, (week = ?) DESC, score DESC LIMIT 600").bind(wk).all()).results;
-  const AN = { press: "Press Run", stack: "Stack Shop", drive: "Night Drive" };
+  const AN = { press: "Press Run", stack: "Stack Shop", drive: "Night Drive", kite: "Kite Flyer" };
   const atr = arows.map((r) => `<tr style="${r.hidden ? "opacity:.4" : ""}"><td>${AN[r.game] || r.game}</td><td>${r.week === wk ? "this week" : r.week}</td><td><b>${r.initials}</b></td><td>${r.score}</td><td>${r.game === "drive" ? (r.stat / 10).toFixed(1) + " mi" : r.stat}</td><td>${t(r.ms)}</td><td>${new Date(r.created).toISOString().slice(0, 16).replace("T", " ")} UTC</td><td><a href="/admin/hide?key=${k}&t=arcade&id=${r.id}&on=${r.hidden ? 0 : 1}">${r.hidden ? "Show" : "Hide"}</a></td></tr>`).join("");
   const arcadeHtml = `<h1 style="font-size:18px;margin-top:40px">Press Run, Stack Shop, Night Drive scores</h1><table cellpadding="6" style="border-collapse:collapse"><tr><th align=left>Game</th><th align=left>Week</th><th align=left>Name</th><th align=left>Score</th><th align=left>Shirts / boxes / miles</th><th align=left>Run</th><th align=left>Sent</th><th></th></tr>${atr}</table>`;
   return new Response(`<!doctype html><meta name="viewport" content="width=device-width"><title>Ascent board admin</title><body style="font:14px/1.5 ui-monospace,monospace;margin:24px">
