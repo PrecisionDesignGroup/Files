@@ -340,7 +340,7 @@
      Scores go to a small Cloudflare Worker (leaderboard/ in the Files repo), which signs a ticket when a run starts and
      checks the floor-by-floor times before saving. If the board can't be reached the game plays exactly as before. ---------- */
   const LB = (() => {
-    const API = "__ASCENT_BOARD_API__"; /* set when the score server is deployed */
+    const API = "https://ascent-board.precisiondesign.workers.dev"; /* leaderboard/deployed.json */
     const on = /^https?:\/\//.test(API), MIN = 3, KEEP = 30;
     const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
     const sub = $("#gSubmit"), bd = $("#gBoard"), topBtn = $("#gTop"), winBtn = $("#gWin");

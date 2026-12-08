@@ -886,6 +886,39 @@ header .cw-wrap .cw-label { max-width: 72vw; }
 @keyframes grBlink { 50% { background: var(--bg); color: var(--ink); } }
 @media (prefers-reduced-motion: reduce) { .gr-rays, .gr-confetti, .gr-claim { animation: none !important; } }
 
+/* ---------- leaderboard: initials entry + top 10 (1-bit, same card as the floor 20 reward) ---------- */
+.g-lb { animation-duration: .2s; }
+.lb-card { gap: 8px; padding: 0 14px 14px; overflow: auto; max-height: calc(100% - 16px); animation: grIn .25s backwards; }
+.lb-bar { margin: 0 -14px 4px; width: calc(100% + 28px); height: 26px; display: grid; place-items: center; border-bottom: 2px solid var(--ink);
+  background-image: radial-gradient(var(--ink) 1px, transparent 1.2px); background-size: 3px 3px; }
+.lb-bar span { padding: 0 8px; background: var(--bg); font-family: "Silkscreen", var(--font-mono); font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+.lb-big { margin: 2px 0 0; font-family: "Silkscreen", var(--font-mono); font-weight: 700; font-size: clamp(1.9rem, 8vw, 2.5rem); line-height: 1; text-transform: uppercase; }
+.lb-sub, .lb-rank, .lb-st, .lb-prize { margin: 0; font-family: "Silkscreen", var(--font-mono); font-size: 10px; letter-spacing: .04em; text-transform: uppercase; }
+.lb-rank { font-weight: 700; font-size: 11px; min-height: 1em; }
+.lb-st { min-height: 1em; color: var(--ink-soft); }
+.lb-ini { display: flex; gap: 10px; justify-content: center; }
+.lb-ini label { display: grid; justify-items: center; gap: 2px; }
+.lb-ini button { border: 0; background: none; color: var(--ink); font-size: 10px; line-height: 1; padding: 3px 10px; cursor: pointer; }
+.lb-ini input { width: 38px; height: 46px; padding: 0; border: 2px solid var(--ink); border-radius: 0; background: var(--bg); color: var(--ink); text-align: center; text-transform: uppercase;
+  font-family: "Silkscreen", var(--font-mono); font-weight: 700; font-size: 24px; caret-color: transparent; outline: none; }
+.lb-ini input:focus { background: var(--ink); color: var(--bg); }
+.lb-go { height: 36px; padding: 0 22px; font-size: 12px; margin-top: 4px; }
+.lb-go[disabled] { opacity: .5; }
+.lb-tabs { display: grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--ink); width: 100%; }
+.lb-tabs button { border: 0; background: var(--bg); color: var(--ink); font-family: "Silkscreen", var(--font-mono); font-size: 10px; text-transform: uppercase; padding: 5px 4px; cursor: pointer; }
+.lb-tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+.lb-tbl { width: 100%; border-collapse: collapse; font-family: "Silkscreen", var(--font-mono); font-size: 11px; text-transform: uppercase; }
+.lb-tbl th { font-weight: 400; font-size: 9px; color: var(--ink-soft); text-align: left; padding: 2px 4px 4px; border-bottom: 2px solid var(--ink); }
+.lb-tbl td { padding: 3px 4px; text-align: left; font-weight: 700; white-space: nowrap; }
+.lb-tbl td:nth-child(3), .lb-tbl td:nth-child(4), .lb-tbl th:nth-child(3), .lb-tbl th:nth-child(4) { text-align: center; }
+.lb-tbl tr.me td { background: var(--ink); color: var(--bg); }
+.lb-tbl tbody tr:last-child td { border-bottom: 2px solid var(--ink); }
+.lb-tbl .lb-empty td { text-align: center; font-weight: 400; color: var(--ink-soft); padding: 14px 4px; }
+.lb-prize { font-size: 9px; padding: 5px 8px; border: 1px dashed var(--ink); max-width: 30ch; }
+.g-top { margin-left: 10px; border: 0; padding: 0; background: none; color: var(--ink); font: inherit; letter-spacing: inherit; text-transform: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.g-top[hidden] { display: none; }
+@media (max-height: 560px) { .lb-card { gap: 5px; } .lb-ini input { height: 38px; font-size: 20px; } }
+
 /* ---------- Black Friday weekend: coin drop (temporary) ---------- */
 .screen.sec-sale .headline-wrap { visibility: hidden; }
 .screen.sec-sale [data-panel="sale"] { position: absolute; inset: 0; z-index: 1; }
