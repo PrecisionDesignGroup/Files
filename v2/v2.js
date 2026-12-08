@@ -1559,6 +1559,27 @@ function openReward(code,floor){
 }
 window.pdOpenReward=openReward;
 
+/* ---- Precision Ascent weekly #1 prize: free premade graphic or 30% off. The email carries a link that checks the win on the score server ---- */
+function openAscentPrize(w,done){
+  fpSec=(screenEl&&[...screenEl.classList].find(c=>c.startsWith("sec-")))||"sec-play";
+  const p=openPanel(`<b>Ascent</b> · Weekly #1 prize`,`<h3 class="pdfp-h">You were #1 last week</h3>
+  <p class="dep"><b>${e(w.initials)}</b> topped the Precision Ascent board for the week of ${e(w.week)} at floor ${e(w.floor)}. Pick your prize and we'll reply by email.</p>
+  <form novalidate>
+    <div class="row"><label>${lab("Name",1)}<input name="name" autocomplete="name" required></label><label>${lab("Email",1)}<input name="email" type="email" autocomplete="email" required></label></div>
+    <label>${lab("Your prize",1)}<select name="prize" required><option>Free premade graphic</option><option>30% off my next project</option></select></label>
+    <label>${lab("Anything we should know?")}<textarea name="notes" rows="3" placeholder="Optional. The graphic you'd like, or what you want made."></textarea></label>
+    <div class="ts"></div>
+    <div class="foot"><button class="go" type="submit">Claim my prize</button><span class="st" role="status" aria-live="polite"></span></div>
+  </form>`);if(!p)return;
+  const f=p.querySelector("form");
+  wireForm(f,{required:["name","email"],build:v=>{const msg=["PRECISION ASCENT: WEEKLY #1 PRIZE CLAIM","",`Prize: ${v("prize")}`,`Initials: ${w.initials}`,`Floor: ${w.floor}`,`Week of: ${w.week} (Mon, ET)`,`Name: ${v("name")}`,`Email: ${v("email")}`,`Notes: ${v("notes")||"—"}`,"",`Check this win is real (should say VALID): ${w.verify}`].join("\n");
+    return {form:"ascent_prize",subject:"Ascent #1 prize claim: "+w.initials+" (week of "+w.week+")",fields:{Name:v("name"),Email:v("email"),Business:"",Website:"",Message:msg}}},
+    onDone:(ok,v)=>{if(done)done();
+      p.querySelector(".st0").innerHTML="<b>Claimed</b>";p.querySelector(".svf-body").innerHTML=`<div class="done"><h3>${ok?"You're all set":"Almost there"}</h3><p>${ok?`Thanks, ${e(v("name").split(" ")[0])}. We'll check your win and reply by email about your ${e(v("prize").toLowerCase())}.`:"Your email app should have opened with your claim filled in. Hit send and we'll reply."}</p></div>`}
+  });
+}
+window.pdOpenAscentPrize=openAscentPrize;
+
 /* ---- Black Friday weekend coin drop: claim the discount (or just start a project); the code goes to the studio inbox ---- */
 function openSaleClaim(pct,code){
   fpSec="sec-sale";
@@ -1995,8 +2016,114 @@ try{
   if (ui.claim) ui.claim.addEventListener("click", claimReward);
   showClaimLink();
 
+  /* ---------- leaderboard: top 10 by highest floor (then fewer falls, then faster), weekly + all-time.
+     Scores go to a small Cloudflare Worker (leaderboard/ in the Files repo), which signs a ticket when a run starts and
+     checks the floor-by-floor times before saving. If the board can't be reached the game plays exactly as before. ---------- */
+  const LB = (() => {
+    const API = "https://ascent-board.precisiondesign.workers.dev"; /* leaderboard/deployed.json */
+    const on = /^https?:\/\//.test(API), MIN = 3, KEEP = 30;
+    const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+    const sub = $("#gSubmit"), bd = $("#gBoard"), topBtn = $("#gTop"), winBtn = $("#gWin");
+    if (!on || !sub || !bd) return { begin() {}, split() {}, end() {}, load() {} };
+    let note = "", ticket = null, t0 = 0, trail = [], bestBefore = 0, data = null, loadedAt = 0, tab = "week", run = null;
+    const mine = () => store.get("pd-ascent-runs", []);
+    const fmt = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
+    const pad = (n) => String(n).padStart(2, "0");
+    const api = (path, body) => fetch(API + path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}).then(r => r.json().then(j => (j.status = r.status, j)));
+    const beats = (a, b) => a.floor > b.floor || (a.floor === b.floor && (a.falls < b.falls || (a.falls === b.falls && a.ms < b.ms)));
+    function load(force) {
+      if (!force && data && Date.now() - loadedAt < 60e3) return Promise.resolve(data);
+      return api("/board").then(j => { if (j.board) { data = j; loadedAt = Date.now(); topBtn.hidden = false; checkWin(); } return data; }).catch(() => data);
+    }
+    function checkWin() {
+      const lw = data && data.lastWeek, r = lw && mine().find(x => x.run === lw.run);
+      winBtn.hidden = !(r && store.get("pd-ascent-prize", "") !== lw.run);
+      winBtn.onclick = () => { if (!r || !window.pdOpenAscentPrize) return; window.pdOpenAscentPrize({ run: r.run, claim: r.claim, initials: lw.initials, floor: lw.floor, week: lw.week, verify: `${API}/verify?run=${r.run}&claim=${r.claim}` }, () => { store.set("pd-ascent-prize", lw.run); winBtn.hidden = true; }); };
+    }
+    /* ---- the board ---- */
+    function paint() {
+      const rows = (data && data.board[tab]) || [], me = new Set(mine().map(x => x.run));
+      $("#gBdRows").innerHTML = rows.length ? rows.map((r, i) => `<tr class="${me.has(r.run) ? "me" : ""}"><td>${pad(i + 1)}</td><td>${r.initials.replace(/[^A-Z0-9?]/g, "")}</td><td>${pad(r.floor)}</td><td>${pad(r.falls)}</td></tr>`).join("")
+        : `<tr class="lb-empty"><td colspan="4">${data ? "No climbs yet. Be the first." : "Board offline. Try again soon."}</td></tr>`;
+      bd.querySelectorAll(".lb-tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.b === tab)));
+      $("#gBdFoot").textContent = tab === "week" ? (note || "Resets Mon 12:00 AM ET") : "Best run per player";
+    }
+    function openBoard(which, fresh) {
+      if (which) tab = which; if (!fresh) note = ""; sub.hidden = true; bd.hidden = false; paint(); if (!fresh) load(true).then(paint);
+      try { window.gtag && gtag("event", "game_board_open"); } catch {}
+      setTimeout(() => { try { $("#gBdClose").focus({ preventScroll: true }); } catch {} }, 50);
+    }
+    bd.querySelector(".lb-tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; tab = b.dataset.b; tone(587, .05); paint(); });
+    $("#gBdClose").addEventListener("click", () => { bd.hidden = true; });
+    topBtn.addEventListener("click", () => openBoard("week"));
+    /* ---- initials entry ---- */
+    const ins = [...sub.querySelectorAll(".lb-ini input")], CH = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    const ini = () => ins.map(i => i.value).join("").toUpperCase();
+    const ready = () => { $("#gSbGo").disabled = !/^[A-Z0-9]{3}$/.test(ini()); };
+    ins.forEach((inp, k) => {
+      inp.addEventListener("input", () => { inp.value = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(-1); if (inp.value && ins[k + 1]) ins[k + 1].focus(); ready(); });
+      inp.addEventListener("keydown", e => {
+        e.stopPropagation();
+        if (e.key === "Backspace" && !inp.value && ins[k - 1]) { ins[k - 1].focus(); ins[k - 1].value = ""; e.preventDefault(); ready(); }
+        if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); step(k, e.key === "ArrowUp" ? -1 : 1); }
+        if (e.key === "ArrowLeft" && ins[k - 1]) { e.preventDefault(); ins[k - 1].focus(); }
+        if (e.key === "ArrowRight" && ins[k + 1]) { e.preventDefault(); ins[k + 1].focus(); }
+        if (e.key === "Escape") { e.preventDefault(); sub.hidden = true; }
+      });
+      inp.addEventListener("focus", () => inp.select());
+    });
+    function step(k, d) { const v = ins[k].value.toUpperCase(), i = CH.indexOf(v); ins[k].value = CH[((i < 0 ? (d > 0 ? -1 : 0) : i) + d + CH.length) % CH.length]; tone(700 + k * 60, .03, "square", .03); ready(); }
+    sub.querySelectorAll(".lb-ini button").forEach(b => b.addEventListener("click", () => step(ins.indexOf(b.parentNode.querySelector("input")), +b.dataset.d)));
+    $("#gSbSkip").addEventListener("click", () => { sub.hidden = true; });
+    $("#gSbForm").addEventListener("submit", e => {
+      e.preventDefault(); if (!run || $("#gSbGo").disabled) return;
+      const go = $("#gSbGo"), st = $("#gSbSt"); go.disabled = true; st.textContent = "Sending…";
+      store.set("pd-ascent-initials", ini());
+      api("/score", { ticket: run.ticket, initials: ini(), floor: run.floor, falls: run.falls, ms: run.ms, splits: run.splits }).then(j => {
+        if (j.ok) {
+          const list = mine().filter(x => x.run !== run.ticket.run); list.unshift({ run: run.ticket.run, claim: j.claim, week: j.week, floor: run.floor }); store.set("pd-ascent-runs", list.slice(0, KEEP));
+          const fl = run.floor; data = j; loadedAt = Date.now(); topBtn.hidden = false; run = null;
+          [523, 659, 784, 1047].forEach((f, i) => tone(f, .09, "square", .04, 0, i * .08));
+          try { window.gtag && gtag("event", "game_score_submit", { floor: fl, rank: j.weekRank }); } catch {}
+          note = j.weekRank <= 10 ? `You're #${j.weekRank} this week · Resets Mon 12:00 AM ET` : `You're #${j.weekRank} this week · Top 10 next time`;
+          openBoard("week", true);
+        } else {
+          go.disabled = false;
+          st.textContent = { slow_down: "Too many tries. Wait a minute.", already_sent: "Already on the board.", too_fast: "That run couldn't be checked.", clock: "That run couldn't be checked.", bad_trail: "That run couldn't be checked.", ticket_expired: "Run too old to submit." }[j.error] || "Couldn't send. Try again.";
+          if (j.error === "already_sent") { go.disabled = true; }
+        }
+      }).catch(() => { go.disabled = false; st.textContent = "Board offline. Try again."; });
+    });
+    /* ---- run hooks ---- */
+    return {
+      load: () => { load(); },
+      begin() {
+        ticket = null; trail = []; t0 = performance.now(); bestBefore = best; sub.hidden = bd.hidden = true;
+        api("/run", {}).then(j => { if (j.sig) ticket = j; }).catch(() => {});
+      },
+      split(fl) { const t = Math.round(performance.now() - t0); while (trail.length < fl - 1) trail.push(t); },
+      end(fl, fa) {
+        if (!ticket || fl < MIN || trail.length !== fl - 1) return;
+        const ms = trail[trail.length - 1], me = { floor: fl, falls: fa, ms };
+        const wk = (data && data.board.week) || [], rank = wk.filter(r => beats(r, me)).length + 1;
+        const newBest = fl > bestBefore, topTen = !data || wk.length < 10 || beats(me, wk[wk.length - 1]);
+        if (!newBest && !topTen) return;
+        run = { ticket, floor: fl, falls: fa, ms, splits: trail.slice() }; ticket = null;
+        $("#gSbK").textContent = newBest ? "New best" : "Top 10 run";
+        $("#gSbH").textContent = `Floor ${pad(fl)}`;
+        $("#gSbSub").textContent = `${fa} fall${fa === 1 ? "" : "s"} · ${fmt(ms)}`;
+        $("#gSbRank").textContent = data ? (rank <= 10 ? `#${rank} this week` : "") : "";
+        $("#gSbSt").textContent = "";
+        const saved = String(store.get("pd-ascent-initials", "")); ins.forEach((inp, k) => { inp.value = saved[k] || ""; }); ready();
+        bd.hidden = true; sub.hidden = false;
+        setTimeout(() => { try { (saved.length === 3 ? $("#gSbGo") : ins[Math.min(saved.length, 2)]).focus({ preventScroll: true }); } catch {} }, 60);
+      },
+    };
+  })();
+
   /* ---------- run control ---------- */
   function start() {
+    LB.begin();
     playing = true; jumpT = 0; sp = .5; camH = 0; camA = .5; cp = 0; falls = 0; dead = 0; invul = 1; pending = 0; t = 0; lastStep = 0; got = 0; power = 0; sword = false; slashT = 0; taken.clear(); slain.clear();
     screenEl.classList.add("gaming"); document.documentElement.classList.add("pd-gaming"); ui.title.hidden = true; hud(); banner("Floor 01", "Turn the dial up to climb");
     tone(523, .09); setTimeout(() => tone(784, .12), 90);
@@ -2006,6 +2133,7 @@ try{
     closeAudio();
     playing = false; holdDir = keyDir = 0; pending = 0;
     hideReward(); showClaimLink();
+    LB.end(cp + 1, falls);
     screenEl.classList.remove("gaming"); document.documentElement.classList.remove("pd-gaming"); if (pick) pick.hidden = true; ui.title.hidden = false; hud();
     try { rail.focus({ preventScroll: true }); } catch {}
   }
@@ -2390,7 +2518,7 @@ try{
         posterKs(pn).forEach((pk, j) => { if (!taken.has(pn * 10 + j) && airborne() && Math.abs(sp - (pk + .5)) < 1) collect(pn * 10 + j); }); }
       const n = Math.floor(sp / F);
       if (n > cp && sp - L0(n) > .5) {
-        cp = n; if (cp + 1 > best) { best = cp + 1; try { localStorage.setItem("pd-ascent-best", best); } catch {} }
+        cp = n; LB.split(cp + 1); if (cp + 1 > best) { best = cp + 1; try { localStorage.setItem("pd-ascent-best", best); } catch {} }
         const next = floorData(n), tip = next.doors.length ? "Boulders ahead — jump them or duck into doorways" : n === 1 ? "Ghosts: jump over them" : n === 2 ? "Blades: go when they swing away — jumping won't help" : "";
         const tip2 = n === 9 ? (sword ? "A monster! Walk into it with your sword" : "A monster! Jump it, or get 9 posters for the sword") : tip;
         banner(`Floor ${String(cp + 1).padStart(2, "0")}`, tip2); tone(659, .1); setTimeout(() => tone(988, .16), 100);
@@ -2430,7 +2558,7 @@ try{
   }
   function setActive(on) {
     if (on === active) return; active = on;
-    if (on) { resize(); hud(); last = 0; if (!raf) raf = requestAnimationFrame(frame); }
+    if (on) { resize(); hud(); LB.load(); last = 0; if (!raf) raf = requestAnimationFrame(frame); }
     else if (playing) exit();
   }
   new MutationObserver(() => setActive(screenEl.classList.contains("sec-play"))).observe(screenEl, { attributes: true, attributeFilter: ["class"] });
