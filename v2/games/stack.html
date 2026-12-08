@@ -62,8 +62,8 @@ h1 .on{background:#fff;color:#080808;padding:0 6px}
 @media (max-width:600px){#title h1{font-size:30px}#title p{font-size:11.5px}#title .keys{font-size:8.5px}}
 @media (max-width:600px){.order{left:0;right:0;top:0;bottom:auto;width:auto;border-width:0 0 2px;box-shadow:none;padding:5px 8px;font-size:9px}.playing .order{display:flex;flex-wrap:wrap;column-gap:8px;align-items:baseline}.order canvas.nx,.order .nxl{display:none}.order #oNext::before{content:"Next: "}.order .clock{flex-basis:100%;height:6px;margin-top:3px}}
 </style>
-<style>.note,.dial{display:none!important}.frame{grid-template-columns:minmax(0,1fr)!important;padding:0!important;gap:0!important}.g{border:0!important}.hud .q{display:none!important}html,body{background:#000}</style>
-<script>window.PD_EMBED=1;try{var P=parent.PD_POSTERS||[];window.ND_POSTERS=P.map(function(p){return{t:p.t,src:p.src}})}catch(e){}</script></head>
+<style>.note,.dial{display:none!important}.frame{grid-template-columns:minmax(0,1fr)!important;padding:0!important;gap:0!important}.g{border:0!important}.hud .q{display:none!important}.card{gap:10px!important}.card h1{font-size:36px!important}.card p{font:9px/1.6 "Silkscreen",monospace!important;text-transform:uppercase;letter-spacing:.02em}.keys{font-size:8.5px!important;gap:3px!important}@media (max-width:600px){.card{padding:12px!important}.card h1{font-size:30px!important}.card p{font-size:8px!important}.keys{font-size:7.5px!important}.keys li:last-child{display:none}}html,body{background:#000}.stage{inset:0!important}.hud{left:var(--il,0px);right:var(--ir,0px);bottom:10px;background:#080808}.card{left:var(--il,14px)!important;bottom:60px!important;max-height:calc(100% - var(--it,0px) - 72px);overflow:auto}.acts{right:var(--ir,12px)!important;bottom:58px!important}.order{top:var(--it,12px)!important;right:var(--ir,12px)!important}@media (max-width:600px){.order{left:var(--il,0px)!important;width:auto!important}.card{width:calc(100% - var(--il,0px) - var(--ir,0px) - 8px)!important}}</style>
+<script>window.PD_EMBED=1;try{var I=parent.pdHub&&parent.pdHub.inset;if(I){window.PD_INSET=I;var ds=document.documentElement.style;ds.setProperty("--il",I.l+"px");ds.setProperty("--ir",I.r+"px");ds.setProperty("--it",I.t+"px")}}catch(e){}try{var P=parent.PD_POSTERS||[];window.ND_POSTERS=P.map(function(p){return{t:p.t,src:p.src}})}catch(e){}</script></head>
 <body>
 <div class="note"><span><b>Stack Shop</b> · playable prototype for the Play section</span><span>On the site, the section dial on the right drives the crane</span></div>
 <div class="frame">
@@ -106,10 +106,11 @@ const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
 function bitmap(c,w,h){const im=c.getImageData(0,0,w,h),d=im.data;for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i+=4){const L=((d[i]*.3+d[i+1]*.59+d[i+2]*.11)/255-.15)/.7,o=L>BAYER[(y&3)*4+(x&3)]?255:8;d[i]=d[i+1]=d[i+2]=o;d[i+3]=255}c.putImageData(im,0,0)}
 
 /* world units: 30 units = 1 ft, x centred on the pallet, y up from the floor */
-let W=0,H=0,S=1,VW=330,VH=300,RT=26;
-function resize(){const r=stage.getBoundingClientRect(),dd=devicePixelRatio||1;let k=2;while(r.width*dd/k*r.height*dd/k>420000)k++;const sc=dd/k;cv.width=Math.max(100,Math.floor(r.width*sc));cv.height=Math.max(100,Math.floor(r.height*sc));W=cv.width;H=cv.height;S=Math.min(W/330,H/300);VW=W/S;VH=H/S;const o=$("#order");RT=26+(matchMedia("(max-width:600px)").matches&&o.offsetHeight?(o.offsetHeight+2)*(cv.width/r.width)/S:0)}
+const IN=()=>window.PD_INSET||{l:0,r:0,t:0,b:0}; /* site Play: safe area inside the full-bleed canvas (CSS px) */
+let W=0,H=0,S=1,VW=330,VH=300,RT=26,CX=0,BOT=0;
+function resize(){const r=stage.getBoundingClientRect(),dd=devicePixelRatio||1;let k=2;while(r.width*dd/k*r.height*dd/k>420000)k++;const sc=dd/k;cv.width=Math.max(100,Math.floor(r.width*sc));cv.height=Math.max(100,Math.floor(r.height*sc));W=cv.width;H=cv.height;const q=cv.width/r.width,I=IN(),il=I.l*q,ir=I.r*q,it=I.t*q,ib=I.b*q,sw=W-il-ir,sh2=H-it-ib;S=Math.min(sw/(sh2>sw*1.2?250:330),sh2/300);VW=sw/S;VH=sh2/S;CX=il+sw/2;BOT=H-ib;const o=$("#order");RT=26+(matchMedia("(max-width:600px)").matches&&o.offsetHeight?(o.offsetHeight+2)*q/S:0)}
 addEventListener("resize",resize);
-const sx=x=>W/2+x*S,sy=y=>H-(y-camY)*S;
+const sx=x=>CX+x*S,sy=y=>BOT-(y-camY)*S;
 
 /* ---------- boxes: what each garment from the press ships in ---------- */
 const TYPES=[
@@ -189,7 +190,7 @@ function update(dt){
  const mv=input+keyDir*110*dt;input=0;dialPos+=mv;
  if(mode!=="play")return;
  /* crane trolley: the dial moves it, and a quick move kicks the swing */
- ptx=tx;tx=Math.max(-125,Math.min(125,tx+mv));const nv=(tx-ptx)/Math.max(dt,1e-3),acc=(nv-tvx)/Math.max(dt,1e-3);tvx=nv;
+ ptx=tx;const TL=Math.min(125,VW/2-18);tx=Math.max(-TL,Math.min(TL,tx+mv));const nv=(tx-ptx)/Math.max(dt,1e-3),acc=(nv-tvx)/Math.max(dt,1e-3);tvx=nv;
  const w=Math.min(3.3,2+n*.035);phiV+=(-w*w*phi-Math.max(-900,Math.min(900,acc))/ROPE*.35-2.2*phiV)*dt;phi=Math.max(-.5,Math.min(.5,phi+phiV*dt));
  swayA+=(swayT-swayA)*Math.min(1,dt*1.5);
  const camT=Math.max(0,topY()+186+RT-VH);camY+=(camT-camY)*Math.min(1,dt*3);
@@ -212,8 +213,8 @@ function drawBox(b,x,y,rot,sq){ctx.setTransform(S,0,0,S,sx(x),sy(y));if(rot)ctx.
 function draw(){
  ctx.setTransform(1,0,0,1,0,0);const sh=shake>0?(Math.random()-.5)*shake*10:0;
  ctx.fillStyle="#141414";ctx.fillRect(0,0,W,H);
- const L=-VW/2,R=VW/2,yb=camY,yt=camY+VH;
- ctx.setTransform(S,0,0,S,W/2+sh*S,0);const Y=y=>(H/S)-(y-camY);
+ const L=-CX/S,R=(W-CX)/S,yb=camY-(H-BOT)/S,yt=camY+BOT/S;
+ ctx.setTransform(S,0,0,S,CX+sh*S,0);const Y=y=>(BOT/S)-(y-camY);
  /* back wall panels */
  ctx.fillStyle="#1d1d1d";for(let x=Math.floor(L/40)*40;x<R;x+=40)ctx.fillRect(x,0,1.5,H/S);
  /* racking bays either side, shelves every 5 ft with stock on them */
@@ -225,7 +226,7 @@ function draw(){
  ctx.fillStyle="#5a5a5a";ctx.fillRect(-122,Y(yt),3,VH+20);
  for(let y=Math.max(0,Math.floor(yb/15)*15);y<yt;y+=15){const big=y%60===0;ctx.fillStyle=big?"#fff":"#9a9a9a";ctx.fillRect(big?-131:-126,Y(y),big?12:7,big?2:1.5);if(big&&y>0){ctx.fillStyle="#000";ctx.fillRect(-160,Y(y)-7,27,13);ctx.fillStyle="#fff";word(ctx,y/30+" FT",-146.5,Y(y),11)}}
  /* floor, dock door and the hatch from the press room */
- if(yb<60){ctx.fillStyle="#262626";ctx.fillRect(L,Y(0),VW,40);ctx.fillStyle="#3a3a3a";for(let x=Math.floor(L/24)*24;x<R;x+=24)ctx.fillRect(x,Y(0),1,40);
+ if(yb<60){ctx.fillStyle="#262626";ctx.fillRect(L,Y(0),R-L,Math.max(40,yb<0?-yb+40:40));ctx.fillStyle="#3a3a3a";for(let x=Math.floor(L/24)*24;x<R;x+=24)ctx.fillRect(x,Y(0),1,40);
   ctx.fillStyle="#bdbdbd";for(let x=-70;x<70;x+=12){ctx.beginPath();ctx.moveTo(x,Y(0)+3);ctx.lineTo(x+6,Y(0)+3);ctx.lineTo(x+3,Y(0)+8);ctx.lineTo(x-3,Y(0)+8);ctx.fill()}
   if(R>150){ctx.fillStyle="#202020";ctx.fillRect(150,Y(96),64,96);ctx.fillStyle="#3c3c3c";for(let y=4;y<96;y+=8)ctx.fillRect(152,Y(y+4),60,4);ctx.fillStyle="#d8d8d8";ctx.fillRect(160,Y(110),44,11);ctx.fillStyle="#000";word(ctx,"DOCK 2",182,Y(104.5),9)}
   if(L<-150){ctx.fillStyle="#2a2a2a";ctx.fillRect(-212,Y(70),58,70);ctx.fillStyle="#555";for(let x=-210;x<-156;x+=6)ctx.fillRect(x,Y(70),2,30);ctx.fillStyle="#d8d8d8";ctx.fillRect(-212,Y(84),58,11);ctx.fillStyle="#000";word(ctx,"← PRESS RUN",-183,Y(78.5),8)}}
@@ -236,18 +237,18 @@ function draw(){
  /* shrink wrap over the wrapped part */
  if(wrapped){const hw=wrapped===n||phase!=="wrap"?1:1,lastW=stack[Math.min(wrapped,stack.length)-1];if(lastW){const ytop=lastW.y+lastW.t.h,prog=phase==="wrap"?wrapT:1;
   for(let i=0;i<Math.min(wrapped,stack.length);i++){const b=stack[i];if(b.y>yb+VH||b.y+b.t.h<yb)continue;if(b.y>ytop*prog+1)continue;const x=dispX(b);ctx.setTransform(S,0,0,S,sx(x),sy(b.y));ctx.save();const hh=Math.min(b.t.h,ytop*prog-b.y);ctx.beginPath();ctx.rect(-b.t.w/2-2,-hh,b.t.w+4,hh);ctx.clip();ctx.fillStyle="rgba(255,255,255,.18)";ctx.fillRect(-b.t.w/2-2,-hh,b.t.w+4,hh);ctx.strokeStyle="rgba(255,255,255,.4)";ctx.lineWidth=1;for(let k=-b.t.w;k<b.t.w;k+=9){ctx.beginPath();ctx.moveTo(k,0);ctx.lineTo(k+hh*.6,-hh);ctx.stroke()}ctx.restore()}}}
- ctx.setTransform(S,0,0,S,W/2+sh*S,0);
+ ctx.setTransform(S,0,0,S,CX+sh*S,0);
  /* debris */
  for(const d of debris)drawBox(d.b,d.x,d.y,d.rot,0);
  /* falling box + drop guide */
- const ry=railY();ctx.setTransform(S,0,0,S,W/2+sh*S,0);
+ const ry=railY();ctx.setTransform(S,0,0,S,CX+sh*S,0);
  if(phase==="hang"&&cur){const th=theta(),cx=tx+Math.sin(th)*(rl+cur.t.h/2),ty=topY(),gy0=ry-Math.cos(th)*(rl+cur.t.h);
   ctx.strokeStyle="rgba(255,255,255,.35)";ctx.lineWidth=1;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(cx,Y(gy0));ctx.lineTo(cx,Y(ty));ctx.stroke();ctx.setLineDash([]);
   const near=Math.abs(cx-dispX(top()))<=3;ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(cx-5,Y(ty)-8);ctx.lineTo(cx+5,Y(ty)-8);ctx.lineTo(cx,Y(ty)-1);ctx.closePath();near?ctx.fill():(ctx.strokeStyle="#fff",ctx.stroke())}
  if(fb)drawBox(fb.b,fb.x,fb.y,fb.rot,0);
  /* gantry rail and trolley, always at the top of the view */
- ctx.setTransform(S,0,0,S,W/2+sh*S,0);
- ctx.fillStyle="#5a5a5a";ctx.fillRect(L,Y(ry)-12,VW,10);ctx.fillStyle="#9a9a9a";ctx.fillRect(L,Y(ry)-12,VW,2);ctx.fillStyle="#2a2a2a";for(let x=Math.floor(L/20)*20;x<R;x+=20)ctx.fillRect(x,Y(ry)-9,2,4);
+ ctx.setTransform(S,0,0,S,CX+sh*S,0);
+ ctx.fillStyle="#5a5a5a";ctx.fillRect(L,Y(ry)-12,R-L,10);ctx.fillStyle="#9a9a9a";ctx.fillRect(L,Y(ry)-12,R-L,2);ctx.fillStyle="#2a2a2a";for(let x=Math.floor(L/20)*20;x<R;x+=20)ctx.fillRect(x,Y(ry)-9,2,4);
  ctx.fillStyle="#cfcfcf";ctx.fillRect(tx-15,Y(ry)-16,30,12);ctx.fillStyle="#000";ctx.fillRect(tx-11,Y(ry)-13,22,2);ctx.fillStyle="#8a8a8a";ctx.beginPath();ctx.arc(tx-9,Y(ry)-2,3,0,7);ctx.arc(tx+9,Y(ry)-2,3,0,7);ctx.fill();
  if(cur&&(phase==="spawn"||phase==="hang")){const th=theta();ctx.save();ctx.translate(tx,Y(ry));ctx.rotate(-th);
   ctx.strokeStyle="#d0d0d0";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,Math.max(0,rl-6));ctx.stroke();

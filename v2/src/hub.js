@@ -82,6 +82,8 @@
   back.addEventListener("click", () => { tone(520, .05); showHub(); });
 
   /* ---------- iframe games ---------- */
+  let inset = { l: 34, r: 140, t: 96, b: 46 };
+  function pushInset() { if (!fwin || !fdoc) return; try { fwin.PD_INSET = inset; const ds = fdoc.documentElement.style; ds.setProperty("--il", inset.l + "px"); ds.setProperty("--ir", inset.r + "px"); ds.setProperty("--it", inset.t + "px"); fwin.dispatchEvent(new fwin.Event("resize")); } catch {} }
   let fr = null, fdoc = null, fwin = null, playing = false, mo = null, loadId = 0;
   const pages = {};
   function openExt(id) {
@@ -94,7 +96,7 @@
         fr.addEventListener("load", () => {
           if (my !== loadId) return;
           try { fwin = fr.contentWindow; fdoc = fr.contentDocument; } catch { fwin = fdoc = null; }
-          st.hidden = true; watch();
+          st.hidden = true; pushInset(); watch();
           try { fwin.addEventListener("keydown", e => { if (e.key === "Escape" && !playing) { e.preventDefault(); showHub(); } }); } catch {}
           try { fr.focus(); } catch {}
         });
@@ -199,6 +201,9 @@
     const sr = screenEl.getBoundingClientRect(), pr = parseFloat(getComputedStyle(g).paddingRight) || 0;
     back.style.top = Math.max(8, Math.round(tr.top - sr.top + (tr.height - 30) / 2)) + "px";
     back.style.right = Math.round(sr.right - gr.right + pr) + "px";
+    /* iframe games fill the whole screen like Ascent; they keep their scene and controls inside this safe area */
+    const pl = parseFloat(getComputedStyle(g).paddingLeft) || 0, ht = Math.max(56, Math.round(tr.bottom - gr.top + 20));
+    inset = { l: Math.round(pl), r: Math.round(pr), t: ht, b: 46 }; pushInset();
   }
   new ResizeObserver(layout).observe(g);
   /* ---------- the library is the front door of Play ---------- */
@@ -213,5 +218,5 @@
   showHub(); sync();
   /* the site's item dial (and its up/down buttons, swipes) steps through the games while the library is open */
   window.pdHubJog = (d) => { if (!screenEl.classList.contains("g-hub")) return false; paint(focus + d, true); tick(); return true; };
-  window.pdHub = { showHub, launch, get open() { return open; }, get playing() { return playing; }, get frame() { return fr; }, send, holdKey };
+  window.pdHub = { get inset() { return inset; }, showHub, launch, get open() { return open; }, get playing() { return playing; }, get frame() { return fr; }, send, holdKey };
 })();

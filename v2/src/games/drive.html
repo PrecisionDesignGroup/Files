@@ -100,7 +100,9 @@ function bitmap(w,h){const im=ctx.getImageData(0,0,w,h),d=im.data;for(let y=0,i=
 
 /* ---------- screen ---------- */
 let W=0,H=0,F=1,HZ=0;
-function resize(){const r=stage.getBoundingClientRect(),dd=devicePixelRatio||1;let k=2;while(r.width*dd/k*r.height*dd/k>380000)k++;const sc=dd/k;cv.width=Math.max(100,Math.floor(r.width*sc));cv.height=Math.max(100,Math.floor(r.height*sc));W=cv.width;H=cv.height;F=Math.min(H*.5,W*.55);HZ=H-F-H*.06;makeSky()}
+const IN=()=>window.PD_INSET||{l:0,r:0,t:0,b:0}; /* site Play: safe area inside the full-bleed canvas (CSS px) */
+let CX=0;
+function resize(){const r=stage.getBoundingClientRect(),dd=devicePixelRatio||1;let k=2;while(r.width*dd/k*r.height*dd/k>380000)k++;const sc=dd/k;cv.width=Math.max(100,Math.floor(r.width*sc));cv.height=Math.max(100,Math.floor(r.height*sc));W=cv.width;H=cv.height;const q=cv.width/r.width,I=IN(),il=I.l*q,ir=I.r*q,it=I.t*q,ib=I.b*q,sw=W-il-ir,sh2=H-it-ib;CX=il+sw/2;F=Math.min(sh2*.5,sw*.55);HZ=H-ib-F-sh2*.06;makeSky()}
 addEventListener("resize",resize);
 
 /* ---------- road: classic pseudo-3D segments, generated endlessly ---------- */
@@ -265,11 +267,11 @@ function draw(){
  let x=0,dx=-(bs.curve*bp);const P=[];
  for(let n=0;n<DRAW;n++){const s=segs[bi+n];if(!s)break;const z1=s.i*SEG-pos,z2=z1+SEG,c1=camX-x,c2=camX-x-dx;x+=dx;dx+=s.curve;
   const q={s,n,c1,c2,z1,z2,ok:z1>1};
-  if(q.ok){const k1=DEPTH/z1*F,k2=DEPTH/z2*F;q.x1=W/2-k1*c1;q.y1=HZ-k1*(s.y1-camY);q.w1=k1*ROADW;q.x2=W/2-k2*c2;q.y2=HZ-k2*(s.y2-camY);q.w2=k2*ROADW;q.k1=k1/1;if(q.y2>=q.y1)q.ok=false}
+  if(q.ok){const k1=DEPTH/z1*F,k2=DEPTH/z2*F;q.x1=CX-k1*c1;q.y1=HZ-k1*(s.y1-camY);q.w1=k1*ROADW;q.x2=CX-k2*c2;q.y2=HZ-k2*(s.y2-camY);q.w2=k2*ROADW;q.k1=k1/1;if(q.y2>=q.y1)q.ok=false}
   P.push(q)}
  /* bucket cars and cans by segment */
  const B=P.map(()=>[]);
- const place=(o,isCan)=>{const z=o.z-pos;if(z<260)return;const n=Math.floor(o.z/SEG)-bi;if(n<0||n>=P.length)return;const q=P[n],f=(o.z%SEG)/SEG,cx=lerp(q.c1,q.c2,f),wy=lerp(q.s.y1,q.s.y2,f),k=DEPTH/z*F;B[n].push({o,isCan,z,x:W/2+k*(o.x*ROADW-cx),y:HZ-k*(wy-camY),k:k/1})};
+ const place=(o,isCan)=>{const z=o.z-pos;if(z<260)return;const n=Math.floor(o.z/SEG)-bi;if(n<0||n>=P.length)return;const q=P[n],f=(o.z%SEG)/SEG,cx=lerp(q.c1,q.c2,f),wy=lerp(q.s.y1,q.s.y2,f),k=DEPTH/z*F;B[n].push({o,isCan,z,x:CX+k*(o.x*ROADW-cx),y:HZ-k*(wy-camY),k:k/1})};
  for(const c of cars)place(c,false);for(const k of tins)place(k,true);
  for(let n=P.length-1;n>=0;n--){const q=P[n],s=q.s,fd=n/DRAW;
   if(q.ok){
@@ -300,12 +302,12 @@ function draw(){
     ctx.restore()}}}
  /* headlights on the road ahead */
  ctx.save();ctx.globalCompositeOperation="lighter";const cy0=HZ+F,cw=F*.76,gr=ctx.createLinearGradient(0,cy0-cw*.3,0,HZ+F*.18);gr.addColorStop(0,"rgba(255,255,255,.13)");gr.addColorStop(1,"rgba(255,255,255,0)");ctx.fillStyle=gr;
- const bend=-(ps.curve)*F*.06;ctx.beginPath();ctx.moveTo(W/2-cw*.42,cy0-cw*.32);ctx.lineTo(W/2-cw*.95+bend,HZ+F*.18);ctx.lineTo(W/2+cw*.95+bend,HZ+F*.18);ctx.lineTo(W/2+cw*.42,cy0-cw*.32);ctx.fill();ctx.restore();
+ const bend=-(ps.curve)*F*.06;ctx.beginPath();ctx.moveTo(CX-cw*.42,cy0-cw*.32);ctx.lineTo(CX-cw*.95+bend,HZ+F*.18);ctx.lineTo(CX+cw*.95+bend,HZ+F*.18);ctx.lineTo(CX+cw*.42,cy0-cw*.32);ctx.fill();ctx.restore();
  /* the player's car */
- {const k=F/CAMH,bob=(Math.abs(px)>1.08&&speed>800?Math.sin(t*50)*k*40:0)+Math.sin(t*9)*k*6*Math.min(1,speed/8000);ctx.save();ctx.translate(W/2,HZ+F+bob);let r=tilt;if(phase==="crash")r=Math.sin(pt*14)*.18*Math.max(0,1-pt);ctx.rotate(r);car(0,0,k,0,.7,0,true);ctx.restore()}
+ {const k=F/CAMH,bob=(Math.abs(px)>1.08&&speed>800?Math.sin(t*50)*k*40:0)+Math.sin(t*9)*k*6*Math.min(1,speed/8000);ctx.save();ctx.translate(CX,HZ+F+bob);let r=tilt;if(phase==="crash")r=Math.sin(pt*14)*.18*Math.max(0,1-pt);ctx.rotate(r);car(0,0,k,0,.7,0,true);ctx.restore()}
  /* pops and stamps */
- for(const p of pops){const a=1-p.t;F_(Math.max(8,H*.032));ctx.textAlign="center";ctx.textBaseline="middle";const w=ctx.measureText(p.txt).width+10,y=HZ*.62-p.t*H*.06;ctx.fillStyle=`rgba(0,0,0,${a})`;ctx.fillRect(W/2-w/2,y-H*.025,w,H*.05);ctx.fillStyle=`rgba(255,255,255,${a})`;ctx.fillText(p.txt,W/2,y)}
- if(stampT>0&&stamp){ctx.save();ctx.translate(W/2,HZ*.55+H*.1);ctx.rotate(-.08);const s=Math.max(18,H*.11);B_(s);ctx.textAlign="center";ctx.textBaseline="middle";const w=ctx.measureText(stamp).width+s*.6,bad=stamp!=="GO";ctx.globalAlpha=Math.min(1,stampT*3);ctx.fillStyle=bad?"#000":"#fff";ctx.fillRect(-w/2,-s*.62,w,s*1.24);ctx.lineWidth=3;ctx.strokeStyle=bad?"#fff":"#000";ctx.strokeRect(-w/2+4,-s*.62+4,w-8,s*1.24-8);ctx.fillStyle=bad?"#fff":"#000";ctx.fillText(stamp,0,1);ctx.restore()}
+ for(const p of pops){const a=1-p.t;F_(Math.max(8,H*.032));ctx.textAlign="center";ctx.textBaseline="middle";const w=ctx.measureText(p.txt).width+10,y=HZ*.62-p.t*H*.06;ctx.fillStyle=`rgba(0,0,0,${a})`;ctx.fillRect(CX-w/2,y-H*.025,w,H*.05);ctx.fillStyle=`rgba(255,255,255,${a})`;ctx.fillText(p.txt,CX,y)}
+ if(stampT>0&&stamp){ctx.save();ctx.translate(CX,HZ*.55+H*.1);ctx.rotate(-.08);const s=Math.max(18,H*.11);B_(s);ctx.textAlign="center";ctx.textBaseline="middle";const w=ctx.measureText(stamp).width+s*.6,bad=stamp!=="GO";ctx.globalAlpha=Math.min(1,stampT*3);ctx.fillStyle=bad?"#000":"#fff";ctx.fillRect(-w/2,-s*.62,w,s*1.24);ctx.lineWidth=3;ctx.strokeStyle=bad?"#fff":"#000";ctx.strokeRect(-w/2+4,-s*.62+4,w-8,s*1.24-8);ctx.fillStyle=bad?"#fff":"#000";ctx.fillText(stamp,0,1);ctx.restore()}
  if(flash>0){ctx.fillStyle=`rgba(255,255,255,${flash*.8})`;ctx.fillRect(-20,-20,W+40,H+40)}
  ctx.setTransform(1,0,0,1,0,0);bitmap(W,H)}
 
