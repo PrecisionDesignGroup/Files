@@ -984,36 +984,62 @@ header .cw-wrap .cw-label { max-width: 72vw; }
   .sl-msg { display: none; }
 }
 
-/* ---------- Holiday sale: three gifts (temporary, see sale.js) ---------- */
-.screen.sec-sale [data-panel="sale"] .xm-snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
-.sl.xm { z-index: 1; }
-.sl.xm .sl-play { grid-template-rows: minmax(0, 1fr) auto; }
-.xm-gifts { display: flex; align-items: center; justify-content: center; gap: clamp(8px, 2.4vw, 34px); padding-bottom: 6px; min-height: 0; }
-.xm-gift { --tilt: 0deg; flex: 1 1 0; max-width: 200px; min-width: 0; display: grid; justify-items: center; gap: 6px; border: 0; background: none; color: var(--ink); padding: 8px 4px; cursor: pointer; font: inherit;
-  border-radius: 18px; transition: transform .35s var(--ease-spring), opacity .3s; -webkit-tap-highlight-color: transparent; }
-.xm-box { width: 100%; height: auto; overflow: visible; rotate: var(--tilt); filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .16)); transition: filter .3s; }
-.xm-lid { transform-box: view-box; transform-origin: 12% 40%; transition: transform .45s var(--ease-spring); }
-.xm-gift.sel { transform: translateY(-10px); }
-.xm-gift.sel .xm-box { filter: drop-shadow(0 18px 18px rgba(0, 0, 0, .22)); }
-.xm-gift.sel:not(.open) .xm-box { animation: xmWiggle 2.4s 1s ease-in-out infinite; }
-.xm-gift.open .xm-lid { transform: translate(-4px, -16px) rotate(-16deg); }
-.xm-gift.pop .xm-lid { animation: xmPop .65s var(--ease-out); }
-.xm-gift:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
-.xm-lbl { font-family: var(--font-display); font-weight: 900; text-transform: uppercase; font-size: clamp(1rem, 1.8vw, 1.5rem); line-height: 1; text-align: center; }
-.xm-off { font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); text-align: center; text-wrap: balance; min-height: 2.4em; }
-.xm-gift.open .xm-off { color: var(--ink); font-weight: 600; }
-@keyframes xmWiggle { 0%, 82%, 100% { rotate: var(--tilt); } 86% { rotate: calc(var(--tilt) - 5deg); } 90% { rotate: calc(var(--tilt) + 5deg); } 94% { rotate: calc(var(--tilt) - 3deg); } }
-@keyframes xmPop { 0% { transform: none; } 30% { transform: translate(0, 4px) rotate(4deg); } 100% { transform: translate(-4px, -16px) rotate(-16deg); } }
-.xm-shown .xm-gifts, .xm-shown .sl-ctrl { opacity: .25; pointer-events: none; }
+/* ---------- Holiday sale (temporary, see sale.js): Nothing-style. Black and white, dot-matrix type (Doto), one red accent ---------- */
+.nd { --nd-red: #d71921; --nd-dots: radial-gradient(circle, color-mix(in srgb, var(--ink) 16%, transparent) 1px, transparent 1.3px); }
+.screen.sec-sale [data-panel="sale"].nd { background-image: var(--nd-dots); background-size: 14px 14px; background-position: 7px 7px; }
+.nd .sl-info { gap: 16px; }
+.nd-tag { margin: 0; display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink); }
+.nd-soft { color: var(--ink-soft); }
+.nd-tag span { white-space: nowrap; }
+.screen.sec-sale .rail-ind span { background: #d71921; box-shadow: 0 6px 16px rgba(215, 25, 33, .3); }
+.screen.sec-sale .rail-btn.on { color: #fff; }
+.nd-dot { width: 8px; height: 8px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 22%, transparent); flex: none; display: inline-block; }
+.nd-dot.on { background: var(--nd-red); animation: ndBlink 1.6s steps(1) infinite; }
+@keyframes ndBlink { 50% { opacity: .25; } }
+.nd-h { margin: 0; font-family: "Doto", var(--font-mono); font-weight: 900; text-transform: uppercase; line-height: .86; letter-spacing: -.02em; font-size: clamp(3rem, 7vw, 6.6rem); animation: stUp .5s var(--ease-out) backwards; }
+.nd-sub { margin: 0; font-family: var(--font-mono); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+.nd .sl-lede { font-size: 14px; }
+.nd-mods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-content: center; min-height: 0; }
+.nd-mod { position: relative; display: grid; grid-template-rows: auto 1fr auto auto; gap: 14px; text-align: left; padding: 18px 18px 20px; min-height: 0; aspect-ratio: 3 / 4; max-height: 100%;
+  border: 1px solid var(--ink); border-radius: 24px; background: var(--bg); color: var(--ink); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background .25s, color .25s, transform .3s var(--ease-spring); }
+.nd-mod:focus-visible { outline: 2px solid var(--nd-red); outline-offset: 4px; }
+.nd-mod.sel { background: var(--ink); color: var(--bg); transform: translateY(-6px); }
+.nd-top { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; }
+.nd-top span:first-child { opacity: .5; }
+.nd-top .nd-dot { margin-left: auto; }
+.nd-mod.sel .nd-top .nd-dot { background: var(--nd-red); }
+.nd-big { align-self: center; font-family: "Doto", var(--font-mono); font-weight: 900; font-size: clamp(3rem, 6.4vw, 6rem); line-height: .9; letter-spacing: -.03em; }
+.nd-glyph { height: 6px; background-image: radial-gradient(circle, currentColor 2px, transparent 2.4px); background-size: 9px 6px; opacity: .18; }
+.nd-mod.sel .nd-glyph { opacity: 1; animation: ndSweep 1.4s steps(12) infinite; -webkit-mask: linear-gradient(90deg, #000 0 30%, transparent 30%) 0 0 / 300% 100% no-repeat; mask: linear-gradient(90deg, #000 0 30%, transparent 30%) 0 0 / 300% 100% no-repeat; }
+@keyframes ndSweep { from { -webkit-mask-position: 150% 0; mask-position: 150% 0; } to { -webkit-mask-position: -50% 0; mask-position: -50% 0; } }
+.nd-cap { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .08em; line-height: 1.45; text-transform: uppercase; opacity: .7; min-height: 4.4em; }
+.nd-go { border: 0; cursor: pointer; height: 46px; padding: 0 28px; border-radius: 999px; background: var(--nd-red); color: #fff; font: 500 13px var(--font-mono); letter-spacing: .14em; text-transform: uppercase; transition: transform .2s var(--ease-spring); }
+.nd-go:active { transform: scale(.95); }
+.nd-res { border-radius: 24px; border: 1px solid var(--ink); box-shadow: none; background: var(--bg); background-image: var(--nd-dots); background-size: 10px 10px; }
+.nd-res .sl-big { font-family: "Doto", var(--font-mono); letter-spacing: -.03em; }
+.nd-res .sl-big span:last-child { font-family: var(--font-mono); font-size: 13px; font-weight: 500; letter-spacing: .14em; margin-top: 8px; }
+.nd-res .sl-sub { font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+.nd-res .sl-code { border-radius: 0; border-color: var(--ink); background: var(--bg); }
+.nd-res .sl-code b { font-family: "Doto", var(--font-mono); font-weight: 900; font-size: 22px; }
+.nd-res .sl-go { background: var(--nd-red); color: #fff; font: 500 13px var(--font-mono); letter-spacing: .14em; text-transform: uppercase; }
+.nd-shown .nd-mods, .nd-shown .sl-ctrl { opacity: .2; pointer-events: none; }
 .xm-x { position: absolute; top: 8px; right: 10px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: none; color: var(--ink-soft); font-size: 22px; line-height: 1; cursor: pointer; }
-.xm-more { border: 0; background: none; color: var(--ink-soft); font: 500 12px var(--font-ui); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 2px; }
-.sl.xm .sl-big span:last-child { font-size: 1.6rem; }
+.xm-more { border: 0; background: none; color: var(--ink-soft); font: 500 11px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 2px; }
 @media (max-width: 720px) {
-  .xm-gifts { gap: 4px; align-items: center; }
-  .xm-lbl { font-size: .95rem; }
-  .xm-off { font-size: 8.5px; letter-spacing: .06em; }
+  .nd-mods { grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: center; }
+  .nd-mod { aspect-ratio: auto; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; gap: 4px 14px; padding: 12px 16px; border-radius: 18px; }
+  .nd-mod.sel { transform: none; }
+  .nd-top { grid-column: 1 / -1; }
+  .nd-big { grid-row: 2; font-size: 2.8rem; }
+  .nd-glyph { display: none; }
+  .nd-cap { grid-row: 2; align-self: center; min-height: 0; font-size: 9.5px; }
+  .nd-h { font-size: clamp(2.4rem, 13vw, 3.4rem); }
+  .nd-sub { font-size: 11px; }
+  .nd-tag { font-size: 9.5px; gap: 8px; letter-spacing: .12em; }
+  .nd .sl-info { gap: 8px; }
 }
-@media (prefers-reduced-motion: reduce) { .xm-gift.sel:not(.open) .xm-box, .xm-gift.pop .xm-lid { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .nd-dot.on, .nd-mod.sel .nd-glyph { animation: none; } }
 
 /* ---------- first-visit intro: the page comes together, then the side nav pops out like a bubble.
    main script adds html.pd-intro once per browser (localStorage "pd-v2-intro"); ?intro=1 replays it. Off for reduced motion.
@@ -1179,41 +1205,38 @@ html.pd-intro.pd-gaming .screen { animation: none; }
         </div>
 
 
-        <!-- HOLIDAY SALE (temporary, see sale.js; the Black Friday coin drop is kept in sale-bf.js) -->
-        <div class="panel" data-panel="sale" hidden>
-          <canvas class="xm-snow" aria-hidden="true"></canvas>
+        <!-- HOLIDAY SALE (temporary, see sale.js; Nothing-style dot matrix. The Black Friday coin drop is kept in sale-bf.js) -->
+        <div class="panel nd" data-panel="sale" hidden>
           <div class="sl xm">
             <div class="sl-info">
-              <p class="sl-days"><span class="on">Holiday sale</span><span>Through New Year's Day</span></p>
-              <h2 class="sl-h">Holiday sale<br>up to 30% off</h2>
-              <p class="sl-lede">Three gifts under the tree, one for each kind of project. Open one to unwrap your offer. <span class="sl-cd" id="saleCd"></span></p>
+              <p class="nd-tag"><i class="nd-dot on" aria-hidden="true"></i><span>Holiday sale</span><span class="nd-soft">Through Jan 1</span></p>
+              <h2 class="nd-h">Holiday<br>sale</h2>
+              <p class="nd-sub">Up to 30% off new projects</p>
+              <p class="sl-lede">Pick an offer, get your code, and we'll lock it in by email. <span class="sl-cd" id="saleCd"></span></p>
             </div>
             <div class="sl-play">
-              <div class="xm-gifts" role="group" aria-label="Holiday gifts">
-                <button class="xm-gift" type="button" data-k="web" style="--b:#c8453b;--r:#f2c649;--tilt:-3deg" aria-label="Websites gift">
-                  <svg class="xm-box" viewBox="0 0 100 112" aria-hidden="true">
-                    <g class="xm-base"><rect x="13" y="46" width="74" height="62" rx="3" fill="var(--b)"/><rect x="13" y="46" width="74" height="6" fill="rgba(0,0,0,.14)"/><rect x="44" y="46" width="12" height="62" fill="var(--r)"/></g>
-                    <g class="xm-lid"><rect x="7" y="31" width="86" height="17" rx="3" fill="var(--b)"/><rect x="44" y="31" width="12" height="17" fill="var(--r)"/><path d="M50 31C38 12 20 18 30 28c4 3 12 3 20 3zM50 31c12-19 30-13 20-3-4 3-12 3-20 3z" fill="var(--r)"/><path d="M50 31C41 19 30 21 34 27M50 31c9-12 20-10 16-4" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="1.6"/><circle cx="50" cy="30" r="4.2" fill="var(--r)"/></g>
-                  </svg>
-                  <span class="xm-lbl">Websites</span><span class="xm-off">Open me</span>
+              <div class="nd-mods" role="group" aria-label="Holiday offers">
+                <button class="nd-mod" type="button" data-k="web" aria-label="Websites: 30% Off any new website">
+                  <span class="nd-top"><span>01</span><span>Websites</span><i class="nd-dot" aria-hidden="true"></i></span>
+                  <span class="nd-big">30%</span>
+                  <span class="nd-glyph" aria-hidden="true"></span>
+                  <span class="nd-cap">Off any new website</span>
                 </button>
-                <button class="xm-gift" type="button" data-k="gfx" style="--b:#2f6b4f;--r:#e9e4d6;--tilt:2deg" aria-label="Graphics gift">
-                  <svg class="xm-box" viewBox="0 0 100 112" aria-hidden="true">
-                    <g class="xm-base"><rect x="13" y="46" width="74" height="62" rx="3" fill="var(--b)"/><rect x="13" y="46" width="74" height="6" fill="rgba(0,0,0,.14)"/><rect x="44" y="46" width="12" height="62" fill="var(--r)"/></g>
-                    <g class="xm-lid"><rect x="7" y="31" width="86" height="17" rx="3" fill="var(--b)"/><rect x="44" y="31" width="12" height="17" fill="var(--r)"/><path d="M50 31C38 12 20 18 30 28c4 3 12 3 20 3zM50 31c12-19 30-13 20-3-4 3-12 3-20 3z" fill="var(--r)"/><path d="M50 31C41 19 30 21 34 27M50 31c9-12 20-10 16-4" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="1.6"/><circle cx="50" cy="30" r="4.2" fill="var(--r)"/></g>
-                  </svg>
-                  <span class="xm-lbl">Graphics</span><span class="xm-off">Open me</span>
+                <button class="nd-mod" type="button" data-k="gfx" aria-label="Graphics: 50% Off your 2nd graphic. Buy one, get the second half off">
+                  <span class="nd-top"><span>02</span><span>Graphics</span><i class="nd-dot" aria-hidden="true"></i></span>
+                  <span class="nd-big">50%</span>
+                  <span class="nd-glyph" aria-hidden="true"></span>
+                  <span class="nd-cap">Off your 2nd graphic. Buy one, get the second half off</span>
                 </button>
-                <button class="xm-gift" type="button" data-k="all" style="--b:#e9e1cf;--r:#c8453b;--tilt:-1deg" aria-label="Everything else gift">
-                  <svg class="xm-box" viewBox="0 0 100 112" aria-hidden="true">
-                    <g class="xm-base"><rect x="13" y="46" width="74" height="62" rx="3" fill="var(--b)"/><rect x="13" y="46" width="74" height="6" fill="rgba(0,0,0,.14)"/><rect x="44" y="46" width="12" height="62" fill="var(--r)"/></g>
-                    <g class="xm-lid"><rect x="7" y="31" width="86" height="17" rx="3" fill="var(--b)"/><rect x="44" y="31" width="12" height="17" fill="var(--r)"/><path d="M50 31C38 12 20 18 30 28c4 3 12 3 20 3zM50 31c12-19 30-13 20-3-4 3-12 3-20 3z" fill="var(--r)"/><path d="M50 31C41 19 30 21 34 27M50 31c9-12 20-10 16-4" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="1.6"/><circle cx="50" cy="30" r="4.2" fill="var(--r)"/></g>
-                  </svg>
-                  <span class="xm-lbl">Everything else</span><span class="xm-off">Open me</span>
+                <button class="nd-mod" type="button" data-k="all" aria-label="Everything else: 25% Off logos, branding, collections and more">
+                  <span class="nd-top"><span>03</span><span>Everything else</span><i class="nd-dot" aria-hidden="true"></i></span>
+                  <span class="nd-big">25%</span>
+                  <span class="nd-glyph" aria-hidden="true"></span>
+                  <span class="nd-cap">Off logos, branding, collections and more</span>
                 </button>
               </div>
-              <div class="sl-ctrl"><button class="sl-go" id="saleOpen" type="button">Open this gift ↓</button><span class="sl-msg" id="saleMsg" role="status">Turn the dial to pick · tap to open</span></div>
-              <div class="sl-res" id="saleRes" role="status" aria-live="polite" hidden></div>
+              <div class="sl-ctrl"><button class="nd-go" id="saleOpen" type="button">Get my code</button><span class="sl-msg" id="saleMsg" role="status">Turn the dial to pick</span></div>
+              <div class="sl-res nd-res" id="saleRes" role="status" aria-live="polite" hidden></div>
             </div>
           </div>
         </div>
@@ -1540,7 +1563,7 @@ try { const q = /[?&]intro=1/.test(location.search); let seen = null; try { seen
 } catch (_) {}
 (() => {
   const SECTIONS = {
-    sale:     { name: "Holiday Sale", head: "Holiday sale", pal: { light: ["#e39a8f", "#eceae4", "#9fc4a8", "#e7d79c"], dark: ["#6e2a26", "#1c1b20", "#24503a", "#5c5226"] } },
+    sale:     { name: "Holiday Sale", head: "Holiday sale", pal: { light: ["#d71921", "#eceae4", "#d9d9d9", "#e6e6e6"], dark: ["#7a1014", "#111111", "#2a2a2a", "#1f1f1f"] } },
     work:     { name: "Graphics", head: "Selected graphics", pal: { light: ["#8fb0dc", "#eceae4", "#a99ce3", "#ddd0a9"], dark: ["#2c4470", "#1d1c24", "#4b3d86", "#5e4e2b"] } },
     branding: { name: "Branding", head: "Brand identity", pal: { light: ["#f0cf7a", "#eeebe2", "#a6b8e6", "#e3b9a0"], dark: ["#6b5420", "#1c1b20", "#34477e", "#5e3a2a"] } },
     apparel:  { name: "Apparel",  head: "Apparel",       pal: { light: ["#c9b28f", "#eeebe2", "#9fb5c9", "#ddd0a9"], dark: ["#5a4a2e", "#1c1b20", "#2f4a5e", "#5e4e2b"] } },
@@ -1613,7 +1636,7 @@ try { const q = /[?&]intro=1/.test(location.search); let seen = null; try { seen
     if (typeof hideHint === "function" && key !== "work") hideHint();
     screen.classList.toggle("work", isView(key));
     if (key === "process" || key === "studio") $("jogMsg").textContent = "Scroll the page";
-    if (key === "sale") $("jogMsg").textContent = "Turn to pick a gift";
+    if (key === "sale") $("jogMsg").textContent = "Turn to pick an offer";
     if (key === "play") $("jogMsg").textContent = "Scroll to cycle games";
     try { setGrid(false, true); } catch {}
     if (isView(key)) { if (prevView && VIEW[prevView]) VIEW[prevView].i = pi; WORK = VIEW[key].list; prevView = key; showProject(VIEW[key].i, 0, 0, true); }
