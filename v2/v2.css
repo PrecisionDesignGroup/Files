@@ -929,7 +929,7 @@ header .cw-wrap .cw-label { max-width: 72vw; }
 .g-top[hidden] { display: none; }
 @media (max-height: 560px) { .lb-card { gap: 5px; } .lb-ini input { height: 38px; font-size: 20px; } }
 
-/* ---------- Black Friday weekend: coin drop (temporary) ---------- */
+/* ---------- sale section layout (Black Friday coin drop, reused by the Holiday sale) ---------- */
 .screen.sec-sale .headline-wrap { visibility: hidden; }
 .screen.sec-sale [data-panel="sale"] { position: absolute; inset: 0; z-index: 1; }
 .screen.sec-sale .top { position: relative; z-index: 3; }
@@ -978,6 +978,63 @@ header .cw-wrap .cw-label { max-width: 72vw; }
   .sl-go { height: 42px; padding: 0 22px; font-size: 14px; }
   .sl-msg { display: none; }
 }
+
+/* ---------- Holiday sale (temporary, see sale.js): Nothing-style. Black and white, dot-matrix type (Doto), one red accent ---------- */
+.nd { --nd-red: #d71921; --nd-dots: radial-gradient(circle, color-mix(in srgb, var(--ink) 16%, transparent) 1px, transparent 1.3px); }
+.screen.sec-sale [data-panel="sale"].nd { background-image: var(--nd-dots); background-size: 14px 14px; background-position: 7px 7px; }
+.nd .sl-info { gap: 16px; }
+.nd-tag { margin: 0; display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink); }
+.nd-soft { color: var(--ink-soft); }
+.nd-tag span { white-space: nowrap; }
+.screen.sec-sale .rail-ind span { background: #d71921; box-shadow: 0 6px 16px rgba(215, 25, 33, .3); }
+.screen.sec-sale .rail-btn.on { color: #fff; }
+.nd-dot { width: 8px; height: 8px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 22%, transparent); flex: none; display: inline-block; }
+.nd-dot.on { background: var(--nd-red); animation: ndBlink 1.6s steps(1) infinite; }
+@keyframes ndBlink { 50% { opacity: .25; } }
+.nd-h { margin: 0; font-family: "Doto", var(--font-mono); font-weight: 900; text-transform: uppercase; line-height: .86; letter-spacing: -.02em; font-size: clamp(3rem, 7vw, 6.6rem); animation: stUp .5s var(--ease-out) backwards; }
+.nd-sub { margin: 0; font-family: var(--font-mono); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+.nd .sl-lede { font-size: 14px; }
+.nd-mods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-content: center; min-height: 0; }
+.nd-mod { position: relative; display: grid; grid-template-rows: auto 1fr auto auto; gap: 14px; text-align: left; padding: 18px 18px 20px; min-height: 0; aspect-ratio: 3 / 4; max-height: 100%;
+  border: 1px solid var(--ink); border-radius: 24px; background: var(--bg); color: var(--ink); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background .25s, color .25s, transform .3s var(--ease-spring); }
+.nd-mod:focus-visible { outline: 2px solid var(--nd-red); outline-offset: 4px; }
+.nd-mod.sel { background: var(--ink); color: var(--bg); transform: translateY(-6px); }
+.nd-top { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; }
+.nd-top span:first-child { opacity: .5; }
+.nd-top .nd-dot { margin-left: auto; }
+.nd-mod.sel .nd-top .nd-dot { background: var(--nd-red); }
+.nd-big { align-self: center; font-family: "Doto", var(--font-mono); font-weight: 900; font-size: clamp(3rem, 6.4vw, 6rem); line-height: .9; letter-spacing: -.03em; }
+.nd-glyph { height: 6px; background-image: radial-gradient(circle, currentColor 2px, transparent 2.4px); background-size: 9px 6px; opacity: .18; }
+.nd-mod.sel .nd-glyph { opacity: 1; animation: ndSweep 1.4s steps(12) infinite; -webkit-mask: linear-gradient(90deg, #000 0 30%, transparent 30%) 0 0 / 300% 100% no-repeat; mask: linear-gradient(90deg, #000 0 30%, transparent 30%) 0 0 / 300% 100% no-repeat; }
+@keyframes ndSweep { from { -webkit-mask-position: 150% 0; mask-position: 150% 0; } to { -webkit-mask-position: -50% 0; mask-position: -50% 0; } }
+.nd-cap { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .08em; line-height: 1.45; text-transform: uppercase; opacity: .7; min-height: 4.4em; }
+.nd-go { border: 0; cursor: pointer; height: 46px; padding: 0 28px; border-radius: 999px; background: var(--nd-red); color: #fff; font: 500 13px var(--font-mono); letter-spacing: .14em; text-transform: uppercase; transition: transform .2s var(--ease-spring); }
+.nd-go:active { transform: scale(.95); }
+.nd-res { border-radius: 24px; border: 1px solid var(--ink); box-shadow: none; background: var(--bg); background-image: var(--nd-dots); background-size: 10px 10px; }
+.nd-res .sl-big { font-family: "Doto", var(--font-mono); letter-spacing: -.03em; }
+.nd-res .sl-big span:last-child { font-family: var(--font-mono); font-size: 13px; font-weight: 500; letter-spacing: .14em; margin-top: 8px; }
+.nd-res .sl-sub { font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+.nd-res .sl-code { border-radius: 0; border-color: var(--ink); background: var(--bg); }
+.nd-res .sl-code b { font-family: "Doto", var(--font-mono); font-weight: 900; font-size: 22px; }
+.nd-res .sl-go { background: var(--nd-red); color: #fff; font: 500 13px var(--font-mono); letter-spacing: .14em; text-transform: uppercase; }
+.nd-shown .nd-mods, .nd-shown .sl-ctrl { opacity: .2; pointer-events: none; }
+.xm-x { position: absolute; top: 8px; right: 10px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: none; color: var(--ink-soft); font-size: 22px; line-height: 1; cursor: pointer; }
+.xm-more { border: 0; background: none; color: var(--ink-soft); font: 500 11px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 2px; }
+@media (max-width: 720px) {
+  .nd-mods { grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: center; }
+  .nd-mod { aspect-ratio: auto; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; gap: 4px 14px; padding: 12px 16px; border-radius: 18px; }
+  .nd-mod.sel { transform: none; }
+  .nd-top { grid-column: 1 / -1; }
+  .nd-big { grid-row: 2; font-size: 2.8rem; }
+  .nd-glyph { display: none; }
+  .nd-cap { grid-row: 2; align-self: center; min-height: 0; font-size: 9.5px; }
+  .nd-h { font-size: clamp(2.4rem, 13vw, 3.4rem); }
+  .nd-sub { font-size: 11px; }
+  .nd-tag { font-size: 9.5px; gap: 8px; letter-spacing: .12em; }
+  .nd .sl-info { gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .nd-dot.on, .nd-mod.sel .nd-glyph { animation: none; } }
 
 /* ---------- first-visit intro: the page comes together, then the side nav pops out like a bubble.
    main script adds html.pd-intro once per browser (localStorage "pd-v2-intro"); ?intro=1 replays it. Off for reduced motion.
