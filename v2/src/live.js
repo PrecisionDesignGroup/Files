@@ -15,7 +15,7 @@ const e=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;","
 const isDark=()=>H.dataset.theme?H.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
 
 /* ---- analytics ---- */
-const ev=(n,p)=>{try{if(LIVE&&typeof gtag==="function")gtag("event",n,p||{})}catch(_){}};
+const ev=(n,p)=>{try{if(LIVE&&typeof gtag==="function")gtag("event",n,p||{})}catch(_){}try{window.pdOnEv&&window.pdOnEv(n,p||{})}catch(_){}};
 window.pdEv=ev;
 
 /* ---- form sending (Webflow Forms + Turnstile, email fallback) ---- */
@@ -53,8 +53,17 @@ function send(fields,g,say){
     };go();
   });
 }
+/* fire-and-forget send that survives the page closing (used by winback.js for unfinished inquiries) */
+function sendKeep(fields,tok){
+  if(!LIVE||!window.fetch)return false;
+  const b=new URLSearchParams();
+  [["name",WF.name],["pageId",WF.page],["elementId",WF.el],["domain",H.getAttribute("data-wf-domain")||""],["collectionId",""],["itemSlug",""],["source",location.href],["test","false"],["dolphin","false"]].forEach(([k,v])=>b.append(k,v));
+  const f=Object.assign({},fields);if(tok)f["cf-turnstile-response"]=tok;
+  Object.keys(f).forEach(k=>b.append(`fields[${k}]`,f[k]==null?"":String(f[k])));
+  try{fetch("https://webflow.com/api/v1/form/"+SITE,{method:"POST",keepalive:true,headers:{"Content-Type":"application/x-www-form-urlencoded; charset=UTF-8",Accept:"application/json"},body:b.toString()}).catch(()=>{});return true}catch(_){return false}
+}
 const mailto=(subject,body)=>{const h=`mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(String(body).slice(0,1800))}`;try{window.open(h,"_top")}catch(_){location.href=h}};
-window.pdForm={live:LIVE,guard,send,mailto,email:EMAIL};
+window.pdForm={live:LIVE,guard,send,sendKeep,mailto,email:EMAIL};
 
 /* ---- in-frame panel: takes the place of the artwork, same frame as everything else ---- */
 const css=document.createElement("style");css.textContent=`
